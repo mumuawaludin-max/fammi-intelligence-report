@@ -50,7 +50,7 @@ export const PERAN = [
   { id: "bk", label: "Koordinator BK", sub: "Kasus", layar: "kasus" },
   { id: "walas", label: "Wali kelas 2B", sub: "Kelas & checklist", layar: "kelas" },
   { id: "ortu", label: "Orang tua", sub: "Aplikasi ponsel", layar: "orangtua" },
-  { id: "remaja", label: "Remaja", sub: "Cek diri sendiri", layar: "remaja" },
+  { id: "remaja", label: "Remaja", sub: "Aplikasi ponsel remaja", layar: "remaja" },
 ];
 
 export const LAYAR_IDS = LAYAR.map((l) => l.id);

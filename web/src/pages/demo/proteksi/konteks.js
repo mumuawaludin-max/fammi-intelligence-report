@@ -29,6 +29,10 @@ import { createContext, useContext } from "react";
  *   laporanBaru  laporan kejadian yang dibuat selama demo dari layar mana pun ({ id, lapor, sumber,
  *                tambahan }); layar Kasus memasukkannya ke antrean triage. buatLaporan({ lapor,
  *                sumber, tambahan? }) membagi nomor kasus berikutnya (KS-017 dst) dan mengembalikannya.
+ *   keluarga     keadaan gim Sekolah Proteksi satu keluarga (gim/gimAturan.js, awalKeluarga): dunia
+ *                bersama dan dua pemain, remaja (Kirana) dan ortu (Ibu Dewi). kirimKeluarga(aksi)
+ *                dengan aksi.oleh = "remaja" atau "ortu"; lihat(keluarga, profil) memberi keadaan satu pemain.
+ *   misiRemaja   { idMisi: selesai } misi personal Kirana, dibaca menu Misi aplikasi remaja dan gim.
  */
 export const ProteksiKonteks = createContext(null);
 

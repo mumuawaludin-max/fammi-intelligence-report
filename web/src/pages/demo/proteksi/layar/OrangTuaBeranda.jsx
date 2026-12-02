@@ -1,6 +1,7 @@
 import { useId, useState } from "react";
 import { Ikon } from "../komponen";
 import { PetaHati } from "../bersama/HeartKecil";
+import { KartuGim } from "../gim/GimSekolah";
 import { hitungSelesai, kelas } from "./OrangTuaAlat";
 import { MiniLangkah } from "./OrangTuaBagian";
 import {
@@ -35,7 +36,7 @@ const SOROT = ASPEK_PER_STATUS.waspada[0]
  * Aman) dan juga tampil sebagai popup saat aplikasi dibuka (di OrangTua.jsx). Tidak ada tombol
  * menghubungi wali kelas: semua dari orang tua lewat formulir.
  */
-export default function OrangTuaBeranda({ centang, onCentang, laporanBaru, onBukaTab, onLapor, onCeritaAnak, onScreening, rutin, heartSelesai }) {
+export default function OrangTuaBeranda({ centang, onCentang, laporanBaru, onBukaTab, onLapor, onCeritaAnak, onScreening, rutin, heartSelesai, gim, onBukaGim }) {
   const laporan = laporanBaru[0] || KS015;
   const jumlahAktif = laporanBaru.length + 1;
   const nSelesai = hitungSelesai(rutin, centang);
@@ -135,6 +136,9 @@ export default function OrangTuaBeranda({ centang, onCentang, laporanBaru, onBuk
             <Ikon nama="kanan" size={20} className="hp-chev" />
           </button>
         )}
+
+        {/* Gim Sekolah Proteksi: tambahan, selalu paling bawah supaya urutan prioritas tidak berubah. */}
+        {gim && <KartuGim state={gim} onBuka={onBukaGim} />}
       </div>
     </div>
   );
