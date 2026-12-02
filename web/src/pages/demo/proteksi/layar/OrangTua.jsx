@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useProteksi } from "../konteks";
+import GimSekolah from "../gim/GimSekolah";
+import { lihat } from "../gim/gimAturan";
+import { tombolGim } from "../gim/tombolGim";
 import { Ikon } from "../komponen";
 import { cariAspek } from "../bersama/heart";
 import { PEMILIK } from "../bersama/tindakLanjut";
@@ -96,6 +99,8 @@ export default function OrangTua() {
     heartOrtu,
     selesaikanHeartOrtu,
     tutupPopupHeart,
+    keluarga,
+    kirimKeluarga,
   } = useProteksi();
   const [halaman, setHalaman] = useState("beranda");
   const [aspek, setAspek] = useState(ASPEK_UTAMA);
@@ -105,6 +110,12 @@ export default function OrangTua() {
   const [laporanBaru, setLaporanBaru] = useState([]);
   const [pesan, setPesan] = useState(PESAN_AWAL);
   const [toast, setToast] = useState(null);
+  // Gim Sekolah Proteksi versi orang tua (profil "ortu"): tambahan, dibuka dari kartu paling bawah
+  // Beranda. Lapor Aman memberi rekognisi, keping, dan XP (lihat gim/gimAturan.js).
+  // Satu keluarga dengan Kirana: dunia gim bersama di konteks prototipe, pemain "ortu" di sini.
+  const gim = lihat(keluarga, "ortu");
+  const kirimGim = useCallback((a) => kirimKeluarga({ ...a, oleh: "ortu" }), [kirimKeluarga]);
+  const [gimBuka, setGimBuka] = useState(false);
   // Dialog skrining terkunci. Cek mingguan (perkembangan Raka) hidup di konteks prototipe supaya
   // ikut terbaca di Laporan anak sisi sekolah.
   const [infoSkrining, setInfoSkrining] = useState(false);
@@ -203,7 +214,10 @@ export default function OrangTua() {
       tampilkanToast("Tanda selesai dibatalkan.");
       return;
     }
-    tampilkanToast(`Tercatat. ${WALI} ikut diberi tahu.`);
+    // Checklist = misi personal Ibu di gim Sekolah Proteksi: centang pertama tiap minggu memberi keping.
+    const sisa = rutin.filter((b) => b.id !== butir.id && !centang[b.id]).length;
+    kirimGim({ jenis: "pribadiSelesai", id: butir.id, aspek: butir.aspek, sisa });
+    tampilkanToast(sisa === 0 && !gim.bonusPribadi ? "Semua checklist selesai. Bonus +5 keping di Sekolah PROTEKSI." : `Tercatat. ${WALI} ikut diberi tahu.`);
     beriTahu({
       peran: "walas",
       ikon: "sukses",
@@ -243,6 +257,8 @@ export default function OrangTua() {
             ? "Orang tua tanpa nama · Lapor Aman"
             : "Ibu Dewi (orang tua) · Lapor Aman",
     });
+    // Laporan orang tua lewat Lapor Aman memberi rekognisi di gim; cerita anak tidak dihitung.
+    if (sumber !== "mode cerita anak") kirimGim({ jenis: "laporTerkirim" });
     const penerima = peran || "bk";
     beriTahu({
       peran: tingkat === "Darurat" ? [...new Set([...[penerima].flat(), "kepsek"])] : penerima,
@@ -346,6 +362,8 @@ export default function OrangTua() {
                 onScreening={() => mulaiAlur("screening")}
                 rutin={rutin}
                 heartSelesai={heartOrtu.selesai}
+                gim={gim}
+                onBukaGim={() => setGimBuka("peta")}
               />
             )}
             {halaman === "heart" && (
@@ -381,6 +399,8 @@ export default function OrangTua() {
             )}
             {halaman === "checklist" && (
               <OrangTuaChecklist
+                gim={gim}
+                onDunia={() => setGimBuka("misi")}
                 centang={centang}
                 onCentang={centangTugas}
                 onBukaAspek={bukaAspek}
@@ -431,7 +451,27 @@ export default function OrangTua() {
             )}
           </div>
 
-          {bertab && <NavMelayang tab={TAB} aktif={tabAktif} onPilih={buka} />}
+          {bertab && <NavMelayang tab={TAB} aktif={tabAktif} onPilih={buka} tengah={tombolGim(gim, () => setGimBuka("peta"))} />}
+
+          {gimBuka && (
+            <GimSekolah
+              state={gim}
+              kirim={kirimGim}
+              tabAwal={gimBuka}
+              pasangan={lihat(keluarga, "remaja")}
+              pribadi={rutin.map((b) => ({ id: b.id, judul: b.judul, aspek: b.aspek, selesai: Boolean(centang[b.id]) }))}
+              onPribadi={(id) => {
+                const butir = rutin.find((b) => b.id === id);
+                if (butir) centangTugas(butir, !centang[id]);
+              }}
+              guruBk="Bu Laras"
+              onTutup={() => setGimBuka(false)}
+              onLapor={() => {
+                setGimBuka(false);
+                mulaiAlur("lapor");
+              }}
+            />
+          )}
 
           {infoSkrining && (
             <DialogVideo

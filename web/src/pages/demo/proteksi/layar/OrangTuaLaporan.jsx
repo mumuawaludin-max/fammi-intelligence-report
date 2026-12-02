@@ -103,6 +103,10 @@ export function LaporAman({ onKeluar, onKirim, onBukaTab, tampilkanToast, keAtas
             <p className="hp-code">{terkirim.kode}</p>
             <p className="hp-cm">Simpan kode ini bila Ibu melapor tanpa nama.</p>
           </section>
+          <section className="hp-card hp-rekognisi" aria-label="Lencana Orang Tua yang Bersuara">
+            <p className="hp-cm">Lencana Orang Tua yang Bersuara</p>
+            <p className="hp-cd">Hanya Ibu yang bisa melihat lencana ini. Setelah Bu Laras membaca laporan, Ibu mendapat keping dan XP untuk karakter Ibu di Sekolah Proteksi.</p>
+          </section>
           <section className="hp-card" aria-labelledby="ortu-l-lanjut">
             <h3 id="ortu-l-lanjut" className="hp-ct">
               Selanjutnya

@@ -21,14 +21,14 @@
   text-align: center;
   pointer-events: none;
 }
-.donatTengah b { font-size: 26px; line-height: 30px; font-weight: 800; color: var(--sp-ungu-tua); }
-.donatTengah span { max-width: 70%; font-size: 11px; line-height: 14px; color: var(--sp-tinta-3); }
+.donatTengah b { font-size: 18px; line-height: 24px; font-weight: 600; color: var(--sp-ungu-tua); }
+.donatTengah span { max-width: 70%; font-size: 12px; line-height: 16px; color: var(--sp-tinta-3); }
 
 /* ---------- legenda ---------- */
-.legenda { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.legenda { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 16px; }
 .legendaKolom { flex-direction: column; gap: 8px; }
 .legenda li { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--sp-tinta-2); }
-.legenda b { margin-left: auto; padding-left: 8px; font-size: 13px; color: var(--sp-ungu-tua); }
+.legenda b { margin-left: auto; padding-left: 8px; font-size: 14px; color: var(--sp-ungu-tua); }
 .titik { width: 10px; height: 10px; border-radius: 50%; flex: none; }
 .legLabel { white-space: nowrap; }
 
@@ -40,9 +40,9 @@
   grid-template-columns: minmax(110px, 160px) minmax(0, 1fr) auto;
   align-items: center;
   gap: 12px;
-  padding: 6px 8px;
+  padding: 8px 8px;
   border: 0;
-  border-radius: 10px;
+  border-radius: 8px;
   background: transparent;
   text-align: left;
   font: inherit;
@@ -52,10 +52,10 @@
 .tumpukTombol:hover { background: var(--sp-ungu-hover); }
 .tumpukTombol.terpilih { background: var(--sp-ungu-lembut); }
 .tumpukTombol:focus-visible { outline: var(--sp-fokus); outline-offset: 1px; }
-.tumpukLabel { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 13px; font-weight: 600; color: var(--sp-tinta); }
+.tumpukLabel { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 14px; font-weight: 600; color: var(--sp-tinta); }
 .tumpukLabel > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tumpukBatang { display: flex; height: 12px; border-radius: 6px; overflow: hidden; background: var(--sp-abu-2); }
-.tumpukIsi { display: flex; height: 100%; gap: 2px; border-radius: 6px; overflow: hidden; }
+.tumpukBatang { display: flex; height: 12px; border-radius: 8px; overflow: hidden; background: var(--sp-abu-2); }
+.tumpukIsi { display: flex; height: 100%; gap: 4px; border-radius: 8px; overflow: hidden; }
 .tumpukRuas {
   display: block;
   height: 100%;
@@ -71,7 +71,7 @@
 .ringkas .tumpukBaris {
   grid-template-columns: minmax(0, 1fr) auto;
   grid-template-areas: "label kanan" "batang batang";
-  row-gap: 6px;
+  row-gap: 8px;
   padding: 4px 0;
 }
 .ringkas .tumpukLabel { grid-area: label; font-size: 12px; }
@@ -83,7 +83,7 @@
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
-  gap: 6px;
+  gap: 8px;
   align-items: end;
   height: calc(var(--tinggi) + 44px);
 }
@@ -94,9 +94,9 @@
   align-items: center;
   justify-content: flex-end;
   gap: 4px;
-  padding: 4px 2px 6px;
+  padding: 4px 4px 8px;
   border: 0;
-  border-radius: 10px;
+  border-radius: 8px;
   background: transparent;
   font: inherit;
   color: inherit;
@@ -106,14 +106,14 @@
 .kolomTombol:hover { background: var(--sp-ungu-hover); }
 .kolomTombol.terpilih { background: var(--sp-ungu-lembut); }
 .kolomTombol:focus-visible { outline: var(--sp-fokus); outline-offset: 1px; }
-.kolomAtas { font-size: 11px; font-weight: 700; color: var(--sp-ungu-tua); }
+.kolomAtas { font-size: 12px; font-weight: 600; color: var(--sp-ungu-tua); }
 .kolomBatang {
   width: min(28px, 70%);
   max-height: var(--tinggi);
   display: flex;
   flex-direction: column-reverse;
-  gap: 2px;
-  border-radius: 7px;
+  gap: 4px;
+  border-radius: 8px;
   overflow: hidden;
   transform-origin: bottom center;
   animation: kolomTumbuh 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
@@ -125,7 +125,7 @@
 }
 .kolomLabel {
   max-width: 100%;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--sp-tinta-3);
   white-space: nowrap;
   overflow: hidden;

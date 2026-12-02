@@ -1,4 +1,7 @@
 import { PEMILIK } from "../bersama/tindakLanjut";
+import { Ikon } from "../komponen";
+import { Perisai } from "../gim/GambarGim";
+import { misiProfil } from "../gim/gimAturan";
 import { HEART, MANFAAT } from "../bersama/heart";
 import { KartuPantau } from "../bersama/KartuPantau";
 import { PANTAU_RAKA } from "../bersama/pantau";
@@ -19,13 +22,28 @@ const ASPEK_AMAN = HEART.filter((a) => !ID_DIJAGA.has(a.id));
  * yang sudah Aman. Di bawahnya grafik perkembangan aspek yang belum Aman beserta cek mingguan,
  * lalu tugas sekolah dan manfaat aspek Aman yang dilipat. Centang lewat konteks prototipe.
  */
-export default function OrangTuaChecklist({ centang, onCentang, onBukaAspek, pantau, sudahCek, onJawabPantau, rutin, tugasSekolah = TUGAS_SEKOLAH }) {
+export default function OrangTuaChecklist({ gim, onDunia, centang, onCentang, onBukaAspek, pantau, sudahCek, onJawabPantau, rutin, tugasSekolah = TUGAS_SEKOLAH }) {
   const semua = rutin || rutinOrtu();
   const nSekolah = hitungSelesai(tugasSekolah, centang);
   const sekolah = [...tugasSekolah].sort((a, b) => Number(Boolean(centang[a.id])) - Number(Boolean(centang[b.id])));
 
+  const sisaDunia = gim && gim.fase === "main" ? misiProfil(gim).filter((m) => !gim.misiSelesai[m.id]).length : 4;
   return (
     <div className="hp-pad">
+      {/* Checklist ini = misi personal Ibu (tindak lanjut screening Raka); Misi Dunia Proteksi terpisah. */}
+      {gim && (
+        <button type="button" className="hp-card hp-misidunia" onClick={onDunia}>
+          <span className="hp-misiduniaikon" aria-hidden="true">
+            <Perisai tingkat={2} ukuran={28} />
+          </span>
+          <span className="hp-fleks">
+            <span className="hp-tagmisi">Misi Dunia Proteksi</span>
+            <b>{sisaDunia ? `${sisaDunia} misi untuk sekolah Kirana` : "Misi Dunia Proteksi minggu ini selesai"}</b>
+            <span className="hp-cd">Checklist di bawah adalah misi personal Ibu: tiap butir +2 keping, semua selesai bonus +5 keping.</span>
+          </span>
+          <Ikon nama="kanan" size={20} />
+        </button>
+      )}
       {Object.entries(RITME).map(([ritme, judul]) => {
         const daftar = semua.filter((b) => b.ritme === ritme);
         if (daftar.length === 0) return null;

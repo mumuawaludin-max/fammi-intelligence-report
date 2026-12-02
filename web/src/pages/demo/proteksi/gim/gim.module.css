@@ -1,0 +1,1447 @@
+/* ============================================================
+   Gim Sekolah Proteksi (aplikasi remaja). Aturan rasa aplikasi produksi (2026-12-02):
+   - teks 12/14/16/18 (24 hanya untuk judul banner perayaan), bobot 400 dan 600;
+   - margin kiri-kanan 16, jarak kelipatan 4; radius 8 (gambar kecil), 16 (kartu), pil (tombol, chip);
+   - bayangan sangat tipis tanpa garis tepi; ungu Fammi hanya untuk yang bisa ditekan atau aktif,
+     sisanya putih, abu-abu, dan pastel; emas perisai mengikuti logo Sekolah Proteksi.
+   Semua kelas berawalan gp- di bawah .gim (atau .kartu untuk kartu Beranda).
+   ============================================================ */
+
+.gim,
+.kartu {
+  --gp-emas: #ffc83d;
+  --gp-emas-tua: #f5a30f;
+  --gp-emas-tipis: #fff4d6;
+  --gp-emas-teks: #8a5a00;
+  --gp-jingga: var(--sp-jingga);
+  --gp-bara: #ff7a2f;
+  --gp-biru: #6fa8e8;
+  --gp-hijau: var(--sp-hijau-batang);
+  --gp-hijau-tua: var(--sp-hijau);
+  --gp-coklat: var(--sp-kuning);
+  --gp-abu: #8a8794;
+  --gp-abu-tua: #5e5b68;
+  --gp-ungu: var(--sp-ungu-bar);
+  --gp-ungu-muda: #b9a3f0;
+  --gp-tinta-gelap: #2a1f10;
+  --gp-kabut: #dfdce5;
+  --gp-kabut-tua: #b8b4c1;
+  --gp-bayangan: #2b2833;
+  --gp-langit: #eef4fb;
+  --gp-lantai: #ece8df;
+  --gp-meja: #c08a3e;
+  --gp-merah-bata: #e0705a;
+  --gp-teal: #1d9e75;
+  --gp-latar: #f7f6f9;
+  --gp-abu-lembut: #efeef2;
+  --gp-bayangan-kartu: 0 4px 24px rgba(23, 21, 31, 0.05);
+  --gp-bayangan-angkat: 0 8px 32px rgba(23, 21, 31, 0.08);
+}
+
+/* ---------- kartu di Beranda aplikasi remaja ---------- */
+/* Gaya dasar sendiri supaya kartu sama di aplikasi remaja (rj-) maupun orang tua (hp-). */
+.kartu {
+  grid-column: 1 / -1;
+  width: 100%;
+  box-sizing: border-box;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 12px;
+  min-height: 88px;
+  padding: 12px 16px 12px 12px !important;
+  border: 0;
+  border-radius: 16px !important;
+  background: var(--sp-putih) !important;
+  box-shadow: var(--gp-bayangan-kartu);
+  color: var(--sp-tinta);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+.kartu:active { transform: scale(0.98); }
+.kartu:focus-visible { outline: var(--sp-fokus); outline-offset: 2px; }
+.kartu :global .gp-kartugambar {
+  position: relative;
+  flex: none;
+  width: 80px;
+  height: 64px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  border-radius: 8px;
+  background: var(--gp-abu-lembut);
+  overflow: hidden;
+}
+.kartu :global .gp-kartuperisai { position: absolute; top: 4px; right: 4px; display: flex; }
+.kartu :global .gp-kartuteks { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.kartu :global .gp-kartuteks b { font-size: 16px; line-height: 22px; font-weight: 600; color: var(--sp-tinta); }
+.kartu :global .gp-kartuteks > span:not(.gp-bar) { font-size: 14px; line-height: 20px; color: var(--sp-tinta-3); }
+
+/* ---------- lapisan gim ---------- */
+.gim {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  background: var(--gp-latar);
+  color: var(--sp-tinta);
+  font-size: 14px;
+  line-height: 20px;
+}
+.gim :global .gp-kepala {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  background: var(--sp-putih);
+  box-shadow: var(--gp-bayangan-kartu);
+  z-index: 2;
+}
+.gim :global .gp-judul { flex: 1; font-size: 16px; line-height: 22px; font-weight: 600; }
+.gim :global .gp-ikonb {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 999px;
+  background: var(--gp-abu-lembut);
+  color: var(--sp-tinta);
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.2s ease;
+}
+.gim :global .gp-ikonb:active { transform: scale(0.94); }
+.gim :global .gp-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--gp-abu-lembut);
+  color: var(--sp-tinta-2);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.gim :global .gp-tab {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  margin: 12px 16px 0;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--gp-abu-lembut);
+}
+.gim :global .gp-tab button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 36px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--sp-tinta-3);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+.gim :global .gp-tab button.on { background: var(--sp-putih); color: var(--sp-ungu); font-weight: 600; box-shadow: var(--gp-bayangan-kartu); }
+.gim :global .gp-titik { position: absolute; top: 8px; right: 12px; width: 8px; height: 8px; border-radius: 50%; background: var(--sp-merah); }
+
+.gim :global .gp-badge,
+.kartu :global .gp-badge {
+  flex: none;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--sp-merah);
+  color: var(--sp-putih);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  font-style: normal;
+}
+.gim :global .gp-badge.kecil { min-width: 16px; height: 16px; font-size: 12px; }
+
+.gim :global .gp-gulir { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 32px; scroll-behavior: smooth; }
+.gim :global .gp-isi { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.gim :global .gp-tengah { align-items: center; text-align: center; padding-top: 32px; }
+
+/* ---------- teks ---------- */
+.gim :global .gp-label { display: block; margin: 0; font-size: 12px; line-height: 16px; color: var(--sp-tinta-3); }
+.gim :global .gp-ket { margin: 0; font-size: 12px; line-height: 16px; color: var(--sp-tinta-3); }
+.gim :global .gp-ket.tengah { text-align: center; }
+.gim :global .gp-bagian { margin: 4px 0 0; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--sp-tinta); }
+.gim :global .gp-judulkartu { margin: 0; font-size: 16px; line-height: 22px; font-weight: 600; color: var(--sp-tinta); }
+.gim :global .gp-judulbesar { margin: 0; font-size: 18px; line-height: 24px; font-weight: 600; text-align: center; text-wrap: balance; }
+.gim :global .gp-judulbesar.kiri { text-align: left; }
+.gim :global .gp-judulbaris { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.gim :global .gp-paragraf { margin: 0; max-width: 320px; font-size: 14px; line-height: 20px; color: var(--sp-tinta-2); text-align: center; text-wrap: pretty; }
+.gim :global .gp-paragraf.kiri { max-width: none; text-align: left; }
+.gim :global .gp-teks { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1; text-align: left; }
+.gim :global .gp-teks b { font-size: 14px; line-height: 20px; font-weight: 600; color: var(--sp-tinta); }
+.gim :global .gp-teks > span { font-size: 12px; line-height: 16px; color: var(--sp-tinta-3); }
+.gim :global .gp-galat { margin: -4px 0 0; font-size: 12px; line-height: 16px; color: var(--sp-merah-teks); }
+
+/* ---------- tombol: pil, ungu hanya untuk aksi ---------- */
+.gim :global .gp-tombol {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--sp-ungu);
+  color: var(--sp-putih);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.2s ease;
+}
+.gim :global .gp-tombol:hover { background: var(--sp-ungu-tekan); }
+.gim :global .gp-tombol:active { transform: scale(0.97); }
+.gim :global .gp-tombol:disabled { background: var(--gp-abu-lembut); color: var(--sp-tinta-pudar); cursor: default; transform: none; }
+.gim :global .gp-tombol.lembut { background: var(--sp-ungu-tipis); color: var(--sp-ungu); }
+.gim :global .gp-tombol.lembut:hover { background: var(--sp-ungu-pil); }
+.gim :global .gp-tombol.kecil { width: auto; min-height: 36px; padding: 0 16px; font-size: 12px; }
+.gim :global .gp-duatombol { display: grid; grid-template-columns: 1fr 1.4fr; gap: 12px; width: 100%; }
+.gim :global .gp-duatombol .gp-tombol:only-child { grid-column: 1 / -1; }
+.gim :global button:focus-visible,
+.gim :global textarea:focus-visible { outline: var(--sp-fokus); outline-offset: 2px; }
+
+/* ---------- prolog ---------- */
+.gim :global .gp-prolog { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 16px 16px 24px; overflow-y: auto; }
+.gim :global .gp-adegan {
+  position: relative;
+  width: 100%;
+  min-height: 200px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 20px 12px 16px;
+  border-radius: 16px;
+  background: var(--gp-kabut);
+  overflow: hidden;
+}
+.gim :global .gp-adegan.kecil { min-height: 168px; }
+.gim :global .gp-adeganbaris { display: flex; align-items: flex-end; gap: 8px; }
+.gim :global .gp-adeganbayangan { position: absolute; bottom: 16px; left: 0; right: 0; display: flex; justify-content: space-between; padding: 0 24px; }
+.gim :global .gp-tokohpanel {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--sp-putih);
+  font-size: 12px;
+  font-weight: 600;
+}
+.gim :global .gp-proloteks { margin: 0; max-width: 340px; font-size: 16px; line-height: 24px; text-align: center; color: var(--sp-tinta); text-wrap: pretty; }
+.gim :global .gp-proloteks.kecil { font-size: 14px; line-height: 20px; color: var(--sp-tinta-2); }
+.gim :global .gp-titikbaris { display: flex; gap: 8px; }
+.gim :global .gp-titikbaris i { width: 8px; height: 8px; border-radius: 999px; background: var(--gp-kabut-tua); transition: width 0.25s ease; }
+.gim :global .gp-titikbaris i.on { width: 24px; background: var(--sp-ungu); }
+
+/* ---------- kabut, bayangan, gambar netral ---------- */
+.gim :global .gp-kabut,
+.kartu :global .gp-kabut { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.gim :global .gp-kabut i,
+.kartu :global .gp-kabut i {
+  position: absolute;
+  left: -20%;
+  width: 90%;
+  height: 28%;
+  border-radius: 50%;
+  background: var(--gp-kabut);
+  opacity: 0.85;
+}
+.gim :global .gp-kabut i:nth-child(1),
+.kartu :global .gp-kabut i:nth-child(1) { top: 8%; }
+.gim :global .gp-kabut i:nth-child(2),
+.kartu :global .gp-kabut i:nth-child(2) { top: 40%; left: 28%; width: 80%; }
+.gim :global .gp-kabut i:nth-child(3),
+.kartu :global .gp-kabut i:nth-child(3) { top: 72%; left: -12%; }
+.gim :global .gp-bayangan.kecil { opacity: 0.85; }
+
+.gim :global .gp-gambar {
+  position: relative;
+  flex: none;
+  width: 56px;
+  height: 56px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: var(--gp-abu-lembut);
+  color: var(--gp-kabut-tua);
+  overflow: hidden;
+}
+.gim :global .gp-gambar.avatar { width: 40px; height: 40px; }
+.gim :global .gp-gambar.lebar { width: 100%; height: 168px; border-radius: 16px; }
+.gim :global .gp-putar {
+  position: absolute;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--sp-putih);
+  color: var(--sp-tinta);
+  box-shadow: var(--gp-bayangan-kartu);
+}
+.gim :global .gp-gambar:not(.lebar) .gp-putar { width: 24px; height: 24px; }
+.gim :global .gp-durasi {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--sp-putih);
+  font-size: 12px;
+  line-height: 20px;
+  color: var(--sp-tinta-2);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- beranda gim: hero, kelasku, denah ---------- */
+.gim :global .gp-hero {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--sp-putih);
+  box-shadow: var(--gp-bayangan-kartu);
+}
+.gim :global .gp-hero.kecil { padding: 12px 16px; }
+.gim :global .gp-heroteks { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; font-size: 14px; line-height: 20px; color: var(--sp-tinta-2); }
+.gim :global .gp-herojudul { font-size: 16px; line-height: 22px; font-weight: 600; color: var(--sp-tinta); }
+.gim :global .gp-bar,
+.kartu :global .gp-bar { display: block; height: 8px; border-radius: 999px; background: var(--gp-abu-lembut); overflow: hidden; }
+.gim :global .gp-bar.kecil,
+.kartu :global .gp-bar.kecil { height: 4px; }
+.gim :global .gp-bar span,
+.kartu :global .gp-bar span { display: block; height: 100%; border-radius: 999px; background: var(--gp-emas-tua); transition: width 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
+
+.gim :global .gp-majukan { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+
+/* ---------- laci bawah ---------- */
+.gim :global .gp-lapis { position: absolute; inset: 0; z-index: 10; display: flex; align-items: flex-end; background: rgba(23, 21, 31, 0.4); }
+.gim :global .gp-laci {
+  width: 100%;
+  max-height: 88%;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 8px 16px 0;
+  border-radius: 16px 16px 0 0;
+  background: var(--sp-putih);
+  box-shadow: var(--gp-bayangan-angkat);
+}
+.gim :global .gp-pegangan { align-self: center; width: 40px; height: 4px; border-radius: 999px; background: var(--gp-kabut-tua); }
+.gim :global .gp-lacikepala { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.gim :global .gp-panggung {
+  position: relative;
+  min-height: 148px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--gp-kabut);
+  overflow: hidden;
+  transition: background 0.6s ease;
+}
+.gim :global .gp-panggung.terang { background: var(--gp-langit); }
+.gim :global .gp-panggunggedung { position: relative; display: flex; }
+.gim :global .gp-panggungperisai { position: absolute; top: 12px; right: 16px; }
+.gim :global .gp-panggungbayangan { position: absolute; bottom: 12px; left: 16px; transform-origin: bottom left; transition: transform 0.6s ease; }
+.gim :global .gp-panggungpenjaga { position: absolute; bottom: 12px; right: 16px; }
+.gim :global .gp-statusbaris { display: flex; flex-wrap: wrap; gap: 8px; }
+.gim :global .gp-kemajuan { display: flex; flex-direction: column; gap: 8px; }
+.gim :global .gp-barisjudul { display: flex; justify-content: space-between; font-size: 14px; line-height: 20px; color: var(--sp-tinta-3); }
+.gim :global .gp-barisjudul b { font-weight: 600; color: var(--sp-tinta); font-variant-numeric: tabular-nums; }
+.gim :global .gp-aksi { display: flex; flex-direction: column; gap: 8px; }
+.gim :global .gp-kutipan { display: flex; align-items: flex-start; gap: 12px; padding: 12px; border-radius: 16px; background: var(--gp-abu-lembut); }
+.gim :global .gp-kutipan q { font-size: 14px; line-height: 20px; color: var(--sp-tinta); quotes: "\201C" "\201D"; }
+.gim :global .gp-kutipan.besar { flex-direction: column; padding: 16px; background: var(--gp-emas-tipis); }
+.gim :global .gp-kutipan.besar q { font-size: 18px; line-height: 24px; font-weight: 600; }
+.gim :global .gp-kunci { font-size: 12px; line-height: 16px; color: var(--sp-tinta-pudar); }
+.gim :global .gp-barang,
+.gim :global .gp-syarat { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.gim :global .gp-barang li,
+.gim :global .gp-syarat li { display: flex; align-items: center; gap: 8px; padding: 8px 0; font-size: 14px; line-height: 20px; color: var(--sp-tinta-pudar); }
+.gim :global .gp-barang li + li,
+.gim :global .gp-syarat li + li { border-top: 1px solid var(--sp-garis-3); }
+.gim :global .gp-barang li.buka,
+.gim :global .gp-syarat li.beres { color: var(--sp-tinta); }
+.gim :global .gp-barang li.buka svg,
+.gim :global .gp-syarat li.beres svg { color: var(--sp-hijau-ikon); }
+.gim :global .gp-barang li span,
+.gim :global .gp-syarat li span { flex: 1; }
+.gim :global .gp-barang em,
+.gim :global .gp-syarat em { font-style: normal; font-size: 12px; color: var(--sp-tinta-3); font-variant-numeric: tabular-nums; }
+.gim :global .gp-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--gp-abu-lembut);
+  color: var(--sp-tinta);
+  font: inherit;
+  font-size: 14px;
+  resize: vertical;
+}
+.gim :global .gp-reaksi { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.gim :global .gp-reaksi button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 12px 4px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--gp-abu-lembut);
+  color: var(--sp-tinta-2);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.2s ease;
+}
+.gim :global .gp-reaksi button:active { transform: scale(0.96); }
+.gim :global .gp-reaksi button.on { background: var(--sp-ungu-tipis); color: var(--sp-ungu); font-weight: 600; }
+.gim :global .gp-video { position: relative; display: block; padding: 0; border: 0; border-radius: 16px; background: none; cursor: pointer; }
+.gim :global .gp-videoselesai {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--sp-hijau-tipis);
+  color: var(--sp-hijau);
+  font-size: 12px;
+  line-height: 24px;
+  font-weight: 600;
+}
+
+/* ---------- misi, keping, kabar ---------- */
+.gim :global .gp-misi {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--sp-putih);
+  box-shadow: var(--gp-bayangan-kartu);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+.gim :global .gp-misi:active { transform: scale(0.98); }
+.gim :global .gp-misi .gp-teks b { font-size: 16px; line-height: 22px; }
+.gim :global .gp-misi .gp-teks > span:not(.gp-label):not(.gp-hadiah) { font-size: 14px; line-height: 20px; color: var(--sp-tinta-2); }
+.gim :global .gp-misi.beres { background: var(--gp-abu-lembut); box-shadow: none; cursor: default; }
+.gim :global .gp-misi.beres .gp-teks b { color: var(--sp-tinta-3); }
+.gim :global .gp-hadiah { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--gp-emas-teks) !important; }
+.gim :global .gp-misi.beres .gp-hadiah { color: var(--sp-hijau) !important; }
+.gim :global .gp-kartuputih { display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: 16px; background: var(--sp-putih); box-shadow: var(--gp-bayangan-kartu); }
+.gim :global .gp-lencana,
+.gim :global .gp-kabar { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.gim :global .gp-lencana li { display: flex; align-items: center; gap: 12px; }
+.gim :global .gp-kabar li { display: flex; align-items: flex-start; gap: 12px; padding: 12px 16px; border-radius: 16px; background: var(--sp-putih); box-shadow: var(--gp-bayangan-kartu); }
+.gim :global .gp-kabar li .gp-teks > span:first-child { font-size: 14px; line-height: 20px; color: var(--sp-tinta); }
+.gim :global .gp-kabartitik { flex: none; width: 8px; height: 8px; margin-top: 8px; border-radius: 50%; background: var(--gp-kabut-tua); }
+.gim :global .gp-kabartitik.emas { background: var(--gp-emas-tua); }
+.gim :global .gp-kabartitik.merah { background: var(--sp-merah); }
+
+/* ---------- Misi Penolong ---------- */
+.gim :global .gp-penolong { position: absolute; inset: 0; z-index: 12; display: flex; flex-direction: column; background: var(--gp-latar); }
+.gim :global .gp-adeganpenolong { width: 100%; height: auto; display: block; border-radius: 16px; }
+.gim :global .gp-svglabel { font-size: 12px; font-weight: 600; fill: var(--sp-tinta); }
+.gim :global .gp-svglabel.kecil { font-size: 12px; font-weight: 400; fill: var(--sp-tinta-2); }
+.gim :global .gp-catatanisi { margin: 0; padding: 4px 12px; border-radius: 999px; background: var(--gp-abu-lembut); font-size: 12px; line-height: 20px; color: var(--sp-tinta-2); }
+.gim :global .gp-pesan { display: flex; align-items: flex-start; gap: 12px; padding: 12px; border-radius: 16px; background: var(--sp-putih); box-shadow: var(--gp-bayangan-kartu); }
+.gim :global .gp-pesan .gp-teks > span { font-size: 14px; line-height: 20px; color: var(--sp-tinta-2); }
+.gim :global .gp-pesan.peringatan { background: var(--gp-emas-tipis); box-shadow: none; }
+.gim :global .gp-jurus { display: flex; flex-direction: column; gap: 8px; }
+.gim :global .gp-jurus button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 8px 16px 8px 12px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--sp-putih);
+  box-shadow: var(--gp-bayangan-kartu);
+  font: inherit;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.2s ease;
+}
+.gim :global .gp-jurus button:active { transform: scale(0.98); }
+.gim :global .gp-jurus button.on { background: var(--sp-ungu-tipis); box-shadow: none; }
+.gim :global .gp-jurus button.on .gp-teks b { color: var(--sp-ungu); }
+.gim :global .gp-jurus.lain button { min-height: 44px; background: var(--gp-abu-lembut); box-shadow: none; }
+.gim :global .gp-jurus.lain .gp-teks b { font-weight: 400; color: var(--sp-tinta-2); }
+.gim :global .gp-bayanganpergi { display: flex; align-items: flex-end; justify-content: center; gap: 24px; padding: 8px; }
+.gim :global .gp-kalauterjadi {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 16px 0;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--sp-merah-tipis);
+  color: var(--sp-merah);
+  font: inherit;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* ---------- tempa perisai (pandai besi) ---------- */
+.gim :global .gp-tempa { position: absolute; inset: 0; z-index: 16; display: flex; flex-direction: column; gap: 16px; padding: 16px; background: var(--gp-latar); }
+.gim :global .gp-tempakepala { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.gim :global .gp-bengkel {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  background: var(--sp-putih);
+  box-shadow: var(--gp-bayangan-kartu);
+  overflow: hidden;
+  cursor: default;
+}
+.gim :global .gp-bengkel.fase-tempa { cursor: pointer; }
+.gim :global .gp-bengkel > svg { width: 100%; max-height: 100%; display: block; }
+.gim :global .gp-besi path { fill: var(--gp-kabut-tua); transition: fill 0.4s ease; }
+.gim :global .gp-besi .gp-besikanan { fill: var(--gp-abu); }
+.gim :global .gp-besi.bara path { fill: var(--gp-bara); }
+.gim :global .gp-besi.bara .gp-besikanan { fill: var(--gp-jingga); }
+.gim :global .gp-besi.emas path,
+.gim :global .gp-besi.jadi path { fill: var(--gp-emas); }
+.gim :global .gp-besi.emas .gp-besikanan,
+.gim :global .gp-besi.jadi .gp-besikanan { fill: var(--gp-emas-tua); }
+.gim :global .gp-bara { fill: var(--gp-emas-tipis); }
+.gim :global .gp-palu { transform-box: view-box; transform-origin: 330px 230px; transform: rotate(30deg); }
+.gim :global .gp-hasiltempa {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.6);
+}
+.gim :global .gp-tempabawah { display: flex; flex-direction: column; gap: 12px; min-height: 92px; justify-content: flex-end; }
+.gim :global .gp-pukulan { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 12px; line-height: 16px; color: var(--sp-tinta-3); font-variant-numeric: tabular-nums; }
+.gim :global .gp-pukulan i { width: 12px; height: 12px; border-radius: 50%; background: var(--gp-abu-lembut); transition: background 0.2s ease, transform 0.2s ease; }
+.gim :global .gp-pukulan i.on { background: var(--gp-emas-tua); transform: scale(1.15); }
+
+/* ---------- adegan beranimasi ---------- */
+.gim :global .gp-panggungadegan { position: relative; border-radius: 16px; overflow: hidden; box-shadow: var(--gp-bayangan-kartu); }
+.gim :global .gp-panggungadegan.besar { width: 100%; }
+.gim :global .ga-adegan { width: 100%; height: auto; display: block; }
+.gim :global .ga-label { font-size: 12px; font-weight: 600; fill: var(--sp-tinta-2); }
+.gim :global .ga-balonteks { font-size: 12px; font-weight: 600; fill: var(--sp-tinta); }
+.gim :global .ga-bayangan,
+.gim :global .ga-penonton,
+.gim :global .ga-guru,
+.gim :global .ga-kamu,
+.gim :global .ga-ibu { transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.6s ease; }
+.gim :global .ga-penonton rect,
+.gim :global .ga-orang rect { transition: fill 0.5s ease; }
+.gim :global .ga-kabut { transition: opacity 0.6s ease; }
+
+/* ---------- onboarding: daerah, cara main ---------- */
+.gim :global .gp-prolog.kiri { align-items: stretch; }
+.gim :global .gp-langkahonboarding { display: flex; gap: 4px; width: 100%; }
+.gim :global .gp-langkahonboarding i { flex: 1; height: 4px; border-radius: 999px; background: var(--gp-abu-lembut); }
+.gim :global .gp-langkahonboarding i.on { background: var(--sp-ungu); }
+.gim :global .gp-pilihan { margin: 0; padding: 0; border: 0; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.gim :global .gp-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.gim :global .gp-chippilih {
+  min-height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--sp-putih);
+  box-shadow: var(--gp-bayangan-kartu);
+  color: var(--sp-tinta-2);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+.gim :global .gp-chippilih:active { transform: scale(0.96); }
+.gim :global .gp-chippilih.on { background: var(--sp-ungu); color: var(--sp-putih); font-weight: 600; box-shadow: none; }
+.gim :global .gp-pratinjaudaerah { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 16px; background: var(--gp-emas-tipis); color: var(--gp-emas-teks); }
+.gim :global .gp-isi-spasi { flex: 1; min-height: 8px; }
+.gim :global .gp-ikonb.kecil { width: 32px; height: 32px; }
+.gim :global .gp-caramain { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.gim :global .gp-caramain li { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 16px; background: var(--gp-abu-lembut); }
+.gim :global .gp-nomor { flex: none; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--sp-putih); font-size: 12px; font-weight: 600; color: var(--sp-tinta-2); }
+.gim :global .gp-caragambar { flex: none; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--sp-putih); color: var(--sp-tinta-2); }
+
+/* ---------- langkah berikutnya, hadiah, syarat misi ---------- */
+.gim :global .gp-isi.rapat { padding-bottom: 0; }
+.gim :global .gp-langkah {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 12px 12px 16px;
+  border-radius: 16px;
+  background: var(--sp-putih);
+  box-shadow: var(--gp-bayangan-kartu);
+}
+.gim :global .gp-langkah .gp-teks b { font-size: 14px; line-height: 20px; }
+.gim :global .gp-langkahikon { flex: none; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--gp-emas-tipis); color: var(--gp-emas-teks); }
+.gim :global .gp-langkah .gp-tombol.kecil { flex: none; }
+.gim :global .gp-laci.tengah { align-items: center; text-align: center; }
+.gim :global .gp-hadiahbesar { display: flex; justify-content: center; gap: 4px; padding: 8px 0; }
+.gim :global .gp-syaratmisi { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.gim :global .gp-syaratmisi li {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--gp-abu-lembut);
+  color: var(--sp-tinta-3);
+  font-size: 12px;
+  line-height: 16px;
+  transition: background 0.3s ease, color 0.3s ease;
+}
+.gim :global .gp-syaratmisi li.beres { background: var(--sp-hijau-tipis); color: var(--sp-hijau); font-weight: 600; }
+.gim :global .gp-titikbaris.kiri { justify-content: flex-start; }
+.gim :global .gp-jurus button > svg:last-child { flex: none; color: var(--sp-ungu); }
+
+/* ---------- puncak: perisai besar (banner perayaan) ---------- */
+.gim :global .gp-puncak {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px 16px;
+  background: var(--gp-emas-tipis);
+  text-align: center;
+  overflow: hidden;
+}
+.gim :global .gp-puncak .gp-tombol { max-width: 280px; margin-top: 8px; }
+.gim :global .gp-puncakjudul { margin: 0; font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: 0.04em; color: var(--sp-tinta); }
+.gim :global .gp-konfeti,
+.gim :global .gp-kunang { position: absolute; inset: 0; pointer-events: none; }
+.gim :global .gp-konfeti i {
+  position: absolute;
+  top: -12px;
+  left: calc(var(--i) * 5.5%);
+  width: 8px;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--gp-emas-tua);
+}
+.gim :global .gp-konfeti i:nth-child(3n) { background: var(--sp-ungu-garis); }
+.gim :global .gp-konfeti i:nth-child(3n + 1) { background: var(--sp-hijau-garis); }
+.gim :global .gp-kunang i {
+  position: absolute;
+  top: calc(12% + var(--i) * 3%);
+  left: calc(8% + var(--i) * 10%);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--gp-emas);
+}
+
+/* ---------- toast ---------- */
+.gim :global .gp-toastwadah { position: absolute; left: 16px; right: 16px; bottom: 16px; z-index: 30; display: flex; justify-content: center; pointer-events: none; }
+/* Saat lembar bawah terbuka, toast pindah ke atas supaya tidak menutup tombol lembar. */
+.gim:has(:global(.gp-lapis)) :global(.gp-toastwadah) { top: 72px; bottom: auto; }
+.gim :global .gp-toast {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 360px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: var(--sp-toast);
+  color: var(--sp-putih);
+  font-size: 14px;
+  line-height: 20px;
+  box-shadow: var(--gp-bayangan-angkat);
+}
+.gim :global .gp-toast svg { flex: none; color: var(--sp-toast-ikon); }
+
+/* ---------- HUD karakter di kepala gim ---------- */
+.gim :global .gp-hud {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px 4px 4px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--gp-abu-lembut);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+.gim :global .gp-hud:active { transform: scale(0.97); }
+.gim :global .gp-hudwajah { flex: none; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--sp-putih); }
+.gim :global .gp-hudteks { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.gim :global .gp-hudteks b { font-size: 12px; line-height: 16px; font-weight: 600; color: var(--sp-tinta); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gim :global .gp-bar.xp span { background: var(--gp-teal); }
+.kartu :global .gp-kartupahlawan { position: absolute; top: 2px; right: 2px; display: flex; }
+
+/* ---------- pilihan peta: sekolahku atau sekolah sekitar ---------- */
+.gim :global .gp-segmen { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 999px; background: var(--sp-putih); box-shadow: var(--gp-bayangan-kartu); }
+.gim :global .gp-segmen button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  position: relative;
+  min-height: 36px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--sp-tinta-3);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+.gim :global .gp-segmen button.on { background: var(--sp-ungu-tipis); color: var(--sp-ungu); font-weight: 600; }
+
+/* ---------- banner sekolah berkabut ---------- */
+.gim :global .gp-banner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 88px;
+  padding: 16px 16px 16px 72px;
+  border-radius: 16px;
+  background: var(--gp-kabut);
+  overflow: hidden;
+}
+.gim :global .gp-banner .gp-teks { position: relative; }
+.gim :global .gp-banner .gp-teks b { font-size: 16px; line-height: 22px; }
+.gim :global .gp-banner .gp-teks > span:not(.gp-label) { color: var(--sp-tinta-2); }
+.gim :global .gp-bannerbayangan { position: absolute; left: 16px; bottom: 12px; display: flex; }
+.gim :global .gp-banner.terang { padding-left: 16px; background: var(--gp-emas-tipis); }
+
+/* ---------- peta sekolah: jalur tempat rawan ---------- */
+.gim :global .gp-petasekolah { position: relative; width: 100%; border-radius: 16px; overflow: hidden; box-shadow: var(--gp-bayangan-kartu); background: #e6eedc; }
+.gim :global .gp-petadasar { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.gim :global .gp-simpul {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+.gim :global .gp-simpul:active { transform: translate(-50%, -50%) scale(0.95); }
+.gim :global .gp-simpulgambar {
+  position: relative;
+  width: 64px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16px;
+  background: var(--gp-kabut);
+  box-shadow: var(--gp-bayangan-kartu);
+  overflow: hidden;
+  transition: background 0.4s ease;
+}
+.gim :global .gp-simpul.terang .gp-simpulgambar { background: var(--sp-putih); }
+.gim :global .gp-simpul.kini .gp-simpulgambar { background: var(--gp-emas-tipis); box-shadow: 0 0 24px rgba(255, 200, 61, 0.75); }
+.gim :global .gp-simpul.ujung .gp-simpulgambar { width: 72px; height: 64px; border-radius: 50%; }
+.gim :global .gp-simpul.ujung.terang .gp-simpulgambar { background: var(--gp-emas-tipis); box-shadow: 0 0 32px rgba(255, 200, 61, 0.8); }
+.gim :global .gp-simpulperisai { position: absolute; top: 2px; right: 2px; display: flex; }
+.gim :global .gp-simpulbayangan { position: absolute; bottom: 2px; left: 2px; display: flex; }
+.gim :global .gp-simpullabel {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: max-content;
+  max-width: 128px;
+  padding: 0 8px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.94);
+  text-align: center;
+}
+.gim :global .gp-simpul.rapatkiri .gp-simpullabel { left: 0; transform: none; align-items: flex-start; text-align: left; }
+.gim :global .gp-simpul.rapatkanan .gp-simpullabel { left: auto; right: 0; transform: none; align-items: flex-end; text-align: right; }
+.gim :global .gp-simpullabel b { font-size: 12px; line-height: 16px; font-weight: 600; color: var(--sp-tinta); }
+.gim :global .gp-simpullabel span { font-size: 12px; line-height: 16px; color: var(--sp-tinta-3); }
+.gim :global .gp-simpul.kini .gp-simpullabel span { color: var(--gp-emas-teks); font-weight: 600; }
+.gim :global .gp-pahlawan { position: absolute; top: 4px; display: flex; padding: 2px; border-radius: 50%; background: var(--sp-putih); box-shadow: var(--gp-bayangan-angkat); }
+.gim :global .gp-pahlawan.kanan { left: calc(100% - 4px); }
+.gim :global .gp-pahlawan.kiri { right: calc(100% - 4px); }
+.gim :global .gp-legenda { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 12px; line-height: 16px; color: var(--sp-tinta-3); }
+.gim :global .gp-legenda li { display: inline-flex; align-items: center; gap: 4px; }
+.gim :global .gp-legendakini { width: 12px; height: 12px; border-radius: 50%; background: var(--gp-emas); box-shadow: 0 0 8px rgba(255, 200, 61, 0.9); }
+.gim :global .gp-ikonpeta { flex: none; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 16px; background: var(--gp-abu-lembut); color: var(--sp-tinta-2); }
+
+/* ---------- sekolah sekitar ---------- */
+.gim :global .gp-kunciinfo { display: flex; align-items: center; gap: 8px; margin: 0; padding: 12px 16px; border-radius: 16px; background: var(--gp-abu-lembut); font-size: 14px; line-height: 20px; color: var(--sp-tinta-2); }
+.gim :global .gp-sekolahlist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.gim :global .gp-sekolah { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 16px; background: var(--sp-putih); box-shadow: var(--gp-bayangan-kartu); }
+.gim :global .gp-sekolah.aktif { background: var(--sp-ungu-tipis); box-shadow: none; }
+.gim :global .gp-sekolahgambar { position: relative; flex: none; width: 64px; height: 48px; display: flex; align-items: flex-end; justify-content: center; border-radius: 8px; background: var(--gp-abu-lembut); overflow: hidden; }
+.gim :global .gp-sekolah .gp-tombol.kecil { flex: none; }
+.gim :global .gp-tag {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--gp-abu-lembut);
+  color: var(--sp-tinta-2);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.gim :global .gp-tag.ungu { background: var(--sp-ungu-tipis); color: var(--sp-ungu); }
+.gim :global .gp-tag.emas { background: var(--gp-emas-tipis); color: var(--gp-emas-teks); }
+
+/* ---------- detail tempat dan tombol yang menempel di bawah ---------- */
+.gim :global .gp-rawan { display: flex; flex-direction: column; gap: 4px; padding: 12px 16px; border-radius: 16px; background: var(--sp-merah-tipis); }
+.gim :global .gp-rawan p { margin: 0; font-size: 14px; line-height: 20px; color: var(--sp-tinta); }
+.gim :global .gp-lacikaki {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 4px -16px 0;
+  padding: 12px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+  background: var(--sp-putih);
+  box-shadow: 0 -8px 24px rgba(23, 21, 31, 0.06);
+}
+.gim :global .gp-laci.tengah .gp-lacikaki { align-self: stretch; }
+.gim :global .gp-kaki {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+  background: var(--sp-putih);
+  box-shadow: 0 -8px 24px rgba(23, 21, 31, 0.06);
+}
+.gim :global .gp-kepingku { display: flex; align-items: center; gap: 8px; margin: 0; padding: 12px 16px; border-radius: 16px; background: var(--gp-emas-tipis); font-size: 14px; line-height: 20px; color: var(--gp-emas-teks); }
+
+/* ---------- Lima jurus: tanda bisa diketuk ---------- */
+.gim :global .gp-petunjukketuk { display: flex; align-items: center; gap: 8px; margin: -4px 0 0; font-size: 12px; line-height: 16px; color: var(--sp-tinta-2); }
+.gim :global .gp-pakai {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--sp-ungu-tipis);
+  color: var(--sp-ungu);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+}
+.gim :global .gp-jurus button.on .gp-pakai { background: var(--sp-ungu); color: var(--sp-putih); }
+.gim :global .gp-jurus.lain button > svg { flex: none; color: var(--sp-tinta-3); }
+
+/* ---------- pilih karakter ---------- */
+.gim :global .gp-pilihkarakter { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.gim :global .gp-pilihkarakter button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 12px 4px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--sp-putih);
+  box-shadow: var(--gp-bayangan-kartu);
+  font: inherit;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.2s ease;
+}
+.gim :global .gp-pilihkarakter button:active { transform: scale(0.96); }
+.gim :global .gp-pilihkarakter button.on { background: var(--sp-ungu-tipis); box-shadow: none; }
+.gim :global .gp-pilihkarakter b { font-size: 14px; line-height: 20px; font-weight: 600; color: var(--sp-tinta); }
+.gim :global .gp-pilihkarakter button.on b { color: var(--sp-ungu); }
+.gim :global .gp-peran { font-size: 12px; line-height: 16px; color: var(--sp-tinta-3); }
+.gim :global .gp-karakterinfo { padding: 12px 16px; border-radius: 16px; background: var(--sp-putih); box-shadow: var(--gp-bayangan-kartu); }
+.gim :global .gp-adeganbayangankiri { position: absolute; left: 16px; bottom: 16px; display: flex; }
+.gim :global .gp-adeganpahlawan { position: absolute; right: 16px; bottom: 16px; display: flex; }
+.gim :global .gp-tempatgambar { display: block; }
+
+/* ---------- tab karakter ---------- */
+.gim :global .gp-pahlawankartu { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 16px; border-radius: 16px; background: var(--sp-putih); box-shadow: var(--gp-bayangan-kartu); }
+.gim :global .gp-pahlawanpanggung { width: 100%; display: flex; justify-content: center; padding: 16px 0; border-radius: 16px; background: var(--gp-abu-lembut); }
+.gim :global .w-rangkul .gp-pahlawanpanggung { background: var(--sp-kuning-tipis); }
+.gim :global .w-teduh .gp-pahlawanpanggung { background: var(--gp-langit); }
+.gim :global .w-lincah .gp-pahlawanpanggung { background: var(--sp-hijau-tipis); }
+.gim :global .w-siaga .gp-pahlawanpanggung { background: var(--gp-emas-tipis); }
+.gim :global .w-gema .gp-pahlawanpanggung { background: var(--sp-ungu-tipis); }
+.gim :global .gp-teks.tengah { align-items: center; text-align: center; }
+.gim :global .gp-xp { width: 100%; display: flex; flex-direction: column; gap: 8px; }
+.gim :global .gp-stat { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.gim :global .gp-stat li { display: grid; grid-template-columns: 72px 1fr 32px; align-items: center; gap: 8px; font-size: 14px; line-height: 20px; color: var(--sp-tinta-2); }
+.gim :global .gp-stat li b { font-weight: 600; color: var(--sp-tinta); text-align: right; font-variant-numeric: tabular-nums; }
+.gim :global .gp-stat .gp-bar span { background: var(--gp-biru); }
+.gim :global .gp-tingkatjurus { display: flex; gap: 4px; }
+.gim :global .gp-tingkatjurus i { width: 16px; height: 8px; border-radius: 999px; background: var(--gp-abu-lembut); }
+.gim :global .gp-tingkatjurus i.on { background: var(--gp-emas-tua); }
+.gim :global .gp-tips { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.gim :global .gp-tips li { display: flex; align-items: flex-start; gap: 8px; font-size: 14px; line-height: 20px; color: var(--sp-tinta-pudar); }
+.gim :global .gp-tips li svg { flex: none; margin-top: 2px; }
+.gim :global .gp-tips li.buka { color: var(--sp-tinta); }
+.gim :global .gp-tips li.buka svg { color: var(--sp-hijau-ikon); }
+
+/* ---------- naik level (banner perayaan) ---------- */
+.gim :global .gp-naiklevel {
+  position: absolute;
+  inset: 0;
+  z-index: 22;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 24px 16px;
+  background: var(--sp-ungu-tipis);
+  text-align: center;
+  overflow: hidden;
+}
+.gim :global .gp-naiklevel .gp-tombol { max-width: 280px; margin-top: 12px; }
+.gim :global .gp-naikpahlawan { display: flex; padding: 16px; border-radius: 50%; background: var(--sp-putih); box-shadow: 0 0 48px rgba(255, 200, 61, 0.6); }
+.gim :global .gp-terbuka { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.gim :global .gp-terbuka li { display: flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 999px; background: var(--sp-putih); font-size: 14px; line-height: 20px; color: var(--sp-tinta); }
+.gim :global .gp-terbuka li svg { color: var(--gp-emas-tua); }
+
+/* ---------- rig penjaga dan tokoh adegan (skill game-animation) ---------- */
+.gim :global .gp-penjaga,
+.kartu :global .gp-penjaga { overflow: visible; }
+.gim :global .gp-penjaga g,
+.kartu :global .gp-penjaga g,
+.gim :global .gp-penjaga path,
+.kartu :global .gp-penjaga path { transform-box: fill-box; }
+.gim :global .pj-badan,
+.kartu :global .pj-badan,
+.gim :global .pj-akar,
+.kartu :global .pj-akar { transform-origin: 50% 100%; }
+.gim :global .pj-mata,
+.kartu :global .pj-mata { transform-origin: 50% 50%; }
+.gim :global .pj-siluet .pj-akar :is(path, circle, ellipse, rect, line) { fill: var(--gp-abu-tua) !important; stroke: var(--gp-abu-tua) !important; opacity: 1 !important; }
+.gim :global .pj-siluet { opacity: 0.35; }
+.gim :global .ga-rig,
+.gim :global .ga-tubuh { transform-box: fill-box; transform-origin: 50% 100%; }
+.gim :global .ga-kepala { transform-box: fill-box; transform-origin: 50% 90%; transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
+.gim :global .ga-kepala.tunduk { transform: rotate(12deg) translateY(1px); }
+.gim :global .ga-mata { transform-box: fill-box; transform-origin: 50% 50%; }
+.gim :global .ga-lengan { transform-box: fill-box; transform-origin: 50% 8%; }
+.gim :global .ga-jurus { transform-box: fill-box; transform-origin: 50% 50%; }
+
+/* panggung Misi Penolong yang menempel di atas daftar jurus */
+.gim :global .gp-panggunglekat {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: -16px -16px 0;
+  padding: 12px 16px 12px;
+  background: var(--gp-latar);
+  box-shadow: 0 8px 16px -12px rgba(23, 21, 31, 0.18);
+}
+.gim :global .gp-panggunglekat .gp-panggungadegan { display: flex; justify-content: center; background: var(--gp-langit); }
+.gim :global .gp-panggunglekat .ga-adegan { width: auto; max-width: 100%; max-height: 26vh; }
+.gim :global .gp-panggunglekat .gp-pesan { padding: 8px 12px; }
+.gim :global .gp-panggunglekat .gp-pesan .gp-teks > span { font-size: 12px; line-height: 16px; }
+
+/* ---------- tempa: latar tempat dan mini-game ketuk 10 detik ---------- */
+.gim :global .gp-bengkel { align-items: flex-end; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.gim :global .gp-bengkel.fase-tempa { cursor: pointer; }
+.gim :global .gp-tempatlabel { position: absolute; top: 28px; left: 12px; z-index: 1; display: flex; flex-direction: column; padding: 4px 12px; border-radius: 16px; background: rgba(255, 255, 255, 0.85); font-size: 12px; line-height: 16px; color: var(--sp-tinta-3); font-variant-numeric: tabular-nums; }
+.gim :global .gp-tempatlabel b { font-size: 14px; line-height: 20px; font-weight: 600; color: var(--sp-tinta); }
+.gim :global .gp-tempatlatar { position: absolute; left: 10%; right: 10%; top: 72px; bottom: 46%; display: flex; align-items: center; justify-content: center; }
+.gim :global .gp-tempatlatar svg { width: 100%; height: 100%; opacity: 0.85; }
+.gim :global .gp-kabuttempa { position: absolute; inset: -12px -20%; pointer-events: none; transition: opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+.gim :global .gp-kabuttempa i { position: absolute; left: 0; width: 80%; height: 30%; border-radius: 50%; background: var(--gp-kabut); opacity: 0.92; }
+.gim :global .gp-kabuttempa i:nth-child(1) { top: 6%; }
+.gim :global .gp-kabuttempa i:nth-child(2) { top: 36%; left: 30%; }
+.gim :global .gp-kabuttempa i:nth-child(3) { top: 66%; left: 8%; }
+.gim :global .gp-panasbar { position: absolute; top: 12px; left: 12px; right: 12px; z-index: 1; height: 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.8); overflow: hidden; }
+.gim :global .gp-panasbar span { display: block; height: 100%; border-radius: 999px; background: var(--gp-emas-tua); transform-origin: 0 50%; transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1); }
+.gim :global .gp-hasiltempa { flex-direction: column; background: rgba(255, 255, 255, 0.35); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+.gim :global .gp-hasilbaris { display: flex; align-items: center; gap: 8px; }
+.gim :global .gp-bintangtempa { display: flex; gap: 8px; }
+.gim :global .gp-bintangtempa path { fill: var(--gp-kabut-tua); }
+.gim :global .gp-bintangtempa .on path { fill: var(--gp-emas-tua); }
+.gim :global .gp-tombolmulai { min-height: 56px; font-size: 16px; box-shadow: 0 8px 20px rgba(79, 29, 184, 0.28); }
+.gim :global .gp-arena { display: grid; grid-template-columns: 1fr 132px 1fr; align-items: center; gap: 8px; }
+.gim :global .gp-angka { display: flex; flex-direction: column; align-items: center; font-size: 12px; line-height: 16px; color: var(--sp-tinta-3); font-variant-numeric: tabular-nums; }
+.gim :global .gp-angka b { font-size: 18px; line-height: 24px; font-weight: 600; color: var(--sp-tinta); }
+.gim :global .gp-paluwadah { position: relative; width: 132px; height: 132px; }
+.gim :global .gp-hitungmundur { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gim :global .gp-sisawaktu { stroke-dasharray: 100; stroke-dashoffset: 0; }
+.gim :global .gp-tombolpalu {
+  position: absolute;
+  inset: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--sp-ungu);
+  color: var(--sp-putih);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  box-shadow: 0 8px 20px rgba(79, 29, 184, 0.35);
+  transition: transform 0.1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.gim :global .gp-tombolpalu:active { transform: scale(0.9); }
+.gim :global .gp-plus { position: absolute; top: 4px; left: 50%; font-size: 16px; line-height: 20px; font-weight: 600; color: var(--gp-emas-teks); pointer-events: none; opacity: 0; }
+.gim :global .gp-tempabawah { min-height: 140px; }
+
+/* ---------- jalur tumbuh karakter ---------- */
+.gim :global .gp-pahlawanpanggung { position: relative; overflow: hidden; }
+.gim :global .gp-evolusi { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.gim :global .gp-evolusi li { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px 12px; border-radius: 16px; background: var(--gp-abu-lembut); text-align: center; }
+.gim :global .gp-evolusi li.kini { background: var(--gp-emas-tipis); }
+.gim :global .gp-evolusi b { font-size: 12px; line-height: 16px; font-weight: 600; color: var(--sp-tinta); }
+.gim :global .gp-evolusi li > span:last-child { font-size: 12px; line-height: 16px; color: var(--sp-tinta-3); }
+.gim :global .gp-evolusi li.kini > span:last-child { color: var(--gp-emas-teks); font-weight: 600; }
+.gim :global .gp-evolusigambar { display: flex; height: 64px; align-items: center; }
+
+/* ---------- bagikan poster ---------- */
+.gim {
+  --gp-wa: #1fae55;
+  --gp-ig: #d6336c;
+  --gp-tiktok: #17151f;
+}
+.gim :global .gp-poster { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 160px; }
+.gim :global .gp-poster img { display: block; width: auto; max-width: 100%; max-height: 44vh; border-radius: 16px; box-shadow: var(--gp-bayangan-angkat); }
+.gim :global .gp-avatarposter { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; }
+.gim :global .gp-bagikanbaris { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.gim :global .gp-bagikan { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0; border: 0; background: none; font: inherit; font-size: 12px; line-height: 16px; color: var(--sp-tinta-2); cursor: pointer; }
+.gim :global .gp-bagikan:disabled { opacity: 0.45; cursor: default; }
+.gim :global .gp-bagikanikon { width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; border-radius: 50%; color: var(--sp-putih); background: var(--sp-ungu); box-shadow: var(--gp-bayangan-kartu); transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1); }
+.gim :global .gp-bagikan:active .gp-bagikanikon { transform: scale(0.92); }
+.gim :global .gp-bagikan.whatsapp .gp-bagikanikon { background: var(--gp-wa); }
+.gim :global .gp-bagikan.instagram .gp-bagikanikon { background: var(--gp-ig); }
+.gim :global .gp-bagikan.tiktok .gp-bagikanikon { background: var(--gp-tiktok); }
+.gim :global .gp-bagikan.simpan .gp-bagikanikon { background: var(--gp-abu-lembut); color: var(--sp-tinta); }
+.gim :global .gp-tautanbagikan { display: inline-flex; align-items: center; gap: 4px; padding: 8px 16px; border: 0; border-radius: 999px; background: transparent; color: var(--sp-ungu); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+
+/* ---------- visual realistis (revisi pemilik produk 2026-12-02): bengkel, kabut, perisai sekolah ---------- */
+.gim :global .gp-bengkel { flex: none; aspect-ratio: 360 / 300; background: #2b2930; box-shadow: 0 10px 28px rgba(23, 21, 31, 0.22); }
+.gim :global .gp-bengkel > svg { width: 100%; height: 100%; max-height: none; }
+.gim :global .gp-tempabawah { flex: 1; justify-content: center; }
+.gim :global .gp-kabutreal { transition: opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+.gim :global .gp-lapisperisai,
+.gim :global .gp-pijarperisai { transition: opacity 0.25s cubic-bezier(0.22, 1, 0.36, 1); }
+.gim :global .gp-bararil,
+.gim :global .gp-lidahapi,
+.gim :global .gp-kabutreal ellipse { transform-box: fill-box; transform-origin: 50% 100%; }
+.gim :global .gp-ruangdetail { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gim :global .gp-panggung { min-height: 168px; background: #2b2930; }
+.gim :global .gp-panggung .gp-panggungperisai,
+.gim :global .gp-panggung .gp-panggungbayangan,
+.gim :global .gp-panggung .gp-panggungpenjaga { z-index: 1; }
+.gim :global .gp-adegan.kecil { position: relative; background: #2b2930; }
+.gim :global .gp-adegan.kecil > span { z-index: 1; }
+.gim :global .gp-perisaisekolah { overflow: visible; }
+.gim :global .gp-bannerperisai { flex: none; display: flex; }
+
+/* simpul peta: kartu bercahaya dari atas dengan bayangan jatuh */
+.gim :global .gp-simpulgambar { background: linear-gradient(180deg, #ffffff 0%, #eef0f3 100%); box-shadow: 0 6px 14px rgba(23, 21, 31, 0.16), 0 1px 2px rgba(23, 21, 31, 0.12); }
+.gim :global .gp-simpul:not(.terang):not(.kini) .gp-simpulgambar { background: linear-gradient(180deg, #e7e5ec 0%, #cfccd6 100%); }
+.gim :global .gp-simpul.kini .gp-simpulgambar { background: linear-gradient(180deg, #fff8dc 0%, #ffe7a3 100%); }
+.gim :global .gp-simpul.ujung .gp-simpulgambar,
+.gim :global .gp-simpul.ujung.terang .gp-simpulgambar { width: 76px; height: 76px; background: transparent; box-shadow: none; overflow: visible; }
+.gim :global .gp-pahlawan.pasangan { top: 22px; }
+.gim :global .gp-pahlawan.pasangan.kanan { left: calc(100% + 30px); }
+.gim :global .gp-pahlawan.pasangan.kiri { right: calc(100% + 30px); }
+.gim :global .gp-pahlawan.pasangan i { position: absolute; top: calc(100% + 2px); left: 50%; transform: translateX(-50%); padding: 0 8px; border-radius: 999px; background: var(--sp-putih); box-shadow: var(--gp-bayangan-kartu); font-size: 12px; line-height: 16px; font-style: normal; font-weight: 600; color: var(--sp-tinta-2); white-space: nowrap; }
+
+/* warga sekolah: siswa dan orang tua menuju 80% */
+.gim :global .gp-wargatombol { display: block; width: 100%; margin-top: 4px; padding: 0; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
+.gim :global .gp-warga { display: flex; flex-direction: column; gap: 4px; }
+.gim :global .gp-wargabaris { display: grid; grid-template-columns: 72px minmax(0, 1fr) 40px; align-items: center; gap: 8px; font-size: 12px; line-height: 16px; color: var(--sp-tinta-2); }
+.gim :global .gp-wargabaris b { font-weight: 600; color: var(--sp-tinta); text-align: right; font-variant-numeric: tabular-nums; }
+.gim :global .gp-wargabar { position: relative; height: 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.7); }
+.gim :global .gp-wargabar span { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: var(--gp-emas-tua); transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+.gim :global .gp-wargabaris.cukup .gp-wargabar span { background: var(--sp-hijau-batang); }
+.gim :global .gp-wargabar i { position: absolute; left: 80%; top: -3px; width: 2px; height: 14px; border-radius: 999px; background: var(--sp-tinta-2); }
+
+/* syarat Sekolah PROTEKSI */
+.gim :global .gp-skin { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.gim :global .gp-skin li { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 4px 8px; border-radius: 16px; background: var(--gp-abu-lembut); font-size: 12px; line-height: 16px; color: var(--sp-tinta-2); text-align: center; }
+.gim :global .gp-skin li.kini { background: var(--gp-emas-tipis); color: var(--gp-emas-teks); font-weight: 600; }
+.gim :global .gp-syaratlist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.gim :global .gp-syaratlist li { display: flex; align-items: flex-start; gap: 12px; padding: 12px 0; color: var(--sp-tinta-3); }
+.gim :global .gp-syaratlist li + li { border-top: 1px solid var(--sp-garis-3); }
+.gim :global .gp-syaratlist li > svg { flex: none; margin-top: 2px; }
+.gim :global .gp-syaratlist li.beres > svg { color: var(--sp-hijau-ikon); }
+.gim :global .gp-syaratlist .gp-barisjudul b { font-size: 14px; line-height: 20px; }
+.gim :global .gp-syaratlist .gp-barisjudul em { font-style: normal; font-size: 12px; line-height: 20px; color: var(--sp-tinta-3); white-space: nowrap; }
+
+/* pasangan keluarga */
+.gim :global .gp-pasangan { display: flex; align-items: center; gap: 12px; padding: 12px 16px 12px 12px; border-radius: 16px; background: var(--sp-putih); box-shadow: var(--gp-bayangan-kartu); }
+.gim :global .gp-pasanganwajah { flex: none; width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--gp-abu-lembut); }
+
+/* tab Misi: dua jenis misi */
+.gim :global .gp-teks > .gp-tagjenis { align-self: flex-start; display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 999px; font-size: 12px; line-height: 16px; font-weight: 600; }
+.gim :global .gp-teks > .gp-tagjenis.dunia { background: var(--gp-emas-tipis); color: var(--gp-emas-teks); }
+.gim :global .gp-teks > .gp-tagjenis.pribadi { background: var(--sp-ungu-tipis); color: var(--sp-ungu); }
+.gim :global .gp-pribadi { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.gim :global .gp-pribadi label { position: relative; display: flex; align-items: flex-start; gap: 12px; padding: 12px 16px 12px 12px; border-radius: 16px; background: var(--sp-putih); box-shadow: var(--gp-bayangan-kartu); cursor: pointer; transition: transform 0.15s ease, background 0.2s ease; }
+.gim :global .gp-pribadi label:active { transform: scale(0.98); }
+.gim :global .gp-pribadi input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.gim :global .gp-centang { flex: none; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--gp-abu-lembut); color: transparent; transition: background 0.2s ease, color 0.2s ease, transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.gim :global .gp-pribadi label.beres { background: var(--gp-abu-lembut); box-shadow: none; }
+.gim :global .gp-pribadi label.beres .gp-centang { background: var(--sp-ungu); color: var(--sp-putih); transform: scale(1.06); }
+.gim :global .gp-pribadi label.beres b { color: var(--sp-tinta-3); }
+.gim :global .gp-pribadi input:focus-visible + .gp-centang { outline: var(--sp-fokus); outline-offset: 2px; }
+
+/* ---------- dialog sukses tempa ---------- */
+.gim :global .gp-sukses { position: absolute; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(23, 21, 31, 0.55); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
+.gim :global .gp-sukseskartu { width: 100%; max-width: 328px; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 0 16px 16px; border-radius: 16px; background: var(--sp-putih); box-shadow: 0 24px 48px rgba(23, 21, 31, 0.35); text-align: center; }
+.gim :global .gp-suksespanggung { position: relative; width: 200px; height: 168px; margin-top: -72px; display: flex; align-items: center; justify-content: center; }
+.gim :global .gp-suksessinar { position: absolute; inset: -16px; width: calc(100% + 32px); height: calc(100% + 32px); }
+.gim :global .gp-suksesperisai { position: relative; z-index: 1; display: flex; filter: drop-shadow(0 10px 14px rgba(156, 90, 7, 0.35)); }
+.gim :global .gp-suksespenjaga { position: absolute; z-index: 2; right: 4px; bottom: 8px; display: flex; padding: 4px; border-radius: 50%; background: var(--sp-putih); box-shadow: var(--gp-bayangan-angkat); }
+.gim :global .gp-suksespercik { position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px; border-radius: 50%; background: var(--gp-emas-tua); opacity: 0; }
+.gim :global .gp-suksespercik:nth-child(3n) { background: var(--sp-ungu-bar); }
+.gim :global .gp-suksesjudul { margin: 0; font-size: 18px; line-height: 24px; font-weight: 600; color: var(--sp-tinta); text-wrap: balance; }
+.gim :global .gp-sukseskartu .gp-bintangtempa { gap: 4px; }
+.gim :global .gp-sukseskartu .gp-bintangtempa path { fill: var(--gp-abu-lembut); }
+.gim :global .gp-sukseskartu .gp-bintangtempa .on path { fill: var(--gp-emas-tua); }
+.gim :global .gp-hadiahbaris { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 4px; }
+
+/* ---------- tab Misi: dua kartu jenis misi ---------- */
+.gim :global .gp-jenismisi { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.gim :global .gp-jenis {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 12px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--sp-putih);
+  box-shadow: var(--gp-bayangan-kartu);
+  font: inherit;
+  text-align: left;
+  color: var(--sp-tinta);
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+.gim :global .gp-jenis:active { transform: scale(0.97); }
+.gim :global .gp-jenis.dunia.on { background: var(--gp-emas-tipis); box-shadow: 0 8px 20px rgba(214, 146, 25, 0.22); }
+.gim :global .gp-jenis.pribadi.on { background: var(--sp-ungu-tipis); box-shadow: 0 8px 20px rgba(79, 29, 184, 0.18); }
+.gim :global .gp-jenisatas { width: 100%; display: flex; align-items: flex-start; justify-content: space-between; }
+.gim :global .gp-jenisikon { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--sp-putih); color: var(--sp-ungu); box-shadow: var(--gp-bayangan-kartu); }
+.gim :global .gp-jenis b { font-size: 14px; line-height: 20px; font-weight: 600; }
+.gim :global .gp-jenis > span:not(.gp-jenisatas):not(.gp-bar) { font-size: 12px; line-height: 16px; color: var(--sp-tinta-3); }
+.gim :global .gp-jenis .gp-bar { width: 100%; margin-top: 4px; background: rgba(23, 21, 31, 0.08); }
+.gim :global .gp-jenis.pribadi .gp-bar span { background: var(--sp-ungu); }
+.gim :global .gp-jenis em { font-style: normal; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--sp-tinta-2); font-variant-numeric: tabular-nums; }
+.gim :global .gp-bonuspribadi { display: flex; align-items: center; gap: 12px; padding: 12px 16px 12px 12px; border-radius: 16px; background: var(--gp-emas-tipis); }
+.gim :global .gp-bonuspribadi.dapat { background: var(--sp-hijau-tipis); }
+.gim :global .gp-bonusikon { flex: none; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--sp-putih); color: var(--gp-emas-tua); }
+.gim :global .gp-bonuspribadi.dapat .gp-bonusikon { color: var(--sp-hijau); }
+
+/* ---------- studi kasus orang tua ---------- */
+.gim :global .gp-kasus { display: flex; flex-direction: column; gap: 4px; padding: 12px 16px; border-radius: 16px; background: var(--gp-emas-tipis); }
+.gim :global .gp-kasus p { margin: 0; font-size: 14px; line-height: 20px; color: var(--sp-tinta); }
+.gim :global .gp-opsikasus { display: flex; flex-direction: column; gap: 8px; }
+.gim :global .gp-opsikasus button { display: flex; align-items: flex-start; gap: 12px; padding: 12px 16px 12px 12px; border: 0; border-radius: 16px; background: var(--gp-abu-lembut); font: inherit; text-align: left; cursor: pointer; transition: background 0.2s ease, transform 0.15s ease; }
+.gim :global .gp-opsikasus button:active { transform: scale(0.98); }
+.gim :global .gp-opsikasus button.tepat { background: var(--sp-hijau-tipis); }
+.gim :global .gp-opsikasus button.kurang { background: var(--gp-emas-tipis); }
+.gim :global .gp-opsihuruf { flex: none; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--sp-putih); font-size: 12px; font-weight: 600; color: var(--sp-tinta-2); }
+.gim :global .gp-opsikasus button.tepat .gp-opsihuruf { color: var(--sp-hijau); }
+.gim :global .gp-opsikasus button.kurang .gp-opsihuruf { color: var(--gp-emas-teks); }
+.gim :global .gp-opsikasus .gp-teks b { font-weight: 400; }
+.gim :global .gp-opsikasus .gp-alasan { font-size: 12px; line-height: 16px; color: var(--sp-tinta-2) !important; }
+
+/* ---------- walkthrough kenapa ikut Sekolah PROTEKSI ---------- */
+.gim :global .gp-tur { position: absolute; inset: 0; z-index: 25; display: flex; flex-direction: column; background: var(--gp-latar); }
+.gim :global .gp-turkepala { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; }
+.gim :global .gp-turlewati { padding: 8px 12px; border: 0; border-radius: 999px; background: var(--gp-abu-lembut); font: inherit; font-size: 12px; font-weight: 600; color: var(--sp-tinta-2); cursor: pointer; }
+.gim :global .gp-turgulir { flex: 1; min-height: 0; overflow-y: auto; padding: 0 16px 16px; display: flex; flex-direction: column; gap: 16px; }
+.gim :global .gp-turgambar { flex: none; }
+.gim :global .gp-turpanggung { position: relative; width: 100%; aspect-ratio: 360 / 230; display: flex; align-items: center; justify-content: center; gap: 12px; border-radius: 16px; background: #2b2930; box-shadow: 0 10px 24px rgba(23, 21, 31, 0.18); overflow: hidden; }
+.gim :global .gp-turpanggung > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gim :global .gp-turpanggung.terang { background: var(--gp-langit); }
+.gim :global .gp-turpanggung.terang > svg { position: static; height: auto; }
+.gim :global .gp-turpanggung.emas { background: var(--gp-emas-tipis); }
+.gim :global .gp-turpanggung.ungu { background: var(--sp-ungu-tipis); }
+.gim :global .gp-turtempat { position: absolute; z-index: 1; display: inline-flex; align-items: center; gap: 4px; padding: 4px 12px 4px 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.92); box-shadow: var(--gp-bayangan-angkat); font-size: 12px; line-height: 16px; font-weight: 600; color: var(--sp-tinta); }
+.gim :global .gp-turtempat:nth-of-type(1) { left: 8%; top: 16%; }
+.gim :global .gp-turtempat:nth-of-type(2) { right: 8%; top: 30%; }
+.gim :global .gp-turtempat:nth-of-type(3) { left: 14%; bottom: 22%; }
+.gim :global .gp-turtempat:nth-of-type(4) { right: 12%; bottom: 10%; }
+.gim :global .gp-turpenjaga { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.gim :global .gp-turpenjaga b,
+.gim :global .gp-turskin b { padding: 0 12px; border-radius: 999px; background: var(--sp-putih); font-size: 12px; line-height: 20px; font-weight: 600; color: var(--sp-tinta); }
+.gim :global .gp-turskin { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.gim :global .gp-turplus { display: flex; color: var(--sp-tinta-3); }
+.gim :global .gp-turteks { display: flex; flex-direction: column; gap: 12px; }
+.gim :global .gp-manfaat { display: flex; align-items: flex-start; gap: 12px; padding: 12px 16px 12px 12px; border-radius: 16px; background: var(--sp-hijau-tipis); }
+.gim :global .gp-manfaatikon { flex: none; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--sp-putih); color: var(--sp-hijau); }
+.gim :global .gp-manfaat .gp-teks b { font-weight: 600; }
+.gim :global .gp-tur .gp-kaki { gap: 12px; align-items: center; }
+
+/* ---------- gerak, hanya bila pengguna tidak meminta gerak dikurangi ---------- */
+@keyframes :global(gp-geser) { from { transform: translateX(0); } to { transform: translateX(14%); } }
+@keyframes :global(gp-muncul) { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: scale(1); } }
+@keyframes :global(gp-jatuh) { from { transform: translateY(0) rotate(0); } to { transform: translateY(110vh) rotate(540deg); } }
+@keyframes :global(gp-kedip) { 0%, 100% { opacity: 0.3; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-8px); } }
+@keyframes :global(gp-putar) { to { transform: rotate(360deg); } }
+@keyframes :global(gp-naik) { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@keyframes :global(gp-pergi) { to { opacity: 0.25; transform: translateX(-28px) scale(0.6); } }
+@keyframes :global(gp-api) { 0%, 100% { transform: scaleY(1); opacity: 0.9; } 50% { transform: scaleY(1.18); opacity: 1; } }
+@keyframes :global(gp-masuk) { 0% { transform: translate(0, 0) scale(1); opacity: 1; } 100% { transform: translate(-196px, 92px) scale(0.4); opacity: 0; } }
+@keyframes :global(gp-pukul) { 0% { transform: rotate(30deg); } 55% { transform: rotate(0deg); } 100% { transform: rotate(14deg); } }
+@keyframes :global(gp-penyok) { 0% { transform: scale(1, 1); } 40% { transform: scale(1.06, 0.92); } 100% { transform: scale(1, 1); } }
+@keyframes :global(gp-percik) { from { opacity: 1; transform: rotate(var(--sudut)) translateY(0); } to { opacity: 0; transform: rotate(var(--sudut)) translateY(-48px); } }
+@keyframes :global(gp-uap) { from { opacity: 0.9; transform: translateY(0) scale(0.8); } to { opacity: 0; transform: translateY(-56px) scale(1.4); } }
+@keyframes :global(gp-bara) { 0%, 100% { opacity: 0.5; transform: scale(0.92); } 50% { opacity: 1; transform: scale(1.05); } }
+@keyframes :global(gp-ayun) { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, -4px); } }
+@keyframes :global(gp-alir) { to { stroke-dashoffset: -24; } }
+
+@keyframes :global(gp-denyutcahaya) { 0%, 100% { box-shadow: 0 0 12px rgba(255, 200, 61, 0.5); } 50% { box-shadow: 0 0 28px rgba(255, 200, 61, 0.95); } }
+@keyframes :global(gp-gambarjalan) { from { stroke-dashoffset: 2000; } to { stroke-dashoffset: 0; } }
+@keyframes :global(gp-naiklevel) { 0% { opacity: 0; transform: scale(0.4) rotate(-12deg); } 100% { opacity: 1; transform: none; } }
+@keyframes :global(pj-napas) { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.035) translateY(-0.5px); } }
+@keyframes :global(pj-kedip) { 0%, 93%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+@keyframes :global(pj-lambai) { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(16deg); } }
+@keyframes :global(pj-goyang) { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(8deg); } }
+@keyframes :global(pj-ayun) { 0%, 100% { transform: rotate(-12deg); } 50% { transform: rotate(12deg); } }
+@keyframes :global(pj-dentang) { 0%, 70%, 100% { transform: translateX(0); } 78% { transform: translateX(-1.5px); } 86% { transform: translateX(1.5px); } }
+@keyframes :global(pj-kilau) { 0%, 100% { opacity: 0; transform: scale(0.4); } 50% { opacity: 1; transform: scale(1.1); } }
+@keyframes :global(pj-lompat) { 0%, 60%, 100% { transform: translateY(0) scale(1, 1); } 10% { transform: translateY(0) scale(1.08, 0.92); } 25% { transform: translateY(-6px) scale(0.95, 1.06); } 40% { transform: translateY(0) scale(1.04, 0.96); } }
+@keyframes :global(ga-girang) { 0% { transform: translateY(0); } 30% { transform: translateY(-6px); } 55% { transform: translateY(0); } 75% { transform: translateY(-3px); } 100% { transform: translateY(0); } }
+@keyframes :global(ga-terkejut) { 0% { transform: scale(1, 1); } 20% { transform: scale(1.08, 0.9); } 50% { transform: translateY(-8px) scale(0.94, 1.08); } 80% { transform: scale(1.05, 0.95); } 100% { transform: scale(1, 1); } }
+@keyframes :global(ga-lesu) { from { transform: translateY(0) scaleY(1); } to { transform: translateY(1px) scaleY(0.97); } }
+@keyframes :global(ga-lambai) { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-150deg); } }
+@keyframes :global(ga-jurus) { 0% { opacity: 0; transform: translateY(6px) scale(0.3); } 18% { opacity: 1; transform: translateY(0) scale(1.15); } 30% { transform: scale(1); } 75% { opacity: 1; transform: translateY(-6px); } 100% { opacity: 0; transform: translateY(-14px); } }
+@keyframes :global(ga-percik) { from { transform: translateY(0) scale(1); opacity: 1; } to { transform: translateY(-14px) scale(0.3); opacity: 0; } }
+@keyframes :global(gp-mundur) { from { stroke-dashoffset: 0; } to { stroke-dashoffset: 100; } }
+@keyframes :global(gp-plusnaik) { 0% { opacity: 0; transform: translate(-50%, 8px) scale(0.6); } 25% { opacity: 1; transform: translate(-50%, -6px) scale(1.1); } 100% { opacity: 0; transform: translate(-50%, -36px) scale(1); } }
+@keyframes :global(gp-ajakketuk) { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+@keyframes :global(gp-palugoyang) { 0%, 100% { transform: rotate(0deg); } 40% { transform: rotate(-24deg); } 55% { transform: rotate(6deg); } }
+@keyframes :global(gp-kelip) { 0%, 100% { opacity: 1; transform: scale(1, 1); } 40% { opacity: 0.85; transform: scale(1.04, 0.96); } 70% { opacity: 0.95; transform: scale(0.97, 1.05); } }
+@keyframes :global(gp-denyutbara) { 0%, 100% { opacity: 0.75; } 50% { opacity: 1; } }
+@keyframes :global(gp-hanyut) { from { transform: translateX(-14px); } to { transform: translateX(18px); } }
+@keyframes :global(gp-kepak) { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-7deg); } }
+@keyframes :global(gp-pudarmasuk) { from { opacity: 0; } to { opacity: 1; } }
+@keyframes :global(gp-kartumuncul) { from { opacity: 0; transform: translateY(24px) scale(0.85); } to { opacity: 1; transform: none; } }
+@keyframes :global(gp-sinarmasuk) { from { opacity: 0; transform: scale(0.4); } to { opacity: 1; transform: scale(1); } }
+@keyframes :global(gp-cap) { 0% { opacity: 0; transform: translateY(-48px) scale(1.5); } 60% { opacity: 1; transform: translateY(4px) scale(0.94); } 100% { transform: none; } }
+@keyframes :global(gp-suksespercik) { 0% { opacity: 1; transform: rotate(var(--sudut)) translateY(0) scale(1); } 100% { opacity: 0; transform: rotate(var(--sudut)) translateY(-92px) scale(0.4); } }
+@keyframes :global(gp-penjagalompat) { 0% { opacity: 0; transform: translateY(24px) scale(0.5); } 70% { opacity: 1; transform: translateY(-6px) scale(1.05); } 100% { transform: none; } }
+@keyframes :global(gp-bintangpop) { 0% { opacity: 0; transform: scale(0.2) rotate(-30deg); } 70% { opacity: 1; transform: scale(1.25) rotate(8deg); } 100% { transform: none; } }
+@keyframes :global(gp-turgeser) { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+@keyframes :global(ga-jalan) { from { transform: translate(-40px, 0); } to { transform: translate(380px, 0); } }
+@keyframes :global(ga-goyang) { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes :global(ga-sapu) { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(10deg); } }
+@keyframes :global(ga-daun) { 0% { transform: translate(0, 0); opacity: 1; } 100% { transform: translate(36px, -8px); opacity: 0; } }
+@keyframes :global(ga-denyut) { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+@keyframes :global(ga-kilau) { 0%, 100% { opacity: 0; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-6px); } }
+@keyframes :global(ga-muncul) { from { opacity: 0; transform: scale(0.3); } to { opacity: 1; transform: scale(1); } }
+@keyframes :global(ga-hilang) { from { opacity: 1; } to { opacity: 0; } }
+@keyframes :global(ga-ketawa) { 0%, 100% { transform: translateY(0); } 25% { transform: translateY(-3px); } 50% { transform: translateY(0); } 75% { transform: translateY(-2px); } }
+@keyframes :global(ga-gemetar) { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-1px); } 75% { transform: translateX(1px); } }
+@keyframes :global(ga-arus) { to { stroke-dashoffset: -32; } }
+@keyframes :global(ga-balon) { from { opacity: 0; transform: translateY(6px) scale(0.9); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .gim :global .gp-sukses { animation: gp-pudarmasuk 0.25s ease both; }
+  .gim :global .gp-sukseskartu { animation: gp-kartumuncul 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 0.05s both; }
+  .gim :global .gp-suksessinar { animation: gp-sinarmasuk 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both, gp-putar 14s linear 0.8s infinite; }
+  .gim :global .gp-suksesperisai { animation: gp-cap 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.25s both; }
+  .gim :global .gp-suksespercik { animation: gp-suksespercik 0.8s cubic-bezier(0.22, 1, 0.36, 1) calc(0.55s + var(--i) * 0.02s) both; }
+  .gim :global .gp-suksespenjaga { animation: gp-penjagalompat 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.7s both; }
+  .gim :global .gp-sukseskartu .gp-bintangtempa svg { animation: gp-bintangpop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) calc(0.75s + var(--i) * 0.2s) both; }
+  .gim :global .gp-hadiahbaris .gp-tag { animation: gp-naik 0.35s cubic-bezier(0.22, 1, 0.36, 1) calc(1.3s + var(--i) * 0.1s) both; }
+  .gim :global .gp-jenis.on .gp-jenisikon { animation: ga-girang 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .gim :global .gp-opsikasus button.tepat,
+  .gim :global .gp-opsikasus button.kurang { animation: gp-naik 0.3s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .gim :global .gp-bonuspribadi.dapat .gp-bonusikon { animation: gp-bintangpop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+  .gim :global .gp-turgambar { animation: gp-turgeser 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .gim :global .gp-turteks { animation: gp-turgeser 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both; }
+  .gim :global .gp-turtempat { animation: gp-bintangpop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) calc(0.3s + var(--i) * 0.15s) both; }
+  .gim :global .gp-turpenjaga { animation: gp-penjagalompat 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) calc(0.2s + var(--i) * 0.15s) both; }
+  .gim :global .gp-turskin { animation: gp-cap 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) 0.2s both; }
+  .gim :global .gp-turskin:last-child { animation-delay: 0.45s; }
+  .gim :global .gp-manfaat { animation: gp-naik 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.25s both; }
+  .gim :global .gp-bararil { animation: gp-kelip 1.1s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+  .gim :global .gp-lidahapi { animation: gp-api 0.6s ease-in-out calc(var(--i) * 0.15s) infinite; }
+  .gim :global .gp-cahayabara { animation: gp-denyutbara 2.2s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+  .gim :global .gp-kabutreal .k1,
+  .gim :global .ga-kabutgerak { animation: gp-hanyut 9s cubic-bezier(0.65, 0, 0.35, 1) infinite alternate; }
+  .gim :global .gp-kabutreal .k2,
+  .gim :global .ga-kabutgerak.dua { animation: gp-hanyut 12s cubic-bezier(0.65, 0, 0.35, 1) infinite alternate-reverse; }
+  .gim :global .gp-kabutreal .k3 { animation: gp-hanyut 15s cubic-bezier(0.65, 0, 0.35, 1) infinite alternate; }
+  .gim :global .ps-cahaya,
+  .kartu :global .ps-cahaya { animation: gp-denyutbara 2.6s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+  .gim :global .ps-sayap { transform-box: fill-box; transform-origin: 0% 50%; animation: gp-kepak 2.4s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+  .gim :global .gp-evolusi li.kini .gp-evolusigambar { animation: ga-goyang 2.2s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+  .gim :global .gp-poster img { animation: ga-muncul 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+  .gim :global .gp-bagikan { animation: gp-naik 0.35s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .gim :global .gp-bagikan:nth-child(2) { animation-delay: 0.06s; }
+  .gim :global .gp-bagikan:nth-child(3) { animation-delay: 0.12s; }
+  .gim :global .gp-bagikan:nth-child(4) { animation-delay: 0.18s; }
+  .gim :global .gp-sisawaktu { animation: gp-mundur 10s linear forwards; }
+  .gim :global .gp-kabuttempa i { animation: gp-geser 7s ease-in-out infinite alternate; }
+  .gim :global .gp-kabuttempa i:nth-child(2) { animation-duration: 9s; animation-direction: alternate-reverse; }
+  .gim :global .gp-plus { animation: gp-plusnaik 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .gim :global .gp-tombolpalu { animation: gp-ajakketuk 0.9s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+  .gim :global .gp-tombolpalu:active { animation: none; }
+  .gim :global .gp-tombolmulai .gp-ikonpalu { transform-origin: 70% 70%; animation: gp-palugoyang 1.2s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+  .gim :global .gp-bintangtempa svg { animation: ga-muncul 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) calc(0.3s + var(--i) * 0.18s) both; }
+  .gim :global .pj-badan,
+  .kartu :global .pj-badan { animation: pj-napas 3.2s cubic-bezier(0.65, 0, 0.35, 1) var(--tunda, 0s) infinite; }
+  .gim :global .pj-mata,
+  .kartu :global .pj-mata { animation: pj-kedip 4.6s ease var(--tunda, 0s) infinite; }
+  .gim :global .pj-lengan.kiri,
+  .kartu :global .pj-lengan.kiri { transform-origin: 100% 0%; animation: pj-lambai 2.4s cubic-bezier(0.65, 0, 0.35, 1) var(--tunda, 0s) infinite; }
+  .gim :global .pj-daun,
+  .kartu :global .pj-daun { transform-origin: 30% 100%; animation: pj-goyang 2.8s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+  .gim :global .pj-ekor,
+  .kartu :global .pj-ekor { transform-origin: 0% 100%; animation: pj-goyang 1.6s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+  .gim :global .pj-lentera,
+  .kartu :global .pj-lentera { transform-origin: 50% 0%; animation: pj-ayun 2.2s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+  .gim :global .pj-antena,
+  .kartu :global .pj-antena { transform-origin: 50% 100%; animation: pj-goyang 1.9s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+  .gim :global .pj-pemukul,
+  .kartu :global .pj-pemukul { animation: pj-dentang 2.6s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+  .gim :global .pj-kilau path { transform-origin: 50% 50%; animation: pj-kilau 1.8s ease-in-out calc(var(--i) * 0.5s) infinite; }
+  .gim :global .gp-naikpahlawan .pj-akar,
+  .gim :global .gp-pahlawanpanggung .pj-akar { animation: pj-lompat 1.6s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+  .gim :global .ga-tubuh { animation: pj-napas 3s cubic-bezier(0.65, 0, 0.35, 1) var(--tunda, 0s) infinite; }
+  .gim :global .ga-mata { animation: pj-kedip 4.2s ease var(--tunda, 0s) infinite; }
+  .gim :global .ga-rig.e-senang { animation: ga-girang 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .gim :global .ga-rig.e-kaget { animation: ga-terkejut 0.52s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .gim :global .ga-rig.e-sedih { animation: ga-lesu 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .gim :global .ga-rig.e-ketawa .ga-tubuh { animation: ga-ketawa 0.5s ease-in-out infinite; }
+  .gim :global .ga-rig.e-senang .ga-lengan.kanan { animation: ga-lambai 0.9s cubic-bezier(0.65, 0, 0.35, 1) 2 both; }
+  .gim :global .ga-jurus { animation: ga-jurus 1.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .gim :global .ga-percik { animation: ga-percik 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .gim :global .gp-simpul.kini .gp-simpulgambar { animation: gp-denyutcahaya 1.6s ease-in-out infinite; }
+  .gim :global .gp-pahlawan { animation: ga-goyang 1.8s ease-in-out infinite; }
+  .gim :global .gp-jalanemas { stroke-dasharray: 2000; animation: gp-gambarjalan 1.6s ease-out both; }
+  .gim :global .gp-naikpahlawan { animation: gp-naiklevel 0.8s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+  .gim :global .gp-terbuka li { animation: gp-naik 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) 0.5s both; }
+  .gim :global .gp-karakterinfo,
+  .gim :global .gp-banner .gp-teks { animation: gp-naik 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  .gim :global .gp-bannerbayangan,
+  .gim :global .gp-adeganbayangankiri { animation: ga-goyang 2.6s ease-in-out infinite; }
+  .gim :global .gp-adeganpahlawan { animation: ga-goyang 1.8s ease-in-out infinite; }
+  .gim :global .ga-jalan { animation: ga-jalan 7s linear calc(var(--i) * -2.3s) infinite; }
+  .gim :global .ga-goyang { animation: ga-goyang 2.4s ease-in-out infinite; }
+  .gim :global .ga-goyang.lambat { animation-duration: 3.2s; }
+  .gim :global .ga-sapu { transform-box: fill-box; transform-origin: top center; animation: ga-sapu 1.1s ease-in-out infinite; }
+  .gim :global .ga-daun { animation: ga-daun 1.6s ease-out calc(var(--i) * 0.4s) infinite; }
+  .gim :global .ga-keping { transform-box: fill-box; transform-origin: center; animation: ga-denyut 1.4s ease-in-out infinite; }
+  .gim :global .ga-kilau { animation: ga-kilau 1.4s ease-in-out calc(var(--i) * 0.25s) infinite; }
+  .gim :global .ga-perisai { transform-box: fill-box; transform-origin: center; animation: ga-muncul 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) calc(0.4s + var(--i) * 0.35s) both; }
+  .gim :global .ga-kabutpergi { animation: ga-hilang 1.2s ease 1.4s both; }
+  .gim :global .ga-ketawa { animation: ga-ketawa 0.6s ease-in-out infinite; }
+  .gim :global .ga-gemetar { animation: ga-gemetar 0.3s linear infinite; }
+  .gim :global .ga-muncul { transform-box: fill-box; transform-origin: center; animation: ga-muncul 0.4s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+  .gim :global .ga-balon { animation: ga-balon 0.3s ease both; }
+  .gim :global .ga-kunang { animation: gp-kedip 1.8s ease-in-out calc(var(--i) * 0.2s) infinite; }
+  .gim :global .ga-lampu { transform-box: fill-box; transform-origin: center; animation: ga-denyut 3s ease-in-out infinite; }
+  .gim :global .gp-langkah,
+  .gim :global .gp-caramain li { animation: gp-naik 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--i, 0) * 0.08s) both; }
+  .gim :global .gp-hadiahbesar span { animation: ga-muncul 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) calc(var(--i) * 0.12s) both; }
+  .gim :global .gp-kabut i,
+  .kartu :global .gp-kabut i { animation: gp-geser 7s ease-in-out infinite alternate; }
+  .gim :global .gp-kabut i:nth-child(2),
+  .kartu :global .gp-kabut i:nth-child(2) { animation-duration: 9s; animation-direction: alternate-reverse; }
+  .gim :global .gp-panggungperisai,
+  .gim :global .gp-puncakperisai,
+  .gim :global .gp-hasiltempa > * { animation: gp-muncul 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+  .gim :global .gp-sinar { animation: gp-putar 18s linear infinite; transform-origin: center; }
+  .gim :global .gp-percik { animation: gp-kedip 1.6s ease-in-out infinite; }
+  .gim :global .gp-konfeti i { animation: gp-jatuh 2.6s ease-in calc(var(--i) * 0.08s) both; }
+  .gim :global .gp-kunang i { animation: gp-kedip 2s ease-in-out calc(var(--i) * 0.2s) infinite; }
+  .gim :global .gp-toast,
+  .gim :global .gp-laci,
+  .gim :global .gp-proloteks { animation: gp-naik 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  .gim :global .gp-bayanganpergi .pergi { animation: gp-pergi 1.2s ease 0.3s both; }
+  .gim :global .gp-api { transform-box: fill-box; transform-origin: bottom; animation: gp-api 0.5s ease-in-out infinite; }
+  .gim :global .gp-kepingmasuk { animation: gp-masuk 0.8s cubic-bezier(0.5, 0, 0.8, 0.6) calc(var(--i) * 0.15s) both; }
+  .gim :global .gp-palu[data-pukul="ya"] { animation: gp-pukul 0.32s cubic-bezier(0.6, 0, 0.9, 0.6) both; }
+  .gim :global .gp-penyok { transform-box: fill-box; transform-origin: center bottom; animation: gp-penyok 0.32s ease 0.16s both; }
+  .gim :global .gp-percikan rect { transform-box: view-box; animation: gp-percik 0.5s ease-out 0.14s both; }
+  .gim :global .gp-uap circle { transform-box: fill-box; transform-origin: center; animation: gp-uap 1s ease-out calc(var(--i) * 0.12s) both; }
+  .gim :global .gp-bara { transform-box: fill-box; transform-origin: center; animation: gp-bara 0.8s ease-in-out infinite; }
+}

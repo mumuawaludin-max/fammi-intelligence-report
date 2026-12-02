@@ -1,5 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useProteksi } from "../konteks";
+import GimSekolah, { KartuGim } from "../gim/GimSekolah";
+import { lihat, misiProfil } from "../gim/gimAturan";
+import { Perisai } from "../gim/GambarGim";
+import { tombolGim } from "../gim/tombolGim";
 import { Ikon } from "../komponen";
 import { HEART, metaStatus } from "../bersama/heart";
 import { PetaHati, PilStatus, SkalaSkor } from "../bersama/HeartKecil";
@@ -57,10 +61,9 @@ const KODE_BARU = ["RJ-7HM3", "RJ-4TQ9", "RJ-9WX2"];
  * Remaja tidak punya tombol menghubungi guru; semua lewat formulir. Data contoh di browser.
  */
 export default function Remaja() {
-  const { buatLaporan, beriTahu } = useProteksi();
+  const { buatLaporan, beriTahu, keluarga, kirimKeluarga, misiRemaja: misiSelesai, setMisiRemaja } = useProteksi();
   const [halaman, setHalaman] = useState("beranda");
   const [catatan, setCatatan] = useState(CATATAN_AWAL);
-  const [misiSelesai, setMisiSelesai] = useState({ m1: true });
   const [pantau, setPantau] = useState(() =>
     Object.fromEntries(Object.entries(PANTAU_KIRANA).map(([k, v]) => [k, v.riwayat])),
   );
@@ -69,6 +72,12 @@ export default function Remaja() {
   const [aspekBuka, setAspekBuka] = useState(null);
   const [dialogCek, setDialogCek] = useState(false);
   const [toast, setToast] = useState(null);
+  // Gim Sekolah Proteksi: tambahan di atas aplikasi remaja. Keadaannya satu keluarga di konteks
+  // prototipe (Kirana berpasangan dengan Ibu Dewi), supaya Lapor Aman dan misi personal memberi
+  // keping dan XP, dan kemajuan pasangan terbaca (lihat gim/gimAturan.js). gimBuka = tab pembuka.
+  const gim = lihat(keluarga, "remaja");
+  const kirimGim = useCallback((a) => kirimKeluarga({ ...a, oleh: "remaja" }), [kirimKeluarga]);
+  const [gimBuka, setGimBuka] = useState(false);
   const gulirRef = useRef(null);
   const timerRef = useRef(null);
   const nomorRef = useRef(0);
@@ -92,12 +101,18 @@ export default function Remaja() {
     setCatatan((d) => [{ mood, tanggal: tanggalHariIni(), cerita }, ...d]);
   }
 
+  // Misi personal (tindak lanjut hasil screening) tersambung ke gim: centang pertama tiap minggu
+  // memberi keping dan XP di Sekolah PROTEKSI, dari menu Misi maupun dari dalam gim.
   function ubahMisi(id) {
-    setMisiSelesai((m) => {
-      const baru = { ...m, [id]: !m[id] };
-      if (baru[id]) tampilkanToast("Misi beres. Jangan lupa cek perkembanganmu minggu ini.");
-      return baru;
-    });
+    const selesai = !misiSelesai[id];
+    setMisiRemaja((m) => ({ ...m, [id]: selesai }));
+    if (!selesai) return;
+    const semua = [...MISI, ...MISI_JAGA];
+    const misi = semua.find((x) => x.id === id);
+    const sisa = semua.filter((x) => x.id !== id && !misiSelesai[x.id]).length;
+    kirimGim({ jenis: "pribadiSelesai", id, aspek: misi?.aspek, sisa });
+    if (sisa === 0 && !gim.bonusPribadi) tampilkanToast("Semua misi personal beres. Bonus +5 keping di Sekolah PROTEKSI.");
+    else tampilkanToast(gim.pribadiSelesai?.[id] ? "Misi beres." : "Misi beres. +2 keping buat Sekolah PROTEKSI.");
   }
 
   function jawabPantau(idAspek, jawaban) {
@@ -132,6 +147,8 @@ export default function Remaja() {
       tujuan: { layar: "kasus", aksi: { jenis: "kasus", id: idKasus } },
     });
     setLaporan((d) => [{ kode, topik: isi.topik.label, tanggal: isi.tanggal, status: "Menunggu dibaca", nada: "warn" }, ...d]);
+    // Rekognisi di gim: lencana langsung, keping dan XP baru masuk setelah Guru BK membaca laporannya.
+    kirimGim({ jenis: "laporTerkirim" });
     return kode;
   }
 
@@ -154,16 +171,35 @@ export default function Remaja() {
                 pantau={pantau}
                 onBuka={buka}
                 onCekDiri={() => setDialogCek(true)}
+                gim={gim}
+                onBukaGim={() => setGimBuka("peta")}
               />
             )}
             {halaman === "hasil" && <Hasilku onAspek={setAspekBuka} onBuka={buka} onCekDiri={() => setDialogCek(true)} />}
             {halaman === "misi" && (
-              <Misi pantau={pantau} sudahCek={sudahCek} onJawab={jawabPantau} misiSelesai={misiSelesai} onMisi={ubahMisi} nMisi={nMisi} />
+              <Misi pantau={pantau} sudahCek={sudahCek} onJawab={jawabPantau} misiSelesai={misiSelesai} onMisi={ubahMisi} nMisi={nMisi} gim={gim} onDunia={() => setGimBuka("misi")} />
             )}
             {halaman === "lapor" && <Lapor laporan={laporan} onKirim={kirimLaporan} />}
           </div>
 
-          <NavMelayang tab={TAB_REMAJA} aktif={halaman} onPilih={buka} label="Menu aplikasi remaja" nada="remaja" />
+          <NavMelayang tab={TAB_REMAJA} aktif={halaman} onPilih={buka} label="Menu aplikasi remaja" nada="remaja" tengah={tombolGim(gim, () => setGimBuka("peta"))} />
+
+          {gimBuka && (
+            <GimSekolah
+              state={gim}
+              kirim={kirimGim}
+              tabAwal={gimBuka}
+              pasangan={lihat(keluarga, "ortu")}
+              pribadi={SEMUA_MISI.map((m) => ({ id: m.id, judul: m.teks, aspek: m.aspek, selesai: Boolean(misiSelesai[m.id]) }))}
+              onPribadi={ubahMisi}
+              guruBk={GURU_BK}
+              onTutup={() => setGimBuka(false)}
+              onLapor={() => {
+                setGimBuka(false);
+                buka("lapor");
+              }}
+            />
+          )}
 
           {aspekBuka && <LembarAspek idAspek={aspekBuka} onTutup={() => setAspekBuka(null)} onMisi={() => buka("misi")} />}
 
@@ -197,7 +233,7 @@ export default function Remaja() {
 
 /* ================================== Beranda ================================== */
 
-function Beranda({ catatan, onSimpanMood, nMisi, pantau, onBuka, onCekDiri }) {
+function Beranda({ catatan, onSimpanMood, nMisi, pantau, onBuka, onCekDiri, gim, onBukaGim }) {
   const [mood, setMood] = useState(null);
   const [cerita, setCerita] = useState("");
   // Umpan balik sesudah menyimpan: mengakui perasaannya dan menjelaskan manfaat menamai emosi.
@@ -238,6 +274,8 @@ function Beranda({ catatan, onSimpanMood, nMisi, pantau, onBuka, onCekDiri }) {
           </span>
           <Ikon nama="kanan" size={22} />
         </button>
+
+        <KartuGim state={gim} onBuka={onBukaGim} />
 
         <section className="rj-kartu rj-putih rj-lebar rj-mood" style={{ "--urut": 1 }} aria-labelledby="rj-mood">
           <h2 id="rj-mood" className="rj-judulkartu">
@@ -545,13 +583,31 @@ function LembarAspek({ idAspek, onTutup, onMisi }) {
  * sejak screening dan cek mingguan, jadi kelihatan apakah misinya berdampak (delta skor). Aspek yang
  * sudah Baik ditampilkan dengan manfaatnya bila dipertahankan.
  */
-function Misi({ pantau, sudahCek, onJawab, misiSelesai, onMisi, nMisi }) {
+function Misi({ pantau, sudahCek, onJawab, misiSelesai, onMisi, nMisi, gim, onDunia }) {
+  const sisaDunia = gim.fase === "main" ? misiProfil(gim).filter((m) => !gim.misiSelesai[m.id]).length : 4;
   return (
     <div className="rj-isi">
       <div className="rj-hasilatas">
-        <p className="rj-label">{`${nMisi} dari ${MISI.length + MISI_JAGA.length} misi beres`}</p>
+        <p className="rj-label">{`${nMisi} dari ${MISI.length + MISI_JAGA.length} misi personal beres`}</p>
         <h2 className="rj-judulbesar kiri">Misi dan perkembanganmu</h2>
       </div>
+
+      {/* Dua jenis misi dibedakan: personal (di bawah, tindak lanjut hasil screening) dan Dunia Proteksi. */}
+      <button type="button" className="rj-kartu rj-putih rj-misidunia" onClick={onDunia}>
+        <span className="rj-misiduniaikon" aria-hidden="true">
+          <Perisai tingkat={2} ukuran={30} />
+        </span>
+        <span className="rj-teks">
+          <span className="rj-tagmisi dunia">Misi Dunia Proteksi</span>
+          <b>{sisaDunia ? `${sisaDunia} misi buat usir kabut sekolahmu` : "Misi Dunia Proteksi minggu ini beres"}</b>
+          <span>Dikerjain di peta Sekolah PROTEKSI.</span>
+        </span>
+        <Ikon nama="kanan" size={20} />
+      </button>
+      <p className="rj-ket rj-misiket">
+        <span className="rj-tagmisi personal">Misi personal</span>
+        Tindak lanjut hasil Screening HEART-mu. Tiap misi beres +2 keping, semua beres bonus +5 keping di Sekolah PROTEKSI.
+      </p>
 
       {ASPEK_DIJAGA.map((a) => (
         <KartuPantau
@@ -652,6 +708,11 @@ function Lapor({ laporan, onKirim }) {
           <span className="rj-label">Kode laporanmu</span>
           <b>{terkirim.kode}</b>
           <span className="rj-ket">{anonim ? "Simpan kode ini buat ngecek kabarnya." : "Kabarnya muncul di daftar Laporanku."}</span>
+        </div>
+        <div className="rj-kartu rj-ungu rj-rekognisi">
+          <span className="rj-label">Lencana Berani Bersuara</span>
+          <b>Makasih udah berani bersuara.</b>
+          <span className="rj-ket">{`Cuma kamu yang bisa lihat lencana ini. Setelah ${GURU_BK} membaca laporanmu, kamu dapat keping dan XP buat karaktermu di Sekolah Proteksi.`}</span>
         </div>
         <button type="button" className="rj-tombol" onClick={ulang}>
           Oke
