@@ -3,6 +3,8 @@ import { useProteksi } from "./konteks";
 import { Ikon } from "./komponen";
 import { cariLayar, LAYAR, ORANG, PERAN, TAB } from "./layarProteksi";
 import dasar from "./proteksi.module.css";
+import { PerisaiSekolah } from "./gim/GambarGim";
+import { ringkasGerakan } from "./layar/gerakanData";
 
 const HITUNG_KASUS_AWAL = LAYAR.find((l) => l.id === "kasus")?.hitung ?? null;
 
@@ -13,7 +15,8 @@ const HITUNG_KASUS_AWAL = LAYAR.find((l) => l.id === "kasus")?.hitung ?? null;
  * pun; di aplikasi orang tua tombol ini disembunyikan karena ponsel punya Lapor Aman sendiri.
  */
 export default function ProteksiHeader() {
-  const { layar, peran, pindah, hitungKasus, notifikasi, bacaNotifikasi, bacaSemua } = useProteksi();
+  const { layar, peran, pindah, hitungKasus, notifikasi, bacaNotifikasi, bacaSemua, keluarga } = useProteksi();
+  const gerakan = ringkasGerakan(keluarga);
   const [buka, setBuka] = useState(null);
   const loncengRef = useRef(null);
   const peranRef = useRef(null);
@@ -54,12 +57,18 @@ export default function ProteksiHeader() {
         }}
       >
         <div className="hkiri">
-          <span className="hmerek">
-            <span className="tile dark hdr">
-              <Ikon nama="perisai" size={15} />
-            </span>
+          {/* Lencana Sekolah PROTEKSI hidup (sama dengan ujung peta gim keluarga) sebagai logo merek,
+              jadi statusnya terlihat di semua layar sekolah; ketuk untuk membuka Gerakan. */}
+          <button
+            type="button"
+            className={`hmerek s-${gerakan.skin}`}
+            onClick={() => pilih("gerakan")}
+            aria-label={`Sekolah PROTEKSI, ${gerakan.status.label}. Buka Gerakan`}
+            title={`Sekolah PROTEKSI: ${gerakan.status.label}`}
+          >
+            <PerisaiSekolah skin={gerakan.skin} ukuran={30} />
             <span className="brand">Sekolah Proteksi</span>
-          </span>
+          </button>
           <nav className="htabs" aria-label="Menu Sekolah Proteksi">
             {TAB.map((t) => {
               const aktif = t.id === tabAktif;

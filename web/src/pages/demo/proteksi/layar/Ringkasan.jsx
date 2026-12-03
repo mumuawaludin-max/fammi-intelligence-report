@@ -20,6 +20,8 @@ import {
 import { BatangTumpuk, Donat, Legenda } from "../bersama/Grafik";
 import { WARNA_STATUS } from "../bersama/grafikAlat";
 import GrafikKasus from "./GrafikKasus";
+import { kalimatGerakan, ringkasGerakan } from "./gerakanData";
+import { PerisaiSekolah } from "../gim/GambarGim";
 import { KASUS_AWAL } from "./kasusData";
 import css from "./Ringkasan.module.css";
 
@@ -142,7 +144,7 @@ function LaciAlur({ alur, isi, kaki, onTutup }) {
  * ada di laci. Tanpa bilah alur karena kedua alur sudah tampil di sini.
  */
 export default function Ringkasan() {
-  const { pindah, toast, beriTahu, centang, rencanaBaru, checklistTambahan } = useProteksi();
+  const { pindah, toast, beriTahu, centang, rencanaBaru, checklistTambahan, keluarga } = useProteksi();
   const [pengingatTerkirim, setPengingatTerkirim] = useState(false);
   const [laci, setLaci] = useState(null);
 
@@ -153,6 +155,7 @@ export default function Ringkasan() {
   const keputusan = daftarKeputusan(tindak);
   const isiPengingat = pengingat(tindak);
   const r = RINGKAS_SEKOLAH;
+  const gerakan = ringkasGerakan(keluarga);
 
   // Dua aspek dengan anak Waspada terbanyak, untuk kalimat di bawah grafik.
   const teratas = useMemo(
@@ -324,6 +327,36 @@ export default function Ringkasan() {
           </p>
         </section>
       </div>
+
+      {/* Sesudah urutan terkunci: gerakan Sekolah PROTEKSI dari aplikasi keluarga, satu baris. */}
+      <section className="card tcard gerakanBaris" aria-labelledby="rk-gerakan">
+        <div className="tophead">
+          <div className="chead">
+            <PerisaiSekolah skin={gerakan.skin} ukuran={40} label={`Lencana Sekolah PROTEKSI: ${gerakan.status.label}`} />
+            <h2 className="ctitle">Gerakan Sekolah PROTEKSI</h2>
+            <span className={`pill sm ${gerakan.status.nada === "ok" ? "ok" : "warn"}`}>{gerakan.status.label}</span>
+          </div>
+          <button type="button" className="ghost sm" onClick={() => pindah("gerakan")}>
+            Lihat gerakan
+            <Ikon nama="kanan" size={16} />
+          </button>
+        </div>
+        <h3 className="sr" id="rk-gerakan">
+          Gerakan Sekolah PROTEKSI dari aplikasi remaja dan orang tua
+        </h3>
+        <div className="grkAngka">
+          <p>
+            <b>{`${gerakan.siswa.persen}%`}</b> siswa
+          </p>
+          <p>
+            <b>{`${gerakan.ortu.persen}%`}</b> orang tua
+          </p>
+          <p>
+            <b>{`${gerakan.terang}/${gerakan.total}`}</b> tempat terang
+          </p>
+        </div>
+        <p className="grkKet">{`Syarat menyala 80% siswa dan semua tempat terang. ${kalimatGerakan(gerakan)}`}</p>
+      </section>
 
       {laci && (
         <LaciAlur alur={laci} isi={ALUR_LAYAR[laci].isi} kaki={ALUR_LAYAR[laci].kaki} onTutup={() => setLaci(null)} />
