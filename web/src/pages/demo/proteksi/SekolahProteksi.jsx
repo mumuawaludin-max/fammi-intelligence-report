@@ -19,6 +19,7 @@ import Kasus from "./layar/Kasus";
 import OrangTua from "./layar/OrangTua";
 import Remaja from "./layar/Remaja";
 import PetaAlur from "./layar/PetaAlur";
+import Gerakan from "./layar/Gerakan";
 import dasar from "./proteksi.module.css";
 
 const KOMPONEN = {
@@ -31,6 +32,7 @@ const KOMPONEN = {
   orangtua: OrangTua,
   remaja: Remaja,
   alur: PetaAlur,
+  gerakan: Gerakan,
 };
 
 /**

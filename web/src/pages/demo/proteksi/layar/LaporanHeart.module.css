@@ -10,16 +10,16 @@
 .lh :global .lhkode {
   width: 22px;
   height: 22px;
-  border-radius: 6px;
+  border-radius: 8px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex: none;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1;
 }
-.lh :global .lhkode.besar { width: 40px; height: 40px; border-radius: 12px; font-size: 18px; }
+.lh :global .lhkode.besar { width: 40px; height: 40px; border-radius: 16px; font-size: 18px; }
 .lh :global .st-baik { background: var(--sp-hijau-latar); color: var(--sp-hijau); }
 .lh :global .st-perhatian { background: var(--sp-kuning-latar); color: var(--sp-kuning); }
 .lh :global .st-waspada { background: var(--sp-merah-latar); color: var(--sp-merah); }
@@ -36,7 +36,7 @@
   flex-direction: column;
   gap: 10px;
   padding: 12px 14px;
-  border-radius: 12px;
+  border-radius: 16px;
   background: var(--sp-ungu-hover);
 }
 /* Kelas di atas memberi display, jadi atribut hidden perlu ditegaskan. */
@@ -49,8 +49,8 @@
   align-items: center;
   gap: 6px;
   margin-bottom: 2px;
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 600;
   color: var(--sp-ungu-tua);
 }
 .lh :global .lhpjitem dd { margin: 0; font-size: 12px; line-height: 16px; color: var(--sp-tinta-5); }
@@ -59,10 +59,10 @@
 /* ---------- ringkasan naratif dan catatan kaki sumber ---------- */
 .lh :global .lhringkas {
   padding: 11px 14px;
-  border-radius: 12px;
+  border-radius: 16px;
   background: var(--sp-ungu-lembut);
-  font-size: 13px;
-  line-height: 19px;
+  font-size: 14px;
+  line-height: 20px;
   color: var(--sp-tinta);
 }
 .lh :global .lhkaki {
@@ -94,7 +94,7 @@
 }
 .lh :global .lhdaftarkepala {
   padding: 0 10px 4px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--sp-tinta-3);
 }
@@ -104,17 +104,17 @@
   width: 100%;
   min-height: 44px;
   padding: 4px 10px;
-  border-radius: 10px;
+  border-radius: 8px;
   background: var(--sp-abu-4);
   text-align: left;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--sp-tinta);
 }
 .lh :global .lhbaris:hover { background: var(--sp-ungu-lembut); }
 .lh :global .lhbaris:focus-visible { outline: var(--sp-fokus); outline-offset: 1px; }
 .lh :global .lhnama { min-width: 0; font-weight: 600; }
-.lh :global .lhskor { font-weight: 700; text-align: right; }
-.lh :global .lhskor small { font-size: 11px; font-weight: 500; color: var(--sp-tinta-3); }
+.lh :global .lhskor { font-weight: 600; text-align: right; }
+.lh :global .lhskor small { font-size: 12px; font-weight: 400; color: var(--sp-tinta-3); }
 .lh :global .lhbaris .pill { justify-self: start; }
 .lh :global .lhpanah { color: var(--sp-tinta-pudar); }
 .lh :global .lhbaris:hover .lhpanah { color: var(--sp-ungu); }
@@ -126,19 +126,19 @@
   display: flex;
   gap: 4px;
   padding: 4px;
-  border-radius: 12px;
+  border-radius: 16px;
   background: var(--sp-abu);
 }
 .lh :global .lhhuruf {
   flex: 1;
   height: 36px;
-  border-radius: 9px;
+  border-radius: 8px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 600;
   color: var(--sp-tinta-2);
 }
 .lh :global .lhhuruf:hover { background: var(--sp-ungu-hover); color: var(--sp-ungu); }
@@ -156,7 +156,7 @@
   align-items: center;
   gap: 6px 10px;
   padding: 10px 12px;
-  border-radius: 10px;
+  border-radius: 8px;
   font-size: 12px;
   line-height: 17px;
 }
@@ -187,7 +187,7 @@
 .lh :global .lhpend td { font-weight: 600; }
 
 .lh :global .lhblok { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-.lh :global .lhsub { margin: 0; font-size: 13px; line-height: 18px; font-weight: 700; color: var(--sp-ungu-tua); }
+.lh :global .lhsub { margin: 0; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--sp-ungu-tua); }
 
 /* Kartu saran: label "Lakukan" dan "Caranya" di kolom kiri kecil, isinya di kanan. */
 .lh :global .lhsaran { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
@@ -196,7 +196,7 @@
   grid-template-columns: 22px minmax(0, 1fr);
   gap: 10px;
   padding: 10px 12px;
-  border-radius: 10px;
+  border-radius: 8px;
   background: var(--sp-abu);
 }
 .lh :global .lhno {
@@ -208,8 +208,8 @@
   justify-content: center;
   background: var(--sp-ungu-tipis);
   color: var(--sp-ungu);
-  font-size: 11px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 600;
 }
 .lh :global .lhsaranisi {
   display: grid;
@@ -220,9 +220,9 @@
   font-size: 12px;
   line-height: 17px;
 }
-.lh :global .lhsaranisi dt { padding-top: 1px; font-size: 11px; line-height: 16px; font-weight: 600; color: var(--sp-tinta-3); }
+.lh :global .lhsaranisi dt { padding-top: 1px; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--sp-tinta-3); }
 .lh :global .lhsaranisi dd { margin: 0; min-width: 0; }
-.lh :global .lhsaranisi b { font-size: 13px; line-height: 18px; color: var(--sp-tinta); }
+.lh :global .lhsaranisi b { font-size: 14px; line-height: 20px; color: var(--sp-tinta); }
 .lh :global .lhsaranisi ul { margin: 0; padding: 0 0 0 16px; color: var(--sp-tinta-5); }
 .lh :global .lhsaranisi li + li { margin-top: 2px; }
 

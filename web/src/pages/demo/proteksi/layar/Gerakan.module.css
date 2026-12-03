@@ -1,0 +1,221 @@
+/* ============================================================
+   Layar Gerakan PROTEKSI (dasbor sekolah, 2026-12-03). Rasa aplikasi produksi sama dengan aplikasi
+   remaja dan orang tua: teks 12/14/16/18, bobot 400/600, radius 8/16/pil, tanpa garis tepi, warna
+   hanya token --sp-*. Ungu Fammi hanya di bilah kemajuan dan tombol; status memakai warna status.
+   Kelas berawalan gk- di bawah .layar.
+   ============================================================ */
+
+.layar :global .gkKet { margin: 0; font-size: 12px; line-height: 16px; color: var(--sp-tinta-3); }
+.layar :global .gkSub { margin: 0; font-size: 14px; line-height: 20px; color: var(--sp-tinta-2); }
+.layar :global .gkSub b { font-weight: 600; color: var(--sp-tinta); }
+.layar :global .gkBesar { margin: 0; font-size: 14px; line-height: 20px; color: var(--sp-tinta-2); }
+.layar :global .gkBesar b { font-size: 18px; line-height: 24px; font-weight: 600; color: var(--sp-tinta); font-variant-numeric: tabular-nums; }
+
+/* Dua kolom di layar lebar, satu kolom di ponsel. */
+.layar :global .gkPasang { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.layar :global .gkDua { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; }
+
+/* ---------- bilah dengan ambang 80% ---------- */
+.layar :global .gkBar { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.layar :global .gkBarAtas { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.layar :global .gkBarLabel { font-size: 14px; line-height: 20px; font-weight: 600; color: var(--sp-tinta); }
+.layar :global .gkBarNilai { font-size: 12px; line-height: 16px; color: var(--sp-tinta-3); font-variant-numeric: tabular-nums; }
+.layar :global .gkBarNilai b { font-size: 16px; line-height: 22px; font-weight: 600; color: var(--sp-tinta); }
+.layar :global .gkBarKet { margin: 0; font-size: 12px; line-height: 16px; color: var(--sp-tinta-3); }
+.layar :global .gkJalur { position: relative; height: 8px; border-radius: 999px; background: var(--sp-abu-2); }
+.layar :global .gkIsi {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--p);
+  border-radius: 999px;
+  background: var(--sp-ungu);
+  transform-origin: left center;
+  animation: gk-isi 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.layar :global .gkIsi.cukup { background: var(--sp-hijau-batang); }
+/* Penanda ambang 80%: titik di atas jalur, bukan garis tepi. */
+.layar :global .gkAmbang {
+  position: absolute;
+  left: 80%;
+  top: 50%;
+  width: 4px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--sp-tinta);
+  transform: translate(-50%, -50%);
+}
+
+@keyframes :global(gk-isi) {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+/* ---------- tempat rawan ---------- */
+.layar :global .gkTempatBlok { display: flex; flex-direction: column; gap: 8px; }
+.layar :global .gkTempat { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.layar :global .gkTempat li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--sp-abu);
+  font-size: 12px;
+  color: var(--sp-tinta-3);
+}
+.layar :global .gkTempat li.terang { background: var(--sp-hijau-tipis); color: var(--sp-hijau-tua); }
+.layar :global .gkTitik { width: 8px; height: 8px; border-radius: 50%; background: var(--sp-tinta-pudar); flex: none; }
+.layar :global .gkTempat li.terang .gkTitik { background: var(--sp-hijau-batang); }
+
+/* ---------- daftar baris: nama, bilah mini, angka ---------- */
+.layar :global .gkDaftar { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.layar :global .gkDaftar li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 8px 0;
+}
+.layar :global .gkDaftar li + li { border-top: 1px solid var(--sp-garis-3); }
+.layar :global .gkNama { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1; }
+.layar :global .gkNama b { font-size: 14px; line-height: 20px; font-weight: 600; color: var(--sp-tinta); }
+.layar :global .gkNama > span { font-size: 12px; line-height: 16px; color: var(--sp-tinta-3); overflow-wrap: anywhere; }
+.layar :global .gkAngka { flex: none; min-width: 48px; text-align: right; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--sp-tinta); font-variant-numeric: tabular-nums; }
+.layar :global .gkMini { position: relative; flex: none; width: 96px; height: 8px; border-radius: 999px; background: var(--sp-abu-2); overflow: hidden; }
+.layar :global .gkMini.lebar { width: 100%; }
+.layar :global .gkMini > span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--p);
+  border-radius: 999px;
+  background: var(--sp-ungu-bar);
+  transform-origin: left center;
+  animation: gk-isi 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.layar :global .gkStatus.bad { color: var(--sp-merah-teks); }
+.layar :global .gkStatus.warn { color: var(--sp-kuning-teks); }
+.layar :global .gkKiri { align-self: flex-start; }
+.layar :global .gkDaftar .pill { min-width: 72px; }
+
+/* ---------- angka misi ---------- */
+.layar :global .gkAngkaDaftar { margin: 0; display: flex; flex-direction: column; }
+.layar :global .gkAngkaDaftar > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 12px 0;
+}
+.layar :global .gkAngkaDaftar > div + div { border-top: 1px solid var(--sp-garis-3); }
+.layar :global .gkAngkaDaftar dt { font-size: 14px; line-height: 20px; color: var(--sp-tinta-2); }
+.layar :global .gkAngkaDaftar dd { margin: 0; font-size: 12px; line-height: 16px; color: var(--sp-tinta-3); white-space: nowrap; }
+.layar :global .gkAngkaDaftar dd b { font-size: 18px; line-height: 24px; font-weight: 600; color: var(--sp-tinta); font-variant-numeric: tabular-nums; }
+
+/* ---------- studi kasus pengasuhan ---------- */
+.layar :global .gkStudi { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
+.layar :global .gkStudi li { display: flex; flex-direction: column; gap: 8px; }
+.layar :global .gkStudi b { font-size: 14px; line-height: 20px; font-weight: 600; color: var(--sp-tinta); }
+.layar :global .gkKutip { padding: 8px 12px; border-radius: 8px; background: var(--sp-kuning-tipis); font-size: 12px; line-height: 16px; color: var(--sp-kuning-tua); }
+.layar :global .gkKutip i { font-style: normal; font-weight: 600; }
+
+/* ---------- chip orang tua yang belum mulai ---------- */
+.layar :global .gkChip { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.layar :global .gkChip li {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--sp-merah-tipis);
+  font-size: 12px;
+  color: var(--sp-merah-tua);
+}
+
+@media (max-width: 760px) {
+  .layar :global .gkPasang,
+  .layar :global .gkDua { grid-template-columns: minmax(0, 1fr); }
+  .layar :global .gkMini { width: 64px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layar :global .gkIsi,
+  .layar :global .gkMini > span { animation: none; }
+}
+.layar :global .gkChip li.lagi { background: var(--sp-abu); color: var(--sp-tinta-3); }
+
+/* ---------- pemantauan Misi Sekolah PROTEKSI (2026-12-03) ---------- */
+.layar :global .gkTren { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 24px; }
+.layar :global .gkDelta { margin-left: 8px; padding: 2px 8px; border-radius: 999px; background: var(--sp-hijau-tipis); color: var(--sp-hijau-tua); font-size: 12px; line-height: 16px; font-weight: 600; white-space: nowrap; }
+.layar :global .gkDelta.turun { background: var(--sp-merah-tipis); color: var(--sp-merah-tua); }
+.layar :global .gkKolom { list-style: none; margin: 0; padding: 0; display: flex; align-items: flex-end; gap: 12px; height: 104px; }
+.layar :global .gkKolom li { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; width: 48px; height: 100%; }
+.layar :global .gkKolomAngka { font-size: 12px; line-height: 16px; color: var(--sp-tinta-3); font-variant-numeric: tabular-nums; }
+.layar :global .gkKolomBatang {
+  width: 24px;
+  height: calc(var(--t) * 0.6);
+  min-height: 4px;
+  border-radius: 8px;
+  background: var(--sp-ungu-garis);
+  transform-origin: bottom center;
+  animation: gk-tumbuh 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--i) * 80ms);
+}
+.layar :global .gkKolom li.kini .gkKolomBatang { background: var(--sp-ungu); }
+.layar :global .gkKolom li.kini .gkKolomAngka { font-weight: 600; color: var(--sp-tinta); }
+.layar :global .gkKolomLabel { font-size: 12px; line-height: 16px; color: var(--sp-tinta-3); white-space: nowrap; }
+.layar :global .gkAngka small { display: block; font-size: 12px; line-height: 16px; font-weight: 400; color: var(--sp-tinta-3); }
+
+@keyframes :global(gk-tumbuh) {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layar :global .gkKolomBatang { animation: none; }
+}
+
+/* ---------- lencana Sekolah PROTEKSI (2026-12-03) ----------
+   Lencana = PerisaiSekolah dari gim, apa adanya (gradien emasnya bagian dari aset gim, sama dengan
+   yang dilihat keluarga di ujung peta). Bingkainya mengikuti aturan dasbor: latar lembut, tanpa garis. */
+.layar :global .gkJudul { align-items: center; }
+.layar :global .gkLencana {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px 8px 8px;
+  border-radius: 16px;
+  background: var(--sp-abu);
+  flex: none;
+}
+.layar :global .gkLencana.s-nyala,
+.layar :global .gkLencana.s-keluarga { background: var(--sp-kuning-tipis); }
+.layar :global .gkLencanaTeks { display: flex; flex-direction: column; gap: 4px; }
+.layar :global .gkLencanaTeks span { font-size: 12px; line-height: 16px; color: var(--sp-tinta-3); }
+.layar :global .gkLencanaTeks b { font-size: 14px; line-height: 20px; font-weight: 600; color: var(--sp-tinta); }
+
+.layar :global .gkJalurLencana { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.layar :global .gkJalurLencana li { display: flex; align-items: center; gap: 12px; padding: 8px 12px 8px 8px; border-radius: 16px; background: var(--sp-abu-4); }
+.layar :global .gkJalurLencana li.kini { background: var(--sp-kuning-tipis); }
+.layar :global .gkJalurLencana li.nanti svg { opacity: 0.4; filter: grayscale(1); }
+.layar :global .gkJalurLencana li svg { flex: none; }
+
+/* ---------- pesan grup WhatsApp ---------- */
+.layar :global .gkWa { display: flex; flex-direction: column; gap: 16px; padding: 4px 0 8px; }
+.layar :global .gkWaGelembung {
+  padding: 12px 16px;
+  border-radius: 16px 16px 16px 8px;
+  background: var(--sp-hijau-tipis);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--sp-tinta);
+  overflow-wrap: anywhere;
+}
+.layar :global .gkWaGelembung p { margin: 0; }
+.layar :global .gkWaGelembung b { font-weight: 600; }
+.layar :global .gkWaTombol { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+
+@media (max-width: 760px) {
+  .layar :global .gkJalurLencana { grid-template-columns: minmax(0, 1fr); }
+  .layar :global .gkLencana { width: 100%; }
+}

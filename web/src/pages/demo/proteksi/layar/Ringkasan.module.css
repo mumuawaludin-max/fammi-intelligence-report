@@ -20,7 +20,7 @@
 .layar :global .kepButir:first-child { padding-top: 0; border-top: 0; }
 .layar :global .kepButir:last-child { padding-bottom: 0; }
 .layar :global .pill.kepPenanda { width: 70px; }
-.layar :global .kepJudul { font-size: 13px; line-height: 18px; color: var(--sp-tinta); }
+.layar :global .kepJudul { font-size: 14px; line-height: 20px; color: var(--sp-tinta); }
 .layar :global .statusMerah { color: var(--sp-merah-teks); font-weight: 600; }
 .layar :global .statusJingga { color: var(--sp-kuning-teks); font-weight: 600; }
 .layar :global .kepMeta { margin-top: 2px; font-size: 12px; line-height: 16px; color: var(--sp-tinta-3); }
@@ -49,7 +49,7 @@
 }
 .layar :global .alurKepala { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 0 4px; }
 .layar :global .alurJudulBlok { flex: 1; min-width: 0; }
-.layar :global .alurJudul { margin: 0; font-size: 15px; line-height: 20px; font-weight: 700; color: var(--sp-ungu-tua); }
+.layar :global .alurJudul { margin: 0; font-size: 16px; line-height: 22px; font-weight: 600; color: var(--sp-ungu-tua); }
 .layar :global .alurKet { margin: 0; font-size: 12px; line-height: 16px; color: var(--sp-tinta-3); }
 
 /* Baris langkah: label dan keterangan di kiri, angka di kanan, panah kecil. */
@@ -62,7 +62,7 @@
   min-width: 0;
   padding: 7px 8px;
   border: 0;
-  border-radius: 10px;
+  border-radius: 8px;
   background: transparent;
   text-align: left;
   cursor: pointer;
@@ -77,20 +77,20 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 11px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 600;
   background: var(--warna-tipis);
   color: var(--warna);
 }
 .layar :global .lgTeks { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
-.layar :global .lgLabel { font-size: 13px; line-height: 17px; font-weight: 700; color: var(--sp-tinta); }
-.layar :global .lgKet { font-size: 12px; line-height: 15px; color: var(--sp-tinta-3); }
-.layar :global .lgKet b { font-weight: 700; color: var(--sp-merah-teks); white-space: nowrap; }
+.layar :global .lgLabel { font-size: 14px; line-height: 20px; font-weight: 600; color: var(--sp-tinta); }
+.layar :global .lgKet { font-size: 12px; line-height: 16px; color: var(--sp-tinta-3); }
+.layar :global .lgKet b { font-weight: 600; color: var(--sp-merah-teks); white-space: nowrap; }
 .layar :global .lgNilai {
   flex: none;
-  font-size: 20px;
+  font-size: 18px;
   line-height: 24px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.01em;
   color: var(--sp-ungu-tua);
   white-space: nowrap;
@@ -110,7 +110,7 @@
 .layar :global .alurKaki {
   margin-top: auto;
   padding: 8px 10px;
-  border-radius: 10px;
+  border-radius: 8px;
   background: var(--sp-abu-4);
   font-size: 12px;
   line-height: 16px;
@@ -144,9 +144,9 @@
   color: var(--sp-tinta-2);
 }
 .layar :global .legenda li { display: inline-flex; align-items: center; gap: 5px; }
-.layar :global .legenda b { font-weight: 700; color: var(--sp-tinta); }
+.layar :global .legenda b { font-weight: 600; color: var(--sp-tinta); }
 .layar :global .legenda li.mut { margin-left: auto; color: var(--sp-tinta-3); }
-.layar :global .titikWarna { width: 10px; height: 10px; border-radius: 3px; }
+.layar :global .titikWarna { width: 10px; height: 10px; border-radius: 8px; }
 
 .layar :global .aspekDaftar { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .layar :global .aspekDaftar[hidden] { display: none; }
@@ -157,23 +157,23 @@
   align-items: center;
   gap: 8px;
   font-size: 12px;
-  line-height: 15px;
+  line-height: 16px;
 }
 .layar :global .aspekKode {
   width: 20px;
   height: 20px;
-  border-radius: 5px;
+  border-radius: 8px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 11px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 600;
   background: var(--sp-ungu-tipis);
   color: var(--sp-ungu);
 }
-.layar :global .aspekNama { font-weight: 500; color: var(--sp-tinta); }
-.layar :global .aspekBatang { display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: var(--sp-abu-3); }
-.layar :global .aspekBatang.batangSekolah { height: 12px; border-radius: 6px; }
+.layar :global .aspekNama { font-weight: 400; color: var(--sp-tinta); }
+.layar :global .aspekBatang { display: flex; height: 10px; border-radius: 8px; overflow: hidden; background: var(--sp-abu-3); }
+.layar :global .aspekBatang.batangSekolah { height: 12px; border-radius: 8px; }
 /* Tiap keping selebar jumlah anaknya (flex-grow dari JSX); keping Perlu Perhatian dan Waspada
    minimal 3px supaya jumlah kecil tetap terlihat. */
 .layar :global .aspekBatang span { display: block; height: 100%; flex: 0 1 0; }
@@ -184,12 +184,12 @@
 .layar :global .isiWaspada { background: var(--sp-merah-teks); }
 .layar :global .angkaChip {
   height: 20px;
-  border-radius: 6px;
+  border-radius: 8px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 11px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 600;
 }
 .layar :global .angkaPerhatian { background: var(--sp-kuning-latar); color: var(--sp-kuning); }
 .layar :global .angkaWaspada { background: var(--sp-merah-latar); color: var(--sp-merah); }
@@ -232,3 +232,9 @@
 @media (max-width: 640px) {
   .layar :global .heartGrafik { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Kartu gerakan Sekolah PROTEKSI (2026-12-03): tiga angka sebaris dan satu kalimat. */
+.layar :global .grkAngka { display: flex; flex-wrap: wrap; gap: 8px 32px; }
+.layar :global .grkAngka p { margin: 0; font-size: 14px; line-height: 20px; color: var(--sp-tinta-2); }
+.layar :global .grkAngka b { font-size: 18px; line-height: 24px; font-weight: 600; color: var(--sp-tinta); font-variant-numeric: tabular-nums; margin-right: 4px; }
+.layar :global .grkKet { margin: 0; font-size: 12px; line-height: 16px; color: var(--sp-tinta-3); }
