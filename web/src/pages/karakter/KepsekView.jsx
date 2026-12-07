@@ -141,6 +141,29 @@ function frasaSumberRefleksi(sumberRefleksi = []) {
     .join(" dan ");
 }
 
+/**
+ * Daftar kelas master-detail: kelas yang lolos filter jenjang/kelas, dipecah Sudah Baik/Perlu
+ * Perhatian, lalu baris yang tampil di tab aktif (urut nilai tertinggi). Dipisah jadi fungsi murni
+ * karena dipakai dua kali: sebelum early return, untuk menentukan kelas yang siswanya dimuat, dan
+ * saat render daftar. Keduanya wajib sepakat soal kelas mana yang sedang dibuka.
+ */
+function susunKelasTab(kelas, { filterJenjang, filterKelas, kelasTab }) {
+  const kelasFiltered = kelas.filter((k) => {
+    if (filterJenjang && k.ringkasan?.jenjang !== filterJenjang) return false;
+    if (filterKelas && k.scope_id !== filterKelas) return false;
+    return true;
+  });
+  const kelasSplit = splitByClassify(kelasFiltered, (k) => k.ringkasan?.rata_rata_pencapaian_guru);
+  const kelasTabRows = (
+    kelasTab === "baik" ? kelasSplit.baik :
+    kelasTab === "perhatian" ? kelasSplit.perhatian :
+    kelasFiltered
+  )
+    .map((k) => ({ ...k, nilai: pct(k.ringkasan?.rata_rata_pencapaian_guru) }))
+    .sort((a, b) => (b.nilai ?? -1) - (a.nilai ?? -1));
+  return { kelasFiltered, kelasSplit, kelasTabRows };
+}
+
 export default function KepsekView({ session, periodeId, pekan = null }) {
   const { loading, error, data } = useKarakterKepsek(session, periodeId, pekan);
   const { points: trendPoints } = useSummaryTrend({
@@ -173,12 +196,19 @@ export default function KepsekView({ session, periodeId, pekan = null }) {
     setKelasTab("semua");
   }, [periodeId, pekan]);
 
+  // Kelas yang tampil di panel detail: pilihan kepala sekolah kalau masih ada di tab/filter aktif,
+  // selain itu baris pertama. Daftar siswa wajib mengikuti kelas yang SAMA; dulu ia mengikuti
+  // selectedKelasId mentah, jadi saat halaman dibuka (belum ada klik) panel menampilkan kelas
+  // teratas tapi daftar siswanya bilang "Belum ada data siswa".
+  const { kelasFiltered, kelasSplit, kelasTabRows } = susunKelasTab(data?.kelas || [], { filterJenjang, filterKelas, kelasTab });
+  const activeKelasRow = kelasTabRows.find((k) => k.scope_id === selectedKelasId) || kelasTabRows[0] || null;
+
   // Skor per murid kelas yang sedang dibuka. Ditarik terpisah dari hook utama (lihat catatannya
   // di useKarakterKelasMurid): halaman ini mencakup seluruh sekolah, dan baris indikator setiap
   // murid sekaligus terlalu besar untuk ditarik di muka.
   const muridKelas = useKarakterKelasMurid({
     sekolahId: session.school_id,
-    kelasId: selectedKelasId,
+    kelasId: activeKelasRow?.scope_id || null,
     periode: data?.periode || null,
     pekan: data?.pekanAktif ? pekan : null,
   });
@@ -270,25 +300,10 @@ export default function KepsekView({ session, periodeId, pekan = null }) {
   // menghitung ulang rata-rata baru dari subset hasil filter (angka itu belum pernah dihitung backend).
   const jenjangOptions = Array.from(new Set(kelas.map((k) => k.ringkasan?.jenjang).filter(Boolean)));
   const kelasOptionsForFilter = kelas.filter((k) => !filterJenjang || k.ringkasan?.jenjang === filterJenjang);
-  const kelasFiltered = kelas.filter((k) => {
-    if (filterJenjang && k.ringkasan?.jenjang !== filterJenjang) return false;
-    if (filterKelas && k.scope_id !== filterKelas) return false;
-    return true;
-  });
   const activeFilterCount = (filterJenjang ? 1 : 0) + (filterKelas ? 1 : 0);
 
-  const kelasSplit = splitByClassify(kelasFiltered, (k) => k.ringkasan?.rata_rata_pencapaian_guru);
-
-  // Master-detail kelas: daftar kiri mengikuti tab (Semua/Sudah Baik/Perlu Perhatian) + filter di atas,
-  // panel kanan menampilkan detail kelas yang sedang dipilih (default baris pertama yang tampil).
-  const kelasTabRows = (
-    kelasTab === "baik" ? kelasSplit.baik :
-    kelasTab === "perhatian" ? kelasSplit.perhatian :
-    kelasFiltered
-  )
-    .map((k) => ({ ...k, nilai: pct(k.ringkasan?.rata_rata_pencapaian_guru) }))
-    .sort((a, b) => (b.nilai ?? -1) - (a.nilai ?? -1));
-  const activeKelasRow = kelasTabRows.find((k) => k.scope_id === selectedKelasId) || kelasTabRows[0] || null;
+  // Master-detail kelas (kelasFiltered, kelasSplit, kelasTabRows, activeKelasRow) sudah disusun di
+  // atas lewat susunKelasTab, sebelum early return, supaya daftar siswa memuat kelas yang sama.
 
   return (
     <div className={`${styles.page} ${styles.pageFullBleed}`}>
