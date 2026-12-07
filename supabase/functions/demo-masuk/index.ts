@@ -45,7 +45,6 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 const TAMPILAN_AKUN: Record<string, string> = {
   "karakter-kepsek": "education-character",
   "karakter-walas": "education-character",
-  "multiple-intelligence": "talent-life-design",
   "culture-kelompok": "teacher-growth",
   "culture-perorangan": "teacher-growth",
 };

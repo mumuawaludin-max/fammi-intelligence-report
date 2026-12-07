@@ -20,6 +20,8 @@ import {
 import { BatangTumpuk, Donat, Legenda } from "../bersama/Grafik";
 import { WARNA_STATUS } from "../bersama/grafikAlat";
 import GrafikKasus from "./GrafikKasus";
+import { kalimatGerakan, ringkasGerakan } from "./gerakanData";
+import { PerisaiSekolah } from "../gim/GambarGim";
 import { KASUS_AWAL } from "./kasusData";
 import css from "./Ringkasan.module.css";
 
@@ -135,13 +137,14 @@ function LaciAlur({ alur, isi, kaki, onTutup }) {
 }
 
 /**
- * Layar Ringkasan, sudut pandang Kepala Sekolah. Urutan mengikuti pertanyaan pimpinan (2026-11-25):
- * "ada yang harus saya putuskan?" (Darurat paling atas), lalu "sekolah aman atau tidak?" lewat
- * beberapa angka kunci per alur, lalu hasil HEART sekolah yang dilipat. Rincian semua langkah alur
+ * Layar Ringkasan, sudut pandang Kepala Sekolah. Urutan dari pemilik produk (2026-11-25): Perlu
+ * keputusan Anda (Darurat paling atas), Alur kejadian, Kasus aktif, Alur pencegahan, lalu Hasil
+ * HEART sekolah. Tiap alur dipasangkan dengan grafiknya di satu baris (kejadian dengan kasus aktif,
+ * pencegahan dengan hasil HEART); di layar sempit urutannya tetap sama. Rincian semua langkah alur
  * ada di laci. Tanpa bilah alur karena kedua alur sudah tampil di sini.
  */
 export default function Ringkasan() {
-  const { pindah, toast, beriTahu, centang, rencanaBaru, checklistTambahan } = useProteksi();
+  const { pindah, toast, beriTahu, centang, rencanaBaru, checklistTambahan, keluarga } = useProteksi();
   const [pengingatTerkirim, setPengingatTerkirim] = useState(false);
   const [laci, setLaci] = useState(null);
 
@@ -152,6 +155,7 @@ export default function Ringkasan() {
   const keputusan = daftarKeputusan(tindak);
   const isiPengingat = pengingat(tindak);
   const r = RINGKAS_SEKOLAH;
+  const gerakan = ringkasGerakan(keluarga);
 
   // Dua aspek dengan anak Waspada terbanyak, untuk kalimat di bawah grafik.
   const teratas = useMemo(
@@ -272,13 +276,27 @@ export default function Ringkasan() {
         </ul>
       </section>
 
-      <div className="alurDua">
-        {Object.entries(ALUR_LAYAR).map(([alur, a]) => (
-          <PanelAlur key={alur} alur={alur} isi={a.isi} kaki={a.kaki} onRinci={() => setLaci(alur)} />
-        ))}
+      {/* Urutan pemilik produk 2026-11-25: keputusan, alur kejadian, kasus aktif, alur pencegahan,
+          lalu hasil HEART. Tiap alur dipasangkan dengan grafiknya. */}
+      <div className="pasangan">
+        <PanelAlur alur="kejadian" isi={kejadian} kaki={kakiKejadian} onRinci={() => setLaci("kejadian")} />
+        <section className="card tcard" aria-labelledby="rk-kasus">
+          <div className="tophead">
+            <KepalaKartu ikon="tiket" nada="red" judul="Kasus aktif" />
+            <button type="button" className="ghost sm" onClick={() => pindah("kasus")}>
+              Buka kasus
+              <Ikon nama="kanan" size={16} />
+            </button>
+          </div>
+          <h3 className="sr" id="rk-kasus">
+            Kasus aktif per tingkat dan langkah
+          </h3>
+          <GrafikKasus daftar={KASUS_AWAL} onTahap={(id) => pindah("kasus", { jenis: "tahap", id })} />
+        </section>
       </div>
 
-      <div className="grafikDua">
+      <div className="pasangan pasanganHeart">
+        <PanelAlur alur="cegah" isi={cegah} kaki={kakiCegah} onRinci={() => setLaci("cegah")} />
         <section className="card tcard heartSekolah" aria-labelledby="rk-heart">
           <div className="tophead">
             <KepalaKartu ikon="hati" judul="Hasil HEART sekolah" />
@@ -308,21 +326,37 @@ export default function Ringkasan() {
             .
           </p>
         </section>
-
-        <section className="card tcard" aria-labelledby="rk-kasus">
-          <div className="tophead">
-            <KepalaKartu ikon="tiket" nada="red" judul="Kasus aktif" />
-            <button type="button" className="ghost sm" onClick={() => pindah("kasus")}>
-              Buka kasus
-              <Ikon nama="kanan" size={16} />
-            </button>
-          </div>
-          <h3 className="sr" id="rk-kasus">
-            Kasus aktif per tingkat dan langkah
-          </h3>
-          <GrafikKasus daftar={KASUS_AWAL} onTahap={(id) => pindah("kasus", { jenis: "tahap", id })} />
-        </section>
       </div>
+
+      {/* Sesudah urutan terkunci: gerakan Sekolah PROTEKSI dari aplikasi keluarga, satu baris. */}
+      <section className="card tcard gerakanBaris" aria-labelledby="rk-gerakan">
+        <div className="tophead">
+          <div className="chead">
+            <PerisaiSekolah skin={gerakan.skin} ukuran={40} label={`Lencana Sekolah PROTEKSI: ${gerakan.status.label}`} />
+            <h2 className="ctitle">Gerakan Sekolah PROTEKSI</h2>
+            <span className={`pill sm ${gerakan.status.nada === "ok" ? "ok" : "warn"}`}>{gerakan.status.label}</span>
+          </div>
+          <button type="button" className="ghost sm" onClick={() => pindah("gerakan")}>
+            Lihat gerakan
+            <Ikon nama="kanan" size={16} />
+          </button>
+        </div>
+        <h3 className="sr" id="rk-gerakan">
+          Gerakan Sekolah PROTEKSI dari aplikasi remaja dan orang tua
+        </h3>
+        <div className="grkAngka">
+          <p>
+            <b>{`${gerakan.siswa.persen}%`}</b> siswa
+          </p>
+          <p>
+            <b>{`${gerakan.ortu.persen}%`}</b> orang tua
+          </p>
+          <p>
+            <b>{`${gerakan.terang}/${gerakan.total}`}</b> tempat terang
+          </p>
+        </div>
+        <p className="grkKet">{`Syarat menyala 80% siswa dan semua tempat terang. ${kalimatGerakan(gerakan)}`}</p>
+      </section>
 
       {laci && (
         <LaciAlur alur={laci} isi={ALUR_LAYAR[laci].isi} kaki={ALUR_LAYAR[laci].kaki} onTutup={() => setLaci(null)} />

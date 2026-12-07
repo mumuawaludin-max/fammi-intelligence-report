@@ -16,7 +16,7 @@ Ada dua layar yang terpisah:
 | 01 Education & Character | Rapor Karakter: Kepala Sekolah, Wali Kelas | Dashboard Rapor Karakter sungguhan, masuk sebagai akun demo |
 | 01 Education & Character | Rapor Karakter: Contoh cara input | Halaman simulasi input di app.fammi.ly, dibuka di penampil demo (`#demo/contoh-input-karakter`). Halaman itu butuh 10-15 detik untuk tampil |
 | 02 Safety & Crisis Management | Sekolah Proteksi: Kepala Sekolah, Koordinator BK, Wali Kelas, Orang Tua | Prototipe klik Sekolah Proteksi (bagian "Prototipe Sekolah Proteksi" di bawah), dibuka di penampil demo (`#demo/proteksi-kepsek`, `-bk`, `-walas`, `-ortu`). Skrining anak 4-10 tahun hanya satu layarnya |
-| 03 Talent & Life Design | Multiple Intelligence | Laporan MI, akun demo |
+| 03 Talent & Life Design | Minat Bakat Fammi: Orang Tua & Remaja, Wali Kelas, Kepala Sekolah, Yayasan | Prototipe klik Talent & Life Design (bagian "Prototipe Talent & Life Design" di bawah), dibuka di penampil demo (`#demo/talenta-keluarga`, `-walas`, `-kepsek`, `-yayasan`). Menggantikan tampilan akun Multiple Intelligence sejak 2026-11-14 |
 | 04 Teacher Growth & Support | Culture: Kelompok, Perorangan | School Culture lembaga dan laporan perorangan, akun demo YPS Fammi |
 | 05 Finance & Planning | Dashboard Keuangan | Laporan HTML yang disimpan server (`supabase/demo/laporan-keuangan.html`), di `#demo/dashboard-keuangan` |
 
@@ -48,7 +48,6 @@ saat memverifikasi kode" karena fungsi `demo_verify` belum ada.
    {
      "karakter-kepsek":       "<username akun Kepala Sekolah>",
      "karakter-walas":        "<username akun Wali Kelas>",
-     "multiple-intelligence": "<username akun MI>",
      "culture-kelompok":      "<username akun Culture lembaga>",
      "culture-perorangan":    "<username akun Culture staf>"
    }
@@ -157,7 +156,7 @@ halaman masuk dengan pesan yang sesuai. Jatah pakai yang habis hanya menahan ses
   dibaca akun itu lewat RLS, dan melakukan apa pun yang boleh dilakukan akun itu. Karena itu akun di
   `DEMO_AKUN` **wajib akun demo berisi data contoh**, bukan akun sekolah sungguhan. Akun Yayasan TK
   Fammi dan YPS Fammi dibuat migration seed di repo ini, jadi datanya data contoh. Akun Rapor Karakter
-  dan Multiple Intelligence dibuat langsung di produksi; pastikan sekolahnya sekolah demo dan nama
+  dibuat langsung di produksi; pastikan sekolahnya sekolah demo dan nama
   murid di dalamnya bukan anak sungguhan sebelum dimasukkan.
 - **Tulis yang masih bisa dilakukan.** Dari akun-akun ini, satu-satunya tabel yang boleh ditulis
   adalah komitmen 30 hari milik staf Culture sendiri (`sc_komitmen`). Selain itu setiap akun Supabase
@@ -275,3 +274,28 @@ global tetap bekerja.
   `supabase/tests/README.md`.
 - `deno check supabase/functions/demo-masuk/index.ts` memeriksa tipe Edge Function.
 - Tampilan akun sungguhan hanya bisa diuji sesudah langkah 3 dan 4 di produksi.
+
+## Prototipe Talent & Life Design
+
+Demo modul 03 sejak 2026-11-14 adalah prototipe klik di `web/src/pages/demo/talenta/`, bukan lagi
+akun Multiple Intelligence. Kunci `multiple-intelligence` sudah dicabut dari `TAMPILAN_AKUN` di
+Edge Function `demo-masuk`; **deploy ulang fungsi itu** supaya daftar di server sama dengan
+registri, dan hapus kunci yang sama dari secret `DEMO_AKUN` (tidak wajib, kunci tak dikenal
+diabaikan).
+
+- Empat pintu masuk, satu prototipe: Orang Tua & Remaja (aplikasi ponsel), Wali Kelas, Kepala
+  Sekolah, Yayasan (dashboard desktop, hanya baca).
+- Aplikasi keluarga berjalan seperti aplikasi sungguhan dari layar pembuka: perkenalan, kuesioner
+  satu pertanyaan per layar, kode verifikasi, pembayaran simulasi, lalu beranda. Tanpa bingkai ponsel
+  tiruan: di ponsel memenuhi layar, di layar lebar tampil sebagai kolom selebar ponsel di tengah.
+- Kontrol Demo (ganti peran, anak contoh, lompat ke tahap contoh, majukan tanggal ke screening ulang,
+  atur ulang) dibuka dari pegangan kecil di tepi kanan layar.
+- Satu profil anak terhubung dengan ortu dan kelasnya. Catatan di aplikasi keluarga (fokus, progres
+  misi) tampak di profil siswa pada dashboard sekolah.
+- Seluruhnya data contoh di browser, tanpa panggilan Supabase. Progres demo disimpan di
+  sessionStorage tab itu (kunci `fammi.demo.talenta.v1`), hilang saat tab ditutup. Kode verifikasi
+  dan pembayaran hanya simulasi: tidak ada pesan yang dikirim dan tidak ada tagihan.
+- Pertanyaan screening dan hasil contoh ada di `talenta/data/instrumen.js` dan
+  `talenta/data/hasilContoh.js`. Saat instrumen psikolog siap, ganti dua berkas itu.
+- Pratinjau dev server: `?preview=demo-talenta`, atau langsung satu pintu masuk dengan
+  `&tampilan=talenta-keluarga` (juga `-walas`, `-kepsek`, `-yayasan`).

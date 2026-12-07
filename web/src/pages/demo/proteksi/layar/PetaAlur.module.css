@@ -27,12 +27,12 @@
 }
 .layar :global .jalurKejadian { --warna: var(--sp-merah-teks); --warna-tipis: var(--sp-merah-tipis); }
 .layar :global .jalurKepala { display: flex; align-items: center; gap: 10px; padding: 0 2px; }
-.layar :global .jalurJudul { margin: 0; font-size: 15px; line-height: 20px; font-weight: 700; color: var(--sp-ungu-tua); }
+.layar :global .jalurJudul { margin: 0; font-size: 16px; line-height: 22px; font-weight: 600; color: var(--sp-ungu-tua); }
 .layar :global .jalurKet { margin: 0; font-size: 12px; line-height: 16px; color: var(--sp-tinta-3); }
 
 .layar :global .jalurLangkah { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
 /* Garis penghubung tegak antarnomor langkah (bagian diagram alur). */
-.layar :global .jalurButir { position: relative; border-radius: 12px; }
+.layar :global .jalurButir { position: relative; border-radius: 16px; }
 .layar :global .jalurButir:not(:last-child)::after {
   content: "";
   position: absolute;
@@ -40,7 +40,7 @@
   bottom: -6px;
   left: 22px;
   width: 2px;
-  border-radius: 1px;
+  border-radius: 8px;
   background: var(--sp-garis);
   pointer-events: none;
 }
@@ -54,7 +54,7 @@
   gap: 12px;
   padding: 8px 10px;
   border: 0;
-  border-radius: 12px;
+  border-radius: 16px;
   background: transparent;
   text-align: left;
   cursor: pointer;
@@ -70,12 +70,12 @@
   align-items: center;
   justify-content: center;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   background: var(--warna);
   color: var(--sp-putih);
 }
 .layar :global .jalurTeks { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
-.layar :global .jalurLabel { font-size: 13px; line-height: 17px; font-weight: 700; color: var(--sp-tinta); }
+.layar :global .jalurLabel { font-size: 14px; line-height: 20px; font-weight: 600; color: var(--sp-tinta); }
 .layar :global .jalurRingkas { font-size: 12px; line-height: 16px; color: var(--sp-tinta-2); }
 .layar :global .jalurPanah { flex: none; color: var(--sp-tinta-pudar); transition: rotate 0.15s ease; }
 .layar :global .terbuka .jalurPanah { rotate: 180deg; color: var(--warna); }
@@ -91,7 +91,7 @@
   line-height: 16px;
   color: var(--sp-tinta-2);
 }
-.layar :global .jalurFakta dt { display: inline; margin-right: 5px; font-weight: 700; color: var(--sp-ungu-tua); }
+.layar :global .jalurFakta dt { display: inline; margin-right: 5px; font-weight: 600; color: var(--sp-ungu-tua); }
 .layar :global .jalurFakta dd { display: inline; margin: 0; }
 .layar :global .ghost.jalurBuka { align-self: start; height: 30px; padding: 0 10px; background: var(--sp-putih); }
 .layar :global .ghost.jalurBuka:hover { background: var(--sp-ungu-tipis); }
@@ -112,7 +112,7 @@
   align-items: center;
   gap: 4px 12px;
   padding: 12px 14px;
-  border-radius: 12px;
+  border-radius: 16px;
   background: var(--sp-abu-4);
 }
 .layar :global .jembatanPanah {
@@ -128,7 +128,7 @@
 .layar :global .jembatanTurun .jembatanPanah svg { rotate: 90deg; }
 .layar :global .jembatanNaik .jembatanPanah { background: var(--sp-ungu-tipis); color: var(--sp-ungu); }
 .layar :global .jembatanNaik .jembatanPanah svg { rotate: -90deg; }
-.layar :global .jembatanJudul { margin: 0; font-size: 13px; line-height: 18px; font-weight: 700; color: var(--sp-tinta); }
+.layar :global .jembatanJudul { margin: 0; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--sp-tinta); }
 .layar :global .jembatanRute {
   display: flex;
   flex-wrap: wrap;
@@ -136,7 +136,7 @@
   gap: 2px 4px;
   margin-top: 1px;
   font-size: 12px;
-  line-height: 15px;
+  line-height: 16px;
   font-weight: 600;
   color: var(--sp-tinta-3);
 }
@@ -158,7 +158,7 @@
 .layar :global .pill.tingkatPil { width: 76px; }
 .layar :global .tingkatContoh { color: var(--sp-tinta-2); }
 .layar :global .tingkatWaktu { white-space: nowrap; color: var(--sp-tinta-3); }
-.layar :global .tingkatWaktu b { font-weight: 700; color: var(--sp-tinta); }
+.layar :global .tingkatWaktu b { font-weight: 600; color: var(--sp-tinta); }
 .layar :global .slaCatatan { margin: 0; font-size: 12px; line-height: 16px; color: var(--sp-tinta-3); }
 .layar :global .ghost.tabelTombol { align-self: start; }
 
@@ -207,7 +207,7 @@
     clip: rect(0 0 0 0);
     white-space: nowrap;
   }
-  .layar :global .slaTabel tr { padding: 10px 12px; border-radius: 10px; background: var(--sp-abu-4); }
+  .layar :global .slaTabel tr { padding: 10px 12px; border-radius: 8px; background: var(--sp-abu-4); }
   .layar :global .slaTabel tr + tr { margin-top: 8px; }
   .layar :global .slaTabel tbody th { padding: 0 0 6px; border-top: 0; }
   .layar :global .slaTabel td {

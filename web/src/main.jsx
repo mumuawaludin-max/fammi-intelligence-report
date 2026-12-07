@@ -22,6 +22,7 @@ import WaPreview from "./pages/wa/WaPreview.jsx";
 import MuridDetailPreview from "./pages/karakter/MuridDetailPreview.jsx";
 import YptPreview from "./pages/ypt/YptPreview.jsx";
 import YptPreviewData from "./pages/ypt/YptPreviewData.jsx";
+import ProfilPage from "./pages/profil/ProfilPage.jsx";
 
 // Preview lepas-login untuk komponen CW/SC yang belum dirakit ke halaman produk final, dibuka
 // lewat ?preview=... di URL dev server. Project ini tidak pakai Storybook, jadi ini pengganti
@@ -59,9 +60,18 @@ if (import.meta.env.DEV) {
       </Suspense>
     );
   };
+  // Pratinjau yang sama melayani semua tampilan berjenis prototipe, termasuk Talent & Life Design
+  // (?preview=demo-talenta&tampilan=talenta-keluarga).
+  PREVIEWS["demo-talenta"] = PREVIEWS["demo-proteksi"];
 }
 const previewParam = new URLSearchParams(window.location.search).get("preview");
-const RootComponent = PREVIEWS[previewParam] || App;
+
+// Halaman publik Profil Fammi (company profile), di luar sesi login. Dipilih lewat path
+// /profil, bukan ?preview=, karena ini halaman produk yang ditautkan dari luar, bukan
+// alat QA. Rewrite path ke index.html diatur di vercel.json.
+const PATH_PUBLIK = { "/profil": ProfilPage };
+const pathBersih = window.location.pathname.replace(/\/+$/, "") || "/";
+const RootComponent = PATH_PUBLIK[pathBersih] || PREVIEWS[previewParam] || App;
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>

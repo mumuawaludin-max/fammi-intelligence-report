@@ -27,6 +27,7 @@ export const LAYAR = [
   { id: "anak", grup: "Alur pencegahan", tab: "cegah", alur: "cegah", label: "Laporan anak", ikon: "orang", peran: "walas" },
   { id: "kelas", grup: "Alur pencegahan", tab: "cegah", alur: "cegah", label: "Ruang wali kelas", ikon: "kelompok", peran: "walas" },
   { id: "kasus", grup: "Alur kejadian", tab: "kejadian", alur: "kejadian", label: "Kasus", ikon: "tiket", peran: "bk", hitung: 8 },
+  { id: "gerakan", grup: "Gerakan", tab: "gerakan", alur: null, label: "Gerakan PROTEKSI", ikon: "perisai", peran: null },
   { id: "orangtua", grup: "Aplikasi keluarga", tab: "orangtua", alur: null, label: "Aplikasi orang tua", ikon: "ponsel", peran: "ortu" },
   { id: "remaja", grup: "Aplikasi keluarga", tab: "orangtua", alur: null, label: "Aplikasi remaja", ikon: "senyum", peran: "remaja" },
   { id: "alur", grup: "Panduan", tab: "panduan", alur: null, label: "Panduan", ikon: "peta", peran: null },
@@ -40,6 +41,7 @@ export const TAB = [
   { id: "ringkasan", label: "Ringkasan", layar: "ringkasan" },
   { id: "cegah", label: "Pencegahan", layar: "skrining" },
   { id: "kejadian", label: "Kejadian", layar: "kasus", hitung: true },
+  { id: "gerakan", label: "Gerakan", layar: "gerakan" },
   { id: "orangtua", label: "Orang tua", layar: "orangtua" },
   { id: "panduan", label: "Panduan", layar: "alur" },
 ];
@@ -50,7 +52,7 @@ export const PERAN = [
   { id: "bk", label: "Koordinator BK", sub: "Kasus", layar: "kasus" },
   { id: "walas", label: "Wali kelas 2B", sub: "Kelas & checklist", layar: "kelas" },
   { id: "ortu", label: "Orang tua", sub: "Aplikasi ponsel", layar: "orangtua" },
-  { id: "remaja", label: "Remaja", sub: "Cek diri sendiri", layar: "remaja" },
+  { id: "remaja", label: "Remaja", sub: "Aplikasi ponsel remaja", layar: "remaja" },
 ];
 
 export const LAYAR_IDS = LAYAR.map((l) => l.id);

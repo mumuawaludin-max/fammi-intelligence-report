@@ -13,7 +13,6 @@
 .scope {
   --sp-ungu: #4F1DB8;
   --sp-ungu-tekan: #43179E;
-  --sp-ungu-tua: #2E1A78;
   --sp-ungu-bar: #7C4DDB;
   --sp-ungu-batang: #5422B8;
   --sp-ungu-garis: #C9BCF5;
@@ -68,9 +67,15 @@
   --sp-toast-ikon: #7BE07B;
   --sp-layar-gelap: rgba(32, 30, 44, 0.72);
 
-  --sp-bayangan: 0 1px 2px rgba(46, 26, 120, 0.06), 0 6px 18px rgba(79, 29, 184, 0.06);
-  --sp-bayangan-angkat: 0 1px 2px rgba(46, 26, 120, 0.08), 0 8px 22px rgba(79, 29, 184, 0.12);
-  --sp-bayangan-menu: 0 2px 4px rgba(46, 26, 120, 0.06), 0 12px 32px rgba(79, 29, 184, 0.14);
+  /* Rasa aplikasi produksi untuk SELURUH prototipe, dasbor sekolah ikut sejak 2026-12-03 (instruksi
+     pemilik produk): bayangan sangat tipis, judul netral (--sp-ungu-tua menunjuk tinta di bawah),
+     ungu Fammi hanya untuk yang bisa ditekan atau aktif. Nilai ungu tua desain disimpan di
+     --sp-ungu-gelap untuk latar gelap yang memang perlu. */
+  --sp-ungu-gelap: #2E1A78;
+  --sp-ungu-tua: var(--sp-tinta);
+  --sp-bayangan: 0 4px 24px rgba(23, 21, 31, 0.05);
+  --sp-bayangan-angkat: 0 8px 32px rgba(23, 21, 31, 0.07);
+  --sp-bayangan-menu: 0 12px 40px rgba(23, 21, 31, 0.08);
   --sp-bayangan-laci: -12px 0 40px rgba(20, 10, 60, 0.2);
   --sp-bayangan-toast: 0 10px 30px rgba(20, 10, 60, 0.3);
   --sp-fokus: 2px solid var(--sp-ungu);
@@ -97,10 +102,9 @@
 .scope :global *::after { box-sizing: border-box; }
 .scope :global a { color: var(--sp-ungu); }
 .scope :global a:hover { color: var(--sp-ungu-tua); }
-.scope :global button,
-.scope :global select,
-.scope :global input,
-.scope :global textarea { font-family: inherit; color: inherit; }
+/* Spesifisitas nol lewat :where(), supaya warna teks dari kelas komponen (mis. teks putih di tombol
+   ungu dialog dan formulir) selalu menang atas pewarisan warna ini. */
+:where(.scope) :global(:where(button, select, input, textarea)) { font-family: inherit; color: inherit; }
 .scope :global h1,
 .scope :global h2,
 .scope :global h3,
@@ -116,7 +120,7 @@
 }
 .scope :global .wrap {
   position: relative;
-  max-width: 1092px;
+  max-width: 1140px;
   margin: 0 auto;
   padding: 10px 16px 48px;
   display: flex;
@@ -125,7 +129,7 @@
 }
 /* Akar tiap layar: kolom yang sama jaraknya dengan .wrap. */
 .scope :global .isi { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-.scope :global .card { background: var(--sp-putih); border-radius: 14px; box-shadow: var(--sp-bayangan); }
+.scope :global .card { background: var(--sp-putih); border-radius: 16px; box-shadow: var(--sp-bayangan); }
 /* Tujuan gulir dari bilah alur dan notifikasi tidak tertutup header yang menempel. */
 .scope :global [data-bagian] { scroll-margin-top: 76px; }
 .scope :global [data-bagian]:focus { outline: none; }
@@ -142,39 +146,51 @@
   gap: 8px 12px;
   padding: 6px 8px 6px 10px;
   background: rgba(255, 255, 255, 0.96);
-  border-radius: 14px;
+  border-radius: 16px;
   box-shadow: var(--sp-bayangan-angkat);
   backdrop-filter: blur(8px);
 }
 .scope :global .hkiri { display: flex; align-items: center; gap: 14px; min-width: 0; }
 .scope :global .hkanan { display: flex; align-items: center; gap: 8px; margin-left: auto; }
 .scope :global .hpos { position: relative; display: flex; }
-.scope :global .hmerek { display: inline-flex; align-items: center; gap: 8px; flex: none; }
+.scope :global .hmerek {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  height: 36px;
+  padding: 0 12px 0 4px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+}
+.scope :global .hmerek:hover { background: var(--sp-ungu-hover); }
 .scope :global .htabs { display: flex; gap: 2px; min-width: 0; }
 .scope :global .htab {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   height: 36px;
-  padding: 0 12px;
+  padding: 0 10px;
   border: 0;
-  border-radius: 9px;
+  border-radius: 999px;
   background: transparent;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--sp-tinta-4);
   cursor: pointer;
   white-space: nowrap;
 }
 .scope :global .htab:hover { background: var(--sp-ungu-hover); color: var(--sp-tinta); }
-.scope :global .htab.active { background: var(--sp-ungu-lembut); color: var(--sp-ungu-tua); }
+.scope :global .htab.active { background: var(--sp-ungu-lembut); color: var(--sp-ungu); }
 .scope :global .htab .cnt { margin-left: 0; }
 .scope :global .hikon {
   position: relative;
   width: 38px;
   height: 38px;
   border: 0;
-  border-radius: 10px;
+  border-radius: 999px;
   background: var(--sp-abu);
   color: var(--sp-tinta-4);
   display: inline-flex;
@@ -191,11 +207,11 @@
   min-width: 18px;
   height: 18px;
   padding: 0 5px;
-  border-radius: 9px;
+  border-radius: 8px;
   background: var(--sp-merah-teks);
   color: var(--sp-putih);
-  font-size: 10px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 600;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -204,7 +220,7 @@
   height: 38px;
   background: var(--sp-ungu-lembut);
   border: 0;
-  border-radius: 10px;
+  border-radius: 999px;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -213,7 +229,7 @@
   color: var(--sp-tinta);
   text-decoration: none;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   white-space: nowrap;
 }
 .scope :global .hbtn:hover { color: var(--sp-tinta); background: var(--sp-ungu-hover); }
@@ -224,7 +240,7 @@
   color: var(--sp-merah-tua);
 }
 .scope :global .hbtn.lapor:hover { background: var(--sp-merah-latar); color: var(--sp-merah-tua); }
-.scope :global .brand { font-size: 14px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; color: var(--sp-ungu-tua); }
+.scope :global .brand { font-size: 14px; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; color: var(--sp-ungu-tua); }
 
 /* Panel notifikasi lonceng. */
 .scope :global .npanel {
@@ -238,7 +254,7 @@
   display: flex;
   flex-direction: column;
   background: var(--sp-putih);
-  border-radius: 14px;
+  border-radius: 16px;
   box-shadow: var(--sp-bayangan-menu);
   overflow: hidden;
 }
@@ -248,7 +264,7 @@
   gap: 8px;
   padding: 12px 14px 10px;
   border-bottom: 1px solid var(--sp-garis-3);
-  font-size: 13px;
+  font-size: 14px;
 }
 .scope :global .nhead .mut { font-size: 12px; }
 .scope :global .nsemua {
@@ -269,20 +285,20 @@
   gap: 10px;
   padding: 10px;
   border: 0;
-  border-radius: 10px;
+  border-radius: 8px;
   background: transparent;
   text-align: left;
   cursor: pointer;
 }
 .scope :global .nitem:hover { background: var(--sp-ungu-hover); }
 .scope :global .nitem.baru { background: var(--sp-ungu-kartu); }
-.scope :global .nikon { width: 32px; height: 32px; border-radius: 9px; }
+.scope :global .nikon { width: 32px; height: 32px; border-radius: 8px; }
 .scope :global .nteks { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; font-size: 12px; line-height: 16px; color: var(--sp-tinta-2); }
-.scope :global .nteks b { font-size: 13px; color: var(--sp-tinta); font-weight: 600; }
-.scope :global .nitem.baru .nteks b { font-weight: 700; }
-.scope :global .nwaktu { font-size: 11px; color: var(--sp-tinta-3); }
+.scope :global .nteks b { font-size: 14px; color: var(--sp-tinta); font-weight: 600; }
+.scope :global .nitem.baru .nteks b { font-weight: 600; }
+.scope :global .nwaktu { font-size: 12px; color: var(--sp-tinta-3); }
 .scope :global .ntitik { flex: none; width: 8px; height: 8px; margin-top: 6px; border-radius: 50%; background: var(--sp-ungu); }
-.scope :global .nkosong { padding: 18px 14px; font-size: 13px; color: var(--sp-tinta-3); }
+.scope :global .nkosong { padding: 18px 14px; font-size: 14px; color: var(--sp-tinta-3); }
 
 .scope :global .dd {
   position: absolute;
@@ -296,7 +312,7 @@
   gap: 8px;
   z-index: 50;
 }
-.scope :global .ddl { font-size: 11px; font-weight: 500; color: var(--sp-tinta-3); padding: 6px 10px 0; }
+.scope :global .ddl { font-size: 12px; font-weight: 400; color: var(--sp-tinta-3); padding: 6px 10px 0; }
 .scope :global .navitem {
   display: flex;
   align-items: center;
@@ -308,26 +324,26 @@
   border: 0;
   border-radius: 8px;
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 400;
   color: var(--sp-tinta);
   text-align: left;
   cursor: pointer;
   text-decoration: none;
 }
 .scope :global .navitem:hover { background: var(--sp-ungu-hover); color: var(--sp-tinta); }
-.scope :global .navitem.active { background: var(--sp-ungu-lembut); color: var(--sp-ungu); font-weight: 700; }
+.scope :global .navitem.active { background: var(--sp-ungu-lembut); color: var(--sp-ungu); font-weight: 600; }
 .scope :global .navitem svg { flex: none; }
-.scope :global .navitem .sub { margin-left: auto; font-size: 11px; font-weight: 400; color: var(--sp-tinta-3); }
+.scope :global .navitem .sub { margin-left: auto; font-size: 12px; font-weight: 400; color: var(--sp-tinta-3); }
 .scope :global .cnt {
   margin-left: auto;
   min-width: 22px;
   height: 20px;
   padding: 0 6px;
-  border-radius: 10px;
+  border-radius: 8px;
   background: var(--sp-merah-latar);
   color: var(--sp-merah);
-  font-size: 11px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 600;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -339,15 +355,15 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 11px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 600;
   flex: none;
   background: var(--sp-ungu-tipis);
   color: var(--sp-ungu);
 }
 .scope :global .who { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; text-align: left; }
 .scope :global .who b { font-size: 12px; }
-.scope :global .who span { font-size: 11px; font-weight: 400; color: var(--sp-tinta-3); }
+.scope :global .who span { font-size: 12px; font-weight: 400; color: var(--sp-tinta-3); }
 .scope :global .backdrop {
   position: fixed;
   inset: 0;
@@ -366,13 +382,13 @@
 .scope :global .tile {
   width: 36px;
   height: 36px;
-  border-radius: 10px;
+  border-radius: 8px;
   display: flex;
   align-items: center;
   justify-content: center;
   flex: none;
 }
-.scope :global .tile.p { background: var(--sp-ungu-tipis); color: var(--sp-ungu); }
+.scope :global .tile.p { background: var(--sp-abu); color: var(--sp-tinta-2); }
 .scope :global .tile.dark { background: var(--sp-ungu); color: var(--sp-putih); }
 .scope :global .tile.black { background: #111111; color: var(--sp-putih); }
 .scope :global .tile.red { background: var(--sp-merah-ikon); color: var(--sp-merah-teks); }
@@ -380,7 +396,7 @@
 .scope :global .tile.ok { background: var(--sp-hijau-latar); color: var(--sp-hijau-ikon); }
 .scope :global .tile.warn { background: var(--sp-kuning-latar); color: var(--sp-kuning); }
 .scope :global .tile.hdr { width: 28px; height: 28px; border-radius: 8px; }
-.scope :global .ctitle { margin: 0; font-size: 15px; line-height: 20px; font-weight: 700; color: var(--sp-ungu-tua); }
+.scope :global .ctitle { margin: 0; font-size: 16px; line-height: 22px; font-weight: 600; color: var(--sp-ungu-tua); }
 .scope :global .chead { display: flex; align-items: center; gap: 10px; }
 .scope :global .tophead {
   display: flex;
@@ -403,12 +419,12 @@
   height: 28px;
   min-width: 96px;
   padding: 0 10px;
-  border-radius: 8px;
+  border-radius: 999px;
   font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
 }
-.scope :global .pill.sm { height: 24px; min-width: 0; padding: 0 9px; font-size: 11px; border-radius: 7px; }
+.scope :global .pill.sm { height: 24px; min-width: 0; padding: 0 9px; font-size: 12px; border-radius: 999px; }
 .scope :global .pill.ok { background: var(--sp-hijau-latar); color: var(--sp-hijau); }
 .scope :global .pill.warn { background: var(--sp-kuning-latar); color: var(--sp-kuning); }
 .scope :global .pill.mid { background: var(--sp-ungu-pil); color: var(--sp-ungu); }
@@ -424,17 +440,17 @@
   height: 36px;
   padding: 0 14px;
   border: 0;
-  border-radius: 10px;
+  border-radius: 999px;
   background: var(--sp-ungu-lembut);
   color: var(--sp-ungu);
-  font-size: 13px;
-  font-weight: 500;
+  font-size: 14px;
+  font-weight: 600;
   cursor: pointer;
   text-decoration: none;
   white-space: nowrap;
 }
 .scope :global .ghost:hover { background: var(--sp-ungu-tipis); color: var(--sp-ungu); }
-.scope :global .ghost.sm { height: 32px; border-radius: 8px; font-size: 12px; font-weight: 500; }
+.scope :global .ghost.sm { height: 32px; border-radius: 999px; font-size: 12px; font-weight: 600; }
 .scope :global .btnp {
   display: inline-flex;
   align-items: center;
@@ -443,10 +459,10 @@
   height: 36px;
   padding: 0 16px;
   border: 0;
-  border-radius: 10px;
+  border-radius: 999px;
   background: var(--sp-ungu);
   color: var(--sp-putih);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
@@ -461,25 +477,25 @@
   height: 32px;
   padding: 0 11px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 999px;
   background: var(--sp-ungu-lembut);
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
   color: var(--sp-tinta);
   text-decoration: none;
 }
 .scope :global .abtn:hover { background: var(--sp-ungu-tipis); color: var(--sp-tinta); }
-.scope :global .seg { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; background: var(--sp-abu); border-radius: 10px; }
+.scope :global .seg { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; background: var(--sp-abu); border-radius: 999px; }
 .scope :global .segb {
   border: 0;
   background: transparent;
   height: 30px;
   padding: 0 11px;
-  border-radius: 7px;
+  border-radius: 999px;
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 600;
   color: var(--sp-tinta-4);
   cursor: pointer;
 }
@@ -487,8 +503,8 @@
 .scope :global .segb.active {
   background: var(--sp-putih);
   color: var(--sp-ungu);
-  font-weight: 700;
-  box-shadow: 0 1px 3px rgba(46, 26, 120, 0.12);
+  font-weight: 600;
+  box-shadow: var(--sp-bayangan);
 }
 
 /* ---------- judul halaman ---------- */
@@ -501,16 +517,16 @@
 }
 .scope :global .titlerow > div:first-child { flex: 1 1 520px; min-width: 0; }
 .scope :global .tbtns { display: flex; gap: 8px; flex-wrap: wrap; }
-.scope :global .eyebrow { margin: 0; font-size: 12px; font-weight: 500; color: var(--sp-ungu); }
+.scope :global .eyebrow { margin: 0; font-size: 12px; font-weight: 600; color: var(--sp-tinta-3); }
 .scope :global .h1 {
   margin: 4px 0 0;
-  font-size: 22px;
+  font-size: 18px;
   line-height: 28px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--sp-ungu-tua);
   letter-spacing: -0.01em;
 }
-.scope :global .lead { margin: 4px 0 0; font-size: 13px; line-height: 18px; color: var(--sp-tinta-2); max-width: 720px; }
+.scope :global .lead { margin: 4px 0 0; font-size: 14px; line-height: 20px; color: var(--sp-tinta-2); max-width: 720px; }
 .scope :global .tcard { padding: 16px 18px; display: flex; flex-direction: column; gap: 14px; }
 
 /* ---------- kartu hero (angka besar + dua progres) ---------- */
@@ -525,19 +541,19 @@
 }
 .scope :global .herobig {
   margin: 0;
-  font-size: 28px;
+  font-size: 18px;
   line-height: 34px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--sp-ungu);
   letter-spacing: -0.02em;
   white-space: nowrap;
 }
 .scope :global .herobot { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; padding: 12px 18px 16px; }
-.scope :global .mini { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 700; }
+.scope :global .mini { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; }
 .scope :global .mini .ic {
   width: 24px;
   height: 24px;
-  border-radius: 7px;
+  border-radius: 8px;
   background: var(--sp-abu-2);
   display: flex;
   align-items: center;
@@ -546,7 +562,7 @@
 .scope :global .heroval {
   margin: 10px 0 0;
   font-size: 18px;
-  line-height: 22px;
+  line-height: 24px;
   font-weight: 400;
   display: flex;
   align-items: center;
@@ -554,14 +570,14 @@
   gap: 6px;
 }
 .scope :global .dot { display: inline-block; width: 3px; height: 3px; border-radius: 50%; background: #A9A6B2; margin: 0 4px; }
-.scope :global .hbar { height: 6px; border-radius: 3px; background: var(--sp-abu-3); overflow: hidden; margin-top: 12px; }
-.scope :global .hbar span { display: block; height: 100%; border-radius: 3px; }
+.scope :global .hbar { height: 6px; border-radius: 8px; background: var(--sp-abu-3); overflow: hidden; margin-top: 12px; }
+.scope :global .hbar span { display: block; height: 100%; border-radius: 8px; }
 .scope :global .hbar .pu { background: var(--sp-ungu-bar); }
 .scope :global .hbar .or { background: var(--sp-jingga); }
 .scope :global .herosub { margin: 10px 0 0; font-size: 12px; line-height: 16px; color: var(--sp-tinta-3); }
 
 /* ---------- tabel ---------- */
-.scope :global .tbox { border-radius: 10px; overflow-x: auto; }
+.scope :global .tbox { border-radius: 8px; overflow-x: auto; }
 .scope :global .tbl { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12px; }
 .scope :global .tbl th {
   background: var(--sp-abu);
@@ -613,14 +629,14 @@
 }
 .scope :global .drawer:focus { outline: none; }
 .scope :global .dhead { display: flex; align-items: center; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--sp-garis-3); }
-.scope :global .dtitle { font-size: 19px; line-height: 24px; font-weight: 700; margin: 0; }
-.scope :global .dsub { margin: 4px 0 0; font-size: 13px; line-height: 18px; color: var(--sp-tinta-2); }
+.scope :global .dtitle { font-size: 18px; line-height: 24px; font-weight: 600; margin: 0; }
+.scope :global .dsub { margin: 4px 0 0; font-size: 14px; line-height: 20px; color: var(--sp-tinta-2); }
 .scope :global .xbtn {
   border: 0;
   background: var(--sp-abu);
   width: 36px;
   height: 36px;
-  border-radius: 10px;
+  border-radius: 999px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -631,21 +647,21 @@
 .scope :global .xbtn:hover { background: var(--sp-garis-3); }
 
 /* ---------- catatan berwarna, formulir ---------- */
-.scope :global .reco { margin: 0; padding: 12px 14px; border-radius: 10px; font-size: 12px; line-height: 17px; }
+.scope :global .reco { margin: 0; padding: 12px 14px; border-radius: 8px; font-size: 12px; line-height: 17px; }
 .scope :global .reco.bad { background: var(--sp-merah-tipis); color: var(--sp-merah-tua); }
 .scope :global .reco.info { background: var(--sp-ungu-lembut); color: var(--sp-ungu-tua); }
 .scope :global .reco.ok { background: var(--sp-hijau-tipis); color: var(--sp-hijau-tua); }
 .scope :global .fld { display: flex; flex-direction: column; gap: 6px; }
-.scope :global .flabel { font-size: 12px; font-weight: 700; color: var(--sp-ungu-tua); }
+.scope :global .flabel { font-size: 12px; font-weight: 600; color: var(--sp-ungu-tua); }
 .scope :global .inp {
   width: 100%;
   min-height: 44px;
   padding: 10px 12px;
   border: 0;
-  border-radius: 10px;
+  border-radius: 8px;
   background: var(--sp-abu);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: 14px;
+  line-height: 20px;
   resize: vertical;
 }
 .scope :global .inp:focus { outline: var(--sp-fokus); outline-offset: 1px; }
@@ -653,10 +669,10 @@
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  font-size: 13px;
-  line-height: 18px;
+  font-size: 14px;
+  line-height: 20px;
   padding: 8px 10px;
-  border-radius: 10px;
+  border-radius: 8px;
   cursor: pointer;
 }
 .scope :global .chk:hover { background: var(--sp-ungu-hover); }
@@ -670,7 +686,7 @@
   height: 20px;
   margin: 0;
   border: 0;
-  border-radius: 6px;
+  border-radius: 8px;
   background: var(--sp-abu-3) center / 14px 14px no-repeat;
   cursor: pointer;
 }
@@ -711,12 +727,12 @@
   height: 36px;
   padding: 0 14px;
   border: 0;
-  border-radius: 18px;
+  border-radius: 999px;
   background: var(--sp-ungu-lembut);
   font-size: 12px;
   cursor: pointer;
 }
-.scope :global .chip.on { background: var(--sp-ungu); color: var(--sp-putih); font-weight: 700; }
+.scope :global .chip.on { background: var(--sp-ungu); color: var(--sp-putih); font-weight: 600; }
 
 /* ---------- pemberitahuan ---------- */
 .scope :global .toast {
@@ -727,10 +743,10 @@
   z-index: 90;
   background: var(--sp-toast);
   color: var(--sp-putih);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: 14px;
+  line-height: 20px;
   padding: 12px 18px;
-  border-radius: 12px;
+  border-radius: 16px;
   box-shadow: var(--sp-bayangan-toast);
   display: flex;
   align-items: center;
@@ -789,7 +805,7 @@
   width: 30px;
   height: 56px;
   border: 0;
-  border-radius: 14px 0 0 14px;
+  border-radius: 16px 0 0 16px;
   display: grid;
   place-items: center;
   color: var(--sp-putih);
@@ -810,11 +826,11 @@
   z-index: 70;
   width: min(260px, calc(100% - 60px));
   padding: 8px;
-  border-radius: 14px;
+  border-radius: 16px;
   background: var(--sp-putih);
   box-shadow: var(--sp-bayangan-menu);
 }
-.scope :global .sp-tepi-judul { margin: 0; padding: 6px 10px; font-size: 12px; font-weight: 700; color: var(--sp-tinta-3); }
+.scope :global .sp-tepi-judul { margin: 0; padding: 6px 10px; font-size: 12px; font-weight: 600; color: var(--sp-tinta-3); }
 .scope :global .sp-tepi-butir {
   display: flex;
   flex-direction: column;
@@ -823,17 +839,17 @@
   min-height: 44px;
   padding: 7px 10px;
   border: 0;
-  border-radius: 10px;
+  border-radius: 8px;
   text-align: left;
   background: transparent;
   cursor: pointer;
 }
 .scope :global .sp-tepi-butir:hover { background: var(--sp-ungu-hover); }
 .scope :global .sp-tepi-butir:focus-visible { outline: var(--sp-fokus); outline-offset: -2px; }
-.scope :global .sp-tepi-butir b { font-size: 13.5px; color: var(--sp-ungu-tua); }
+.scope :global .sp-tepi-butir b { font-size: 14px; color: var(--sp-ungu-tua); }
 .scope :global .sp-tepi-butir span { font-size: 12px; color: var(--sp-tinta-3); }
 @media (max-width: 560px) {
-  .scope :global .sp-tepi { width: 14px; height: 64px; border-radius: 10px 0 0 10px; }
+  .scope :global .sp-tepi { width: 14px; height: 64px; border-radius: 8px 0 0 8px; }
   .scope :global .sp-tepi svg { display: none; }
   .scope :global .sp-tepi[aria-expanded="true"] { width: 18px; }
   .scope :global .sp-tepi-menu { right: 24px; }
@@ -853,8 +869,8 @@
   .scope :global .row4,
   .scope :global .herobot,
   .scope :global .row2f { grid-template-columns: minmax(0, 1fr); }
-  .scope :global .h1 { font-size: 20px; line-height: 26px; }
-  .scope :global .herobig { font-size: 24px; }
+  .scope :global .h1 { font-size: 18px; line-height: 26px; }
+  .scope :global .herobig { font-size: 18px; }
   .scope :global .herotop { flex-wrap: wrap; }
   .scope :global .header { top: 4px; }
   .scope :global .brand { display: none; }

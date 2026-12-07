@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { ProteksiKonteks, useProteksi } from "./konteks";
 import { Ikon } from "./komponen";
 import { PERAN, cariLayar, layarSah } from "./layarProteksi";
 import { NOTIFIKASI_AWAL } from "./bersama/notifikasi";
 import { CENTANG_AWAL } from "./bersama/tindakLanjut";
 import { PANTAU_RAKA, titikBaru } from "./bersama/pantau";
+import { awalKeluarga, keluargaReducer } from "./gim/gimAturan";
 import ProteksiHeader from "./ProteksiHeader";
 
 /** Nomor kasus pertama yang dibuat selama demo (data contoh berhenti di KS-016). */
@@ -18,6 +19,7 @@ import Kasus from "./layar/Kasus";
 import OrangTua from "./layar/OrangTua";
 import Remaja from "./layar/Remaja";
 import PetaAlur from "./layar/PetaAlur";
+import Gerakan from "./layar/Gerakan";
 import dasar from "./proteksi.module.css";
 
 const KOMPONEN = {
@@ -30,6 +32,7 @@ const KOMPONEN = {
   orangtua: OrangTua,
   remaja: Remaja,
   alur: PetaAlur,
+  gerakan: Gerakan,
 };
 
 /**
@@ -68,6 +71,14 @@ export default function SekolahProteksi({ layarAwal }) {
     Object.fromEntries(Object.entries(PANTAU_RAKA).map(([k, v]) => [k, v.riwayat])),
   );
   const [cekRaka, setCekRaka] = useState({});
+  // Screening HEART dari orang tua. Demo dibuka sebelum Ibu Dewi mengisinya, jadi ajakannya tampil
+  // sebagai popup saat aplikasi orang tua pertama dibuka (masukan pemilik produk 2026-11-25).
+  const [heartOrtu, setHeartOrtu] = useState({ selesai: false, popup: true });
+  // Gim Sekolah Proteksi satu keluarga (Kirana dan Ibu Dewi berpasangan): satu dunia bersama, dua
+  // pemain. Hidup di sini supaya kemajuan pasangan terbaca dari aplikasi mana pun selama demo.
+  const [keluarga, kirimKeluarga] = useReducer(keluargaReducer, undefined, awalKeluarga);
+  // Misi personal Kirana (tindak lanjut Screening HEART-nya), dipakai menu Misi dan gim.
+  const [misiRemaja, setMisiRemaja] = useState({ m1: true });
   const nomorKasusRef = useRef(NOMOR_KASUS_PERTAMA);
   const nomorRef = useRef(0);
   const timerRef = useRef(null);
@@ -143,6 +154,9 @@ export default function SekolahProteksi({ layarAwal }) {
     setCekRaka((c) => ({ ...c, [idAspek]: true }));
   }, []);
 
+  const selesaikanHeartOrtu = useCallback(() => setHeartOrtu({ selesai: true, popup: false }), []);
+  const tutupPopupHeart = useCallback(() => setHeartOrtu((h) => ({ ...h, popup: false })), []);
+
   useEffect(() => () => window.clearTimeout(timerRef.current), []);
 
   // Layar baru mulai dari atas, dan fokus pindah ke judulnya supaya pembaca layar tahu isinya
@@ -196,6 +210,13 @@ export default function SekolahProteksi({ layarAwal }) {
       pantauRaka,
       cekRaka,
       jawabPantauRaka,
+      heartOrtu,
+      selesaikanHeartOrtu,
+      tutupPopupHeart,
+      keluarga,
+      kirimKeluarga,
+      misiRemaja,
+      setMisiRemaja,
     }),
     [
       layar,
@@ -220,6 +241,11 @@ export default function SekolahProteksi({ layarAwal }) {
       pantauRaka,
       cekRaka,
       jawabPantauRaka,
+      heartOrtu,
+      selesaikanHeartOrtu,
+      tutupPopupHeart,
+      keluarga,
+      misiRemaja,
     ],
   );
 

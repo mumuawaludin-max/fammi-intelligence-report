@@ -12,7 +12,7 @@
   height: 32px;
   padding: 0 12px;
   border: 0;
-  border-radius: 16px;
+  border-radius: 999px;
   background: var(--sp-putih);
   box-shadow: var(--sp-bayangan);
   color: var(--sp-tinta-2);
@@ -31,7 +31,7 @@
   height: 38px;
   min-width: 240px;
   padding: 0 12px;
-  border-radius: 12px;
+  border-radius: 16px;
   background: var(--sp-putih);
   box-shadow: var(--sp-bayangan);
   color: var(--sp-tinta-3);
@@ -43,7 +43,7 @@
   border: 0;
   background: transparent;
   font: inherit;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--sp-tinta);
   outline: none;
 }
@@ -57,10 +57,10 @@
 }
 .layar :global .pmdonat { display: flex; align-items: center; gap: 20px; }
 .layar :global .pmdonat ul { min-width: 170px; }
-.layar :global .pmtemuan { padding: 14px 16px; border-radius: 14px; background: var(--sp-ungu-lembut); }
-.layar :global .pmjudul { margin: 0 0 8px; font-size: 14px; font-weight: 700; color: var(--sp-ungu-tua); }
+.layar :global .pmtemuan { padding: 14px 16px; border-radius: 16px; background: var(--sp-ungu-lembut); }
+.layar :global .pmjudul { margin: 0 0 8px; font-size: 14px; font-weight: 600; color: var(--sp-ungu-tua); }
 .layar :global .pmtemuan ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-.layar :global .pmt { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; line-height: 19px; color: var(--sp-tinta); }
+.layar :global .pmt { display: flex; align-items: flex-start; gap: 8px; font-size: 14px; line-height: 20px; color: var(--sp-tinta); }
 .layar :global .pmt svg { flex: none; margin-top: 2px; }
 .layar :global .pmt.ok svg { color: var(--sp-hijau-ikon); }
 .layar :global .pmt.warn svg { color: var(--sp-kuning-teks); }
@@ -71,7 +71,7 @@
 .layar :global .hurufAspek {
   width: 24px;
   height: 24px;
-  border-radius: 7px;
+  border-radius: 8px;
   flex: none;
   display: inline-flex;
   align-items: center;
@@ -79,7 +79,7 @@
   background: var(--sp-ungu-tipis);
   color: var(--sp-ungu);
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 600;
 }
 
 /* ---------- daftar anak ---------- */
@@ -102,7 +102,7 @@
 .layar :global .pmanak:hover { background: var(--sp-ungu-hover); }
 .layar :global .pmanak:focus-visible { outline: var(--sp-fokus); outline-offset: -2px; }
 .layar :global .pmnama { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.layar :global .pmnama b { font-size: 13px; color: var(--sp-tinta); }
+.layar :global .pmnama b { font-size: 14px; color: var(--sp-tinta); }
 .layar :global .pmnama span { font-size: 12px; color: var(--sp-tinta-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .layar :global .pmchev { color: var(--sp-tinta-pudar); }
 .layar :global .pmav.waspada { background: var(--sp-merah-tipis); color: var(--sp-merah); }
@@ -110,18 +110,18 @@
 .layar :global .pmav.baik { background: var(--sp-hijau-tipis); color: var(--sp-hijau); }
 .layar :global .pmav.belum { background: var(--sp-abu-3); color: var(--sp-tinta-3); }
 .layar :global .pmav.besar { width: 44px; height: 44px; font-size: 14px; }
-.layar :global .pmkosong { margin: 0; padding: 18px 0; text-align: center; font-size: 13px; color: var(--sp-tinta-3); }
+.layar :global .pmkosong { margin: 0; padding: 18px 0; text-align: center; font-size: 14px; color: var(--sp-tinta-3); }
 
 /* ---------- laci satu anak ---------- */
 .layar :global .pmlaci { display: flex; flex-direction: column; gap: 14px; }
-.layar :global .pmarti { margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--sp-abu); font-size: 13px; line-height: 19px; color: var(--sp-tinta-2); }
+.layar :global .pmarti { margin: 0; padding: 10px 12px; border-radius: 16px; background: var(--sp-abu); font-size: 14px; line-height: 20px; color: var(--sp-tinta-2); }
 .layar :global .pmblok { display: flex; flex-direction: column; gap: 6px; }
-.layar :global .pmblok h3 { margin: 0; font-size: 13px; font-weight: 700; color: var(--sp-ungu-tua); }
-.layar :global .pmblok p { margin: 0; font-size: 13px; line-height: 19px; color: var(--sp-tinta-2); }
-.layar :global .pmblok.bahaya { padding: 10px 12px; border-radius: 12px; background: var(--sp-merah-tipis); }
+.layar :global .pmblok h3 { margin: 0; font-size: 14px; font-weight: 600; color: var(--sp-ungu-tua); }
+.layar :global .pmblok p { margin: 0; font-size: 14px; line-height: 20px; color: var(--sp-tinta-2); }
+.layar :global .pmblok.bahaya { padding: 10px 12px; border-radius: 16px; background: var(--sp-merah-tipis); }
 .layar :global .pmblok.bahaya h3 { color: var(--sp-merah); }
 .layar :global .pmaspek { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
-.layar :global .pmaspek li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 0; font-size: 13px; }
+.layar :global .pmaspek li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 0; font-size: 14px; }
 .layar :global .pmaspek li + li { border-top: 1px solid var(--sp-garis-3); }
 .layar :global .pmkaki { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 
