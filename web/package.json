@@ -10,7 +10,7 @@
     "typecheck": "tsc --noEmit",
     "preview": "vite preview",
     "gen:assets": "node scripts/gen-assets.mjs",
-    "test": "node --test src/pages/sw/lib/swAturan.test.js src/pages/sw/lib/swPembaca.test.js src/pages/sw/lib/swEkspor.test.js src/pages/wa/lib/waPembaca.test.js src/pages/wa/lib/waAturan.test.js src/pages/wa/lib/waTur.test.js src/pages/admin/importers/waAkun.test.js src/pages/admin/importers/miPregen.test.js scripts/wa/koreksi-sql.test.js src/pages/demo/demoAturan.test.js src/pages/demo/proteksi/bersama/bersama.test.js src/pages/demo/proteksi/layar/skriningData.test.js src/pages/demo/proteksi/layar/Kasus.test.js src/pages/demo/proteksi/layar/pemetaanData.test.js src/pages/demo/proteksi/layar/gerakanData.test.js src/pages/demo/proteksi/layar/orangTuaData.test.js src/pages/demo/talenta/keadaan.test.js src/pages/demo/proteksi/gim/gim.test.js",
+    "test": "node --test src/pages/sw/lib/swAturan.test.js src/pages/sw/lib/swPembaca.test.js src/pages/sw/lib/swEkspor.test.js src/pages/wa/lib/waPembaca.test.js src/pages/wa/lib/waAturan.test.js src/pages/wa/lib/waTur.test.js src/pages/admin/importers/waAkun.test.js src/pages/admin/importers/miPregen.test.js scripts/wa/koreksi-sql.test.js src/pages/demo/demoAturan.test.js src/pages/demo/proteksi/bersama/bersama.test.js src/pages/demo/proteksi/layar/skriningData.test.js src/pages/demo/proteksi/layar/Kasus.test.js src/pages/demo/proteksi/layar/pemetaanData.test.js src/pages/demo/proteksi/layar/gerakanData.test.js src/pages/demo/proteksi/layar/orangTuaData.test.js src/pages/demo/talenta/keadaan.test.js src/pages/demo/proteksi/gim/gim.test.js src/pages/buku/bukuAlat.test.js",
     "sw:baca": "node scripts/sw/baca-berkas-sw.mjs",
     "sw:contoh": "node scripts/sw/buat-data-contoh.mjs",
     "wa:baca": "node scripts/wa/baca-berkas-wa.mjs",
@@ -24,6 +24,8 @@
     "@supabase/supabase-js": "^2.110.0",
     "exceljs": "^4.4.0",
     "motion": "^12.23.24",
+    "page-flip": "^2.0.7",
+    "pdfjs-dist": "^6.5.438",
     "react": "^19.2.6",
     "react-dom": "^19.2.6",
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
@@ -42,6 +44,10 @@
     "vite": "^8.3.8"
   },
   "overrides": {
-    "uuid": "^11.1.1"
+    "uuid": "^11.1.1",
+    "exceljs": {
+      "unzipper": "^0.12.5",
+      "glob": "^14.0.9"
+    }
   }
 }
