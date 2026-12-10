@@ -100,3 +100,22 @@ test("pratinjau Draf tidak masuk salinan katalog offline", async () => {
   const simpan = data.indexOf("simpanSalinanKatalog(b.data");
   assert.ok(pratinjau > 0 && simpan > pratinjau, "salinan offline wajib disimpan sesudah cabang pratinjau keluar");
 });
+
+test("hosting: rute publik di .htaccess (Hostinger, fammi.id) sama dengan vercel.json", async () => {
+  const { readFileSync } = await import("node:fs");
+  const vercel = JSON.parse(readFileSync(new URL("../../../vercel.json", import.meta.url), "utf8"));
+  const htaccess = readFileSync(new URL("../../../public/.htaccess", import.meta.url), "utf8");
+  // Akar rute yang di-rewrite ke index.html di Vercel, mis. "/buku/:path*" -> "buku".
+  const akarVercel = [...new Set(vercel.rewrites
+    .filter((r) => r.destination === "/index.html")
+    .map((r) => r.source.split("/")[1]))].sort();
+  const aturan = htaccess.match(/^\s*RewriteRule \^\(([^)]+)\)\(\/\.\*\)\?\$ \/index\.html/m);
+  assert.ok(aturan, ".htaccess wajib punya RewriteRule rute publik ke /index.html");
+  assert.deepEqual(aturan[1].split("|").sort(), akarVercel);
+  assert.match(htaccess, /RewriteCond %\{REQUEST_FILENAME\} !-f/, "berkas sungguhan (buku-sw.js, buku-bawaan/) tidak boleh ikut di-rewrite");
+  // Contoh path yang wajib cocok dan yang wajib lolos apa adanya.
+  const re = new RegExp(`^(${aturan[1]})(/.*)?$`);
+  for (const p of ["buku", "buku/", "buku/pubertas-adalah-fase", "buku/pubertas-adalah-fase/baca", "profil"]) assert.ok(re.test(p), p);
+  for (const p of ["buku-sw.js", "buku-bawaan/pdf/a.pdf", "bukuan", "assets/index.js"]) assert.ok(!re.test(p), p);
+  assert.match(htaccess, /FilesMatch "\^buku-sw\\.js\$"[\s\S]*?no-cache/, "service worker tidak boleh di-cache setahun");
+});

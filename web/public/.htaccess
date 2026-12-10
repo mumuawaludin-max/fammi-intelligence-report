@@ -38,4 +38,23 @@
   <FilesMatch "^(favicon\.svg|favicon-512\.png|icons\.svg|logo.*\.png|og-image\.png|peta-.*)$">
     Header set Cache-Control "public, max-age=86400"
   </FilesMatch>
+
+  # Service worker /buku: namanya tidak ber-hash, jadi tidak boleh ikut aturan setahun di atas.
+  # Kalau tertahan, perbaikan service worker tidak pernah sampai ke pembaca yang sudah memasangnya.
+  <FilesMatch "^buku-sw\.js$">
+    Header set Cache-Control "no-cache, max-age=0"
+  </FilesMatch>
+</IfModule>
+
+# Rute halaman publik tanpa login (/profil dan /buku) dirender React dari index.html.
+# Padanan rewrite di web/vercel.json; Hostinger tidak membaca vercel.json, jadi tanpa aturan ini
+# fammi.id/buku dan fammi.id/profil jatuh ke halaman 404 Hostinger. Daftar rutenya wajib sama
+# dengan vercel.json (dijaga uji di bukuAlat.test.js).
+# Hanya untuk path yang bukan berkas sungguhan: buku-sw.js dan buku-bawaan/ tetap dilayani apa
+# adanya karena awalannya bukan "buku/" atau "buku" persis.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteRule ^(buku|profil)(/.*)?$ /index.html [L]
 </IfModule>
