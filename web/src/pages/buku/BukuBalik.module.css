@@ -1,0 +1,65 @@
+/* Mode baca flipbook. Lembar halaman dibuat di luar React (lihat BukuBalik.jsx). */
+
+/* Flex + margin auto: buku di tengah bila muat, dan tetap bisa digulir penuh bila lebih besar. */
+.host {
+  position: absolute; inset: 0;
+  display: flex;
+  overflow: auto; overscroll-behavior: contain;
+}
+
+.panggung {
+  position: relative; flex: none; margin: auto;
+  contain: layout style;
+  animation: buka .5s var(--lg-ease, ease) both;
+}
+/* Bayangan buku di atas meja, lebar dan lembut, tanpa garis tepi. Sengaja bukan filter
+   drop-shadow: filter memaksa seluruh panggung digambar ulang di setiap frame animasi balik.
+   Elemen ini diam selama halaman dibalik dan menyesuaikan bentuk sesudahnya. */
+.panggung::before {
+  content: ""; position: absolute; top: 0; bottom: 0; left: 0; right: 0; pointer-events: none;
+  box-shadow: 0 24px 48px rgba(0, 0, 0, .42), 0 4px 12px rgba(0, 0, 0, .28);
+  transition: left .45s cubic-bezier(.22, .61, .36, 1), right .45s cubic-bezier(.22, .61, .36, 1);
+}
+.panggung[data-tampil="kanan"]::before { left: 50%; }
+.panggung[data-tampil="kiri"]::before { right: 50%; }
+/* Posisi diatur page-flip (kelas stf__item); di sini cukup isi dan latar. */
+.lembar {
+  overflow: hidden;
+  background: #fff;
+  user-select: none; -webkit-user-select: none;
+}
+.canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .25s ease; }
+.siap .canvas { opacity: 1; }
+.nomor {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  font-size: 28px; font-weight: 700; color: #DCD6E6;
+}
+.siap .nomor { display: none; }
+
+/* Lekuk punggung buku: bayangan tipis di tepi dalam tiap halaman supaya terlihat terjilid. */
+.lembar::after {
+  content: ""; position: absolute; top: 0; bottom: 0; width: 7%; pointer-events: none;
+}
+.lembar[data-sisi="kiri"]::after {
+  right: 0;
+  background: linear-gradient(to left, rgba(0, 0, 0, .16), rgba(0, 0, 0, .04) 45%, transparent);
+}
+.lembar[data-sisi="kanan"]::after {
+  left: 0;
+  background: linear-gradient(to right, rgba(0, 0, 0, .14), rgba(0, 0, 0, .03) 45%, transparent);
+}
+/* Satu halaman (layar sempit): jilid di kiri seperti buku yang dibuka satu sisi. */
+.panggung[data-dua="tidak"] .lembar::after {
+  left: 0; right: auto; width: 4%;
+  background: linear-gradient(to right, rgba(0, 0, 0, .12), transparent);
+}
+/* Sampul depan dan belakang keras, tanpa lekuk. */
+.lembar[data-density="hard"]::after { display: none; }
+
+@keyframes buka { from { opacity: 0; transform: translateY(12px) scale(.98); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .panggung { animation: none; }
+  .panggung::before { transition: none; }
+  .canvas { transition: none; }
+}

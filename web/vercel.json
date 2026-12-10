@@ -1,6 +1,8 @@
 {
   "rewrites": [
     { "source": "/profil", "destination": "/index.html" },
-    { "source": "/profil/", "destination": "/index.html" }
+    { "source": "/profil/", "destination": "/index.html" },
+    { "source": "/buku", "destination": "/index.html" },
+    { "source": "/buku/:path*", "destination": "/index.html" }
   ]
 }

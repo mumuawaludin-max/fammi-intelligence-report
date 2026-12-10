@@ -1,0 +1,49 @@
+/* Tombol simpan offline. Bentuk dasar tombol datang dari kelas halaman pemakai (prop `kelas`). */
+
+.akar { position: relative; display: inline-flex; }
+.tombol { position: relative; }
+.tombol:disabled { opacity: .5; cursor: not-allowed; }
+
+.tersimpan svg { color: var(--lg-hijau, #2E9E6B); }
+.akarIkon .tersimpan svg { color: #6FD6A4; }
+.galat svg { color: #D6455A; }
+
+/* Titik kecil "ada versi baru". */
+.titik {
+  position: absolute; top: 6px; right: 6px; width: 8px; height: 8px; border-radius: 50%;
+  background: var(--lg-stabilo, #FFE45C);
+}
+
+.cincin { position: relative; display: inline-grid; place-items: center; width: 24px; height: 24px; flex: none; }
+.cincin svg { transform: rotate(-90deg); }
+.cincinJalur { fill: none; stroke: currentColor; stroke-width: 2.5; opacity: .2; }
+.cincinIsi {
+  fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round;
+  transition: stroke-dashoffset .2s ease;
+}
+.cincinX { position: absolute; inset: 0; margin: auto; }
+
+.menu {
+  position: absolute; top: calc(100% + 8px); left: 0; z-index: 20;
+  display: flex; flex-direction: column; min-width: 220px; padding: 6px;
+  border-radius: 16px; background: #fff; box-shadow: var(--lg-bayangan-ambang, 0 10px 30px rgba(36, 16, 68, .18));
+  animation: muncul .18s var(--lg-ease, ease) both;
+}
+.akarIkon .menu { left: auto; right: 0; }
+.menu button {
+  display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 0; border-radius: 12px;
+  background: transparent; color: var(--lg-tinta, #241044); font: inherit; font-size: 14px; font-weight: 600;
+  text-align: left; cursor: pointer;
+}
+.menu button:hover { background: var(--lg-lavender, #EDE5FA); }
+.menu button:focus-visible { outline: 3px solid var(--lg-ungu-muda, #B79CF0); outline-offset: 0; }
+.menuGelap { background: #2E2244; }
+.menuGelap button { color: #fff; }
+.menuGelap button:hover { background: rgba(255, 255, 255, .1); }
+
+@keyframes muncul { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .menu { animation: none; }
+  .cincinIsi { transition: none; }
+}
