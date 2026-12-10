@@ -11,6 +11,7 @@ import styles from "./DemoReportViewer.module.css";
 // Prototipe klik dimuat terpisah saat dibuka, supaya halaman masuk tidak ikut membawanya.
 const PROTOTIPE = {
   "sekolah-proteksi": lazy(() => import("./proteksi/SekolahProteksi")),
+  "talent-life-design": lazy(() => import("./talenta/TalentLifeDesign")),
 };
 
 /**

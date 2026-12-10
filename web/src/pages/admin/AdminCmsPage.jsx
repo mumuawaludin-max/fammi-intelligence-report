@@ -21,6 +21,7 @@ import { Sekolah } from './screens/Sekolah';
 import { Pengguna } from './screens/Pengguna';
 import { SinkronYpt } from './screens/SinkronYpt';
 import { KodeDemo } from './screens/KodeDemo';
+import { KatalogBuku } from './screens/KatalogBuku';
 
 function Screen({ name }) {
   switch (name) {
@@ -35,6 +36,7 @@ function Screen({ name }) {
     case 'pengguna': return <Pengguna />;
     case 'sinkron-ypt': return <SinkronYpt />;
     case 'kode-demo': return <KodeDemo />;
+    case 'katalog-buku': return <KatalogBuku />;
     default: return <Dashboard />;
   }
 }

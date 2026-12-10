@@ -22,6 +22,8 @@ import WaPreview from "./pages/wa/WaPreview.jsx";
 import MuridDetailPreview from "./pages/karakter/MuridDetailPreview.jsx";
 import YptPreview from "./pages/ypt/YptPreview.jsx";
 import YptPreviewData from "./pages/ypt/YptPreviewData.jsx";
+import ProfilPage from "./pages/profil/ProfilPage.jsx";
+import RuteBuku from "./pages/buku/RuteBuku.jsx";
 
 // Preview lepas-login untuk komponen CW/SC yang belum dirakit ke halaman produk final, dibuka
 // lewat ?preview=... di URL dev server. Project ini tidak pakai Storybook, jadi ini pengganti
@@ -59,9 +61,32 @@ if (import.meta.env.DEV) {
       </Suspense>
     );
   };
+  // Pratinjau yang sama melayani semua tampilan berjenis prototipe, termasuk Talent & Life Design
+  // (?preview=demo-talenta&tampilan=talenta-keluarga).
+  PREVIEWS["demo-talenta"] = PREVIEWS["demo-proteksi"];
+  // Admin CMS > Katalog Buku dengan Supabase tiruan di memori (dimuat lazy supaya tiruannya
+  // hanya terpasang saat pratinjau ini dibuka).
+  const KatalogBukuPreview = lazy(() => import("./pages/admin/screens/KatalogBukuPreview.jsx"));
+  PREVIEWS["katalog-buku"] = function PratinjauKatalogBuku() {
+    return (
+      <Suspense fallback={null}>
+        <KatalogBukuPreview />
+      </Suspense>
+    );
+  };
 }
 const previewParam = new URLSearchParams(window.location.search).get("preview");
-const RootComponent = PREVIEWS[previewParam] || App;
+
+// Halaman publik Profil Fammi (company profile), di luar sesi login. Dipilih lewat path
+// /profil, bukan ?preview=, karena ini halaman produk yang ditautkan dari luar, bukan
+// alat QA. Rewrite path ke index.html diatur di vercel.json.
+const PATH_PUBLIK = { "/profil": ProfilPage };
+const pathBersih = window.location.pathname.replace(/\/+$/, "") || "/";
+
+// Katalog Fammi Penerbit (fammi.id/buku, /buku/<slug>, /buku/<slug>/baca) juga publik tanpa
+// login, rewrite-nya di vercel.json.
+const diBuku = pathBersih === "/buku" || pathBersih.startsWith("/buku/");
+const RootComponent = PATH_PUBLIK[pathBersih] || (diBuku ? RuteBuku : null) || PREVIEWS[previewParam] || App;
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>

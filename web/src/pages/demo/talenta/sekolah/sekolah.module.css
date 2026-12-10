@@ -1,0 +1,196 @@
+/* Dashboard sekolah (wali kelas, kepala sekolah, yayasan), desktop-first. Token dari
+   ../talenta.module.css. Tata letak mengikuti laporan Keuangan: kepala putih, kartu KPI, kartu isi. */
+
+.dasbor {
+  position: relative;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 14px 20px 96px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* ---------- kepala ---------- */
+.dasbor :global .d-kepala {
+  position: sticky;
+  top: 10px;
+  z-index: 40;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 8px 10px 8px 12px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: var(--tl-bayangan-angkat);
+  backdrop-filter: blur(8px);
+}
+.dasbor :global .d-merek { display: flex; align-items: center; gap: 10px; }
+.dasbor :global .d-merek img { border-radius: 10px; }
+.dasbor :global .d-merek-kecil { font-size: 12.5px; color: var(--tl-tinta-3); line-height: 1.2; }
+.dasbor :global .d-merek-judul { font-size: 16px; font-weight: 700; color: var(--tl-ungu-tua); line-height: 1.2; }
+
+.dasbor :global .d-tab { display: flex; gap: 2px; }
+.dasbor :global .d-tab button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 11px;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--tl-tinta-2);
+  background: transparent;
+  transition: background-color 0.15s, color 0.15s;
+}
+.dasbor :global .d-tab button:hover { background: var(--tl-ungu-lembut); }
+.dasbor :global .d-tab button.nyala { color: var(--tl-ungu-tua); background: var(--tl-ungu-pil); }
+.dasbor :global .d-hitung { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; display: inline-grid; place-items: center; font-size: 12.5px; font-weight: 700; color: var(--tl-kuning); background: var(--tl-kuning-latar); }
+
+.dasbor :global .d-kanan { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.dasbor :global .d-peran { display: flex; padding: 3px; border-radius: 12px; background: var(--tl-abu); }
+.dasbor :global .d-peran button {
+  height: 34px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--tl-tinta-2);
+  background: transparent;
+  transition: background-color 0.15s, color 0.15s;
+}
+.dasbor :global .d-peran button.nyala { color: var(--tl-ungu-tua); background: var(--tl-putih); box-shadow: var(--tl-bayangan); }
+.dasbor :global .d-orang { display: flex; align-items: center; gap: 9px; line-height: 1.2; }
+.dasbor :global .d-orang strong { display: block; font-size: 13.5px; }
+.dasbor :global .d-orang small { font-size: 12.5px; color: var(--tl-tinta-3); }
+.dasbor :global .d-avatar { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700; color: var(--tl-putih); background: var(--tl-ungu); }
+.dasbor :global .d-avatar.besar { width: 56px; height: 56px; font-size: 18px; }
+
+.dasbor :global .d-bawah-kepala { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.dasbor :global .d-remah { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 0 4px; font-size: 13.5px; color: var(--tl-tinta-3); }
+.dasbor :global .d-remah button { padding: 4px 6px; border: 0; border-radius: 8px; font-size: inherit; font-weight: 600; color: var(--tl-ungu); background: transparent; }
+.dasbor :global .d-remah button:hover { background: var(--tl-ungu-pil); }
+.dasbor :global .d-remah [aria-current] { padding: 4px 6px; font-weight: 600; color: var(--tl-tinta); }
+
+.dasbor :global .d-isi { animation: tl-muncul 0.4s var(--tl-ease) both; }
+
+/* ---------- hero ---------- */
+.dasbor :global .d-hero { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 22px 24px; }
+.dasbor :global .d-hero h1 { font-size: 26px; font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; color: var(--tl-ungu-tua); margin: 2px 0 6px; }
+.dasbor :global .d-hero h1:focus { outline: none; }
+.dasbor :global .d-hero p:not(.mata) { max-width: 640px; color: var(--tl-tinta-2); }
+.dasbor :global .d-hero-sisi { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+
+/* ---------- grid ---------- */
+.dasbor :global .d-grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.dasbor :global .d-grid2.lebar-kiri { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+.dasbor :global .d-grid2.rapat { gap: 10px 20px; }
+.dasbor :global .d-grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.dasbor :global .d-grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.dasbor :global .d-kpi { display: flex; flex-direction: column; gap: 10px; }
+.dasbor :global .d-kpi .jk-judul { font-size: 14.5px; }
+.dasbor :global .d-seksi { font-size: 16px; font-weight: 700; color: var(--tl-ungu-tua); padding: 0 2px; }
+
+.dasbor :global .d-ubin { align-self: stretch; }
+.dasbor :global .d-tautan { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 600; color: var(--tl-ungu); margin-top: auto; }
+.dasbor :global .d-radar { max-width: 360px; width: 100%; margin: 0 auto; }
+
+/* ---------- saran ---------- */
+.dasbor :global .d-saran { display: flex; flex-direction: column; gap: 14px; }
+.dasbor :global .d-saran li { display: flex; gap: 12px; }
+.dasbor :global .d-saran li > div { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.dasbor :global .d-saran-nomor { flex: none; width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; font-size: 13px; font-weight: 700; color: var(--tl-kuning); background: var(--tl-kuning-latar); }
+.dasbor :global .d-saran-satu { display: flex; gap: 10px; padding: 12px 14px; border-radius: 12px; color: #5C3600; background: #FFF6DE; }
+.dasbor :global .d-saran-satu svg { flex: none; margin-top: 1px; color: var(--tl-jingga); }
+
+/* ---------- ekskul ---------- */
+.dasbor :global .d-ekskul { display: flex; flex-direction: column; gap: 10px; }
+.dasbor :global .d-ekskul li { display: grid; grid-template-columns: minmax(120px, 34%) 1fr 24px 92px; align-items: center; gap: 10px; font-size: 13.5px; }
+.dasbor :global .d-ekskul-angka { font-weight: 700; text-align: right; color: var(--tl-ungu-tua); }
+.dasbor :global .d-ekskul .pil { justify-self: end; }
+
+/* ---------- peta siswa per arah ---------- */
+.dasbor :global .d-peta { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+.dasbor :global .d-kolom-arah { display: flex; flex-direction: column; gap: 6px; padding: 10px; border-radius: 14px; background: color-mix(in srgb, var(--arah) 8%, #FFFFFF); }
+.dasbor :global .d-kolom-judul { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: color-mix(in srgb, var(--arah) 62%, #17151F); margin-bottom: 2px; }
+.dasbor :global .d-kolom-judul span { margin-left: auto; }
+.dasbor :global .d-siswa {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 10px;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-align: left;
+  color: var(--tl-tinta);
+  background: var(--tl-putih);
+  box-shadow: 0 1px 2px rgba(46, 26, 120, 0.08);
+  transition: transform 0.15s var(--tl-ease), box-shadow 0.15s;
+}
+.dasbor :global .d-siswa:hover { transform: translateY(-1px); box-shadow: var(--tl-bayangan-angkat); }
+.dasbor :global .d-siswa svg { color: var(--tl-jingga); }
+.dasbor :global .d-siswa.netral { background: var(--tl-abu); box-shadow: none; }
+.dasbor :global .d-belum { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 14px; background: var(--tl-kuning-latar); color: #5C3600; }
+
+/* ---------- tabel kelompok ---------- */
+.dasbor :global .d-tabel-wadah { overflow-x: auto; }
+.dasbor :global .d-tabel { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.dasbor :global .d-tabel th,
+.dasbor :global .d-tabel td { padding: 10px 12px; text-align: left; vertical-align: top; }
+.dasbor :global .d-tabel thead th { font-size: 12.5px; font-weight: 700; color: var(--tl-tinta-2); background: var(--tl-abu); }
+.dasbor :global .d-tabel thead th:first-child { border-radius: 10px 0 0 10px; }
+.dasbor :global .d-tabel thead th:last-child { border-radius: 0 10px 10px 0; }
+.dasbor :global .d-tabel tbody tr + tr > * { border-top: 1px solid var(--tl-garis-2); }
+.dasbor :global .d-tabel tbody th { font-weight: 700; white-space: nowrap; }
+
+/* ---------- profil siswa ---------- */
+.dasbor :global .d-daftar { display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
+.dasbor :global .d-daftar li { position: relative; padding-left: 18px; }
+.dasbor :global .d-daftar li::before { content: ""; position: absolute; left: 2px; top: 7px; width: 8px; height: 8px; border-radius: 50%; background: var(--tl-ungu-garis); }
+.dasbor :global .d-daftar.hijau li::before { background: #3BA82A; }
+.dasbor :global .d-daftar.kuning li::before { background: var(--tl-jingga); }
+.dasbor :global .d-perhatian { background: #FFF9E8; }
+.dasbor :global .d-tahap { display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
+.dasbor :global .d-tahap li { display: flex; align-items: center; gap: 10px; color: var(--tl-tinta-3); }
+.dasbor :global .d-tahap li > span:first-child { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; background: var(--tl-abu); }
+.dasbor :global .d-tahap li.lulus { color: var(--tl-tinta); font-weight: 600; }
+.dasbor :global .d-tahap li.lulus > span:first-child { color: var(--tl-hijau); background: var(--tl-hijau-latar); }
+
+/* ---------- layar sempit: tetap terbaca di tablet dan ponsel ---------- */
+@media (max-width: 1100px) {
+  .dasbor :global .d-orang { display: none; }
+}
+@media (max-width: 960px) {
+  .dasbor :global .d-grid4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dasbor :global .d-grid3,
+  .dasbor :global .d-grid2,
+  .dasbor :global .d-grid2.lebar-kiri { grid-template-columns: minmax(0, 1fr); }
+  .dasbor :global .d-grid2.rapat { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dasbor :global .d-peta { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .dasbor :global .d-hero { flex-direction: column; align-items: flex-start; }
+  .dasbor :global .d-hero-sisi { align-items: flex-start; }
+}
+@media (max-width: 640px) {
+  .dasbor { padding: 10px 12px 96px; }
+  .dasbor :global .d-kepala { position: static; }
+  .dasbor :global .d-tab { width: 100%; overflow-x: auto; }
+  .dasbor :global .d-kanan { margin-left: 0; width: 100%; }
+  .dasbor :global .d-peran { flex: 1; }
+  .dasbor :global .d-peran button { flex: 1; padding: 0 6px; }
+  .dasbor :global .d-hero { padding: 18px 16px; }
+  .dasbor :global .d-hero h1 { font-size: 22px; }
+  .dasbor :global .d-grid4,
+  .dasbor :global .d-peta { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dasbor :global .d-ekskul li { grid-template-columns: 1fr 24px 92px; }
+  .dasbor :global .d-ekskul li .bilah { grid-column: 1 / -1; order: 5; }
+}

@@ -16,7 +16,8 @@
  *   "prototipe" -> prototipe klik yang ikut dibundel di aplikasi ini, seluruhnya data contoh di
  *             browser tanpa panggilan server, dibuka di penampil demo. `prototipe` menunjuk
  *             komponennya (peta PROTOTIPE di DemoReportViewer), `layar` layar pembukanya (id dari
- *             proteksi/layarProteksi.js). Dipakai Sekolah Proteksi untuk Safety & Crisis Management.
+ *             proteksi/layarProteksi.js atau talenta/layarTalenta.js). Dipakai Sekolah Proteksi untuk
+ *             Safety & Crisis Management dan Talent & Life Design untuk modul Minat Bakat.
  * Tampilan html, tautan, dan prototipe punya alamat sendiri #demo/<id tampilan>. Hash tidak pernah
  * dipakai sebagai path: hanya id dari registri ini yang diterima.
  */
@@ -69,8 +70,14 @@ export const DEMO_SYSTEMS = [
     ringkas: "Potensi anak, misi pengembangan, dan arah masa depan.",
     ikon: "bakat",
     warna: "biru",
+    // Prototipe Talent & Life Design (2026-11-14) menggantikan tampilan akun Multiple Intelligence:
+    // perjalanan Minat Bakat dari screening berkala sampai insight sekolah. Keempat tombol membuka
+    // prototipe yang sama dari pintu masuk berbeda (talenta/layarTalenta.js).
     tampilan: [
-      { id: "multiple-intelligence", jenis: "akun", grup: "Laporan bakat", label: "Multiple Intelligence" },
+      { id: "talenta-keluarga", jenis: "prototipe", prototipe: "talent-life-design", layar: "keluarga", grup: "Minat Bakat Fammi", label: "Orang Tua & Remaja" },
+      { id: "talenta-walas", jenis: "prototipe", prototipe: "talent-life-design", layar: "walas", grup: "Minat Bakat Fammi", label: "Wali Kelas" },
+      { id: "talenta-kepsek", jenis: "prototipe", prototipe: "talent-life-design", layar: "kepsek", grup: "Minat Bakat Fammi", label: "Kepala Sekolah" },
+      { id: "talenta-yayasan", jenis: "prototipe", prototipe: "talent-life-design", layar: "yayasan", grup: "Minat Bakat Fammi", label: "Yayasan" },
     ],
   },
   {

@@ -12,6 +12,7 @@ import {
   tafsirkanSesi, tafsirkanVerifikasi,
 } from "./demoAturan.js";
 import { LAYAR, LAYAR_IDS, ORANG, PERAN, cariLayar, layarSah } from "./proteksi/layarProteksi.js";
+import { LAYAR_IDS as MASUK_TALENTA, MASUK, PERAN as PERAN_TALENTA, cariMasuk, masukSah } from "./talenta/layarTalenta.js";
 
 const TOKEN = "a".repeat(64);
 const NANTI = "2030-01-01T10:00:00.000Z";
@@ -76,7 +77,7 @@ test("lima sistem, nomor urut 01-05, tiap sistem punya tampilan", () => {
   });
 });
 
-test("tampilan sesuai permintaan: dua untuk Karakter dan Culture, prototipe untuk Safety, HTML untuk keuangan", () => {
+test("tampilan sesuai permintaan: dua untuk Karakter dan Culture, prototipe untuk Safety dan Talent, HTML untuk keuangan", () => {
   const per = (id) => cariSistem(id).tampilan.map((t) => `${t.jenis}:${t.id}`);
   assert.deepEqual(per("education-character"), ["akun:karakter-kepsek", "akun:karakter-walas", "tautan:contoh-input-karakter"]);
   assert.equal(cariTampilan("contoh-input-karakter").url, "https://app.fammi.ly/s/468c0f0681");
@@ -85,7 +86,11 @@ test("tampilan sesuai permintaan: dua untuk Karakter dan Culture, prototipe untu
     "prototipe:proteksi-kepsek", "prototipe:proteksi-bk", "prototipe:proteksi-walas", "prototipe:proteksi-ortu", "prototipe:proteksi-remaja",
   ]);
   assert.equal(cariTampilan("kesehatan-mental-anak"), null);
-  assert.deepEqual(per("talent-life-design"), ["akun:multiple-intelligence"]);
+  // Talent & Life Design sekarang prototipe empat pintu masuk, bukan lagi akun Multiple Intelligence.
+  assert.deepEqual(per("talent-life-design"), [
+    "prototipe:talenta-keluarga", "prototipe:talenta-walas", "prototipe:talenta-kepsek", "prototipe:talenta-yayasan",
+  ]);
+  assert.equal(cariTampilan("multiple-intelligence"), null);
   assert.deepEqual(per("teacher-growth"), ["akun:culture-kelompok", "akun:culture-perorangan"]);
   assert.deepEqual(per("finance-planning"), ["html:dashboard-keuangan"]);
   assert.equal(new Set(DEMO_TAMPILAN.map((t) => t.id)).size, DEMO_TAMPILAN.length, "id tampilan harus unik");
@@ -126,6 +131,7 @@ test("hash URL hanya membuka id tampilan berpenampil di registri", () => {
   assert.equal(bacaHashDemo("#demo/dashboard-keuangan"), "dashboard-keuangan");
   assert.equal(bacaHashDemo("#demo/contoh-input-karakter"), "contoh-input-karakter");
   assert.equal(bacaHashDemo("#demo/proteksi-ortu"), "proteksi-ortu");
+  assert.equal(bacaHashDemo("#demo/talenta-keluarga"), "talenta-keluarga");
   assert.equal(hashDemo("dashboard-keuangan"), "#demo/dashboard-keuangan");
   assert.equal(hashDemo("proteksi-kepsek"), "#demo/proteksi-kepsek");
   assert.equal(hashDemo("karakter-kepsek"), "", "tampilan akun tidak punya alamat penampil");
@@ -177,9 +183,11 @@ test("status tampilan: akun tersedia, HTML menunggu laporan server, sistem di lu
 test("tampilan prototipe menunjuk prototipe dan layar yang dikenal", () => {
   const prototipe = DEMO_TAMPILAN.filter((t) => t.jenis === "prototipe");
   assert.ok(prototipe.length > 0);
+  // Tiap prototipe punya registri layar pembukanya sendiri.
+  const layarPrototipe = { "sekolah-proteksi": LAYAR_IDS, "talent-life-design": MASUK_TALENTA };
   for (const t of prototipe) {
-    assert.equal(t.prototipe, "sekolah-proteksi", `${t.id} menunjuk prototipe yang tidak dikenal`);
-    assert.ok(LAYAR_IDS.includes(t.layar), `${t.id} membuka layar yang tidak ada: ${t.layar}`);
+    assert.ok(layarPrototipe[t.prototipe], `${t.id} menunjuk prototipe yang tidak dikenal`);
+    assert.ok(layarPrototipe[t.prototipe].includes(t.layar), `${t.id} membuka layar yang tidak ada: ${t.layar}`);
     assert.ok(tampilanBerpenampil(t), `${t.id} harus punya alamat #demo/<id>`);
   }
   // Peta komponen di penampil demo memuat setiap prototipe yang dipakai registri.
@@ -202,6 +210,20 @@ test("registri layar Sekolah Proteksi: id unik, peran dan orang lengkap", () => 
   for (const asing of ["__proto__", "constructor", "../x", "", null, undefined, 7]) {
     assert.equal(cariLayar(asing), null, `layar diterima: ${String(asing)}`);
     assert.equal(layarSah(asing), "ringkasan");
+  }
+});
+
+test("registri pintu masuk Talent & Life Design: empat pengguna, peran dikenal", () => {
+  assert.deepEqual(MASUK_TALENTA, ["keluarga", "walas", "kepsek", "yayasan"]);
+  const peran = PERAN_TALENTA.map((p) => p.id);
+  for (const m of MASUK) assert.ok(peran.includes(m.peran), `${m.id}: peran ${m.peran} tidak dikenal`);
+  // Label tombol di layar demo sama dengan label pintu masuknya.
+  for (const t of DEMO_TAMPILAN.filter((x) => x.prototipe === "talent-life-design")) {
+    assert.equal(t.label, cariMasuk(t.layar).label, `${t.id}: label tidak sama dengan pintu masuk`);
+  }
+  for (const asing of ["__proto__", "constructor", "../x", "", null, undefined, 7]) {
+    assert.equal(cariMasuk(asing), null, `pintu masuk diterima: ${String(asing)}`);
+    assert.equal(masukSah(asing), "keluarga");
   }
 });
 
