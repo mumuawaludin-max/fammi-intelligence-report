@@ -1,26 +1,30 @@
 import { useEffect, useState } from "react";
+import { MotionConfig, motion } from "motion/react";
 import {
-  ArrowRight, CaretDown, ChartBar, EnvelopeSimple, EyeSlash, Footprints, Lightbulb, List, LockKey,
-  Plant, Question, ShieldCheck, Stethoscope, X,
+  ArrowRight, CaretDown, ChatsCircle, Check, CheckCircle, Compass, EnvelopeSimple, EyeSlash, Footprints,
+  Lightbulb, List, LockKey, MagnifyingGlass, ShieldCheck, Stethoscope, X, XCircle,
 } from "@phosphor-icons/react";
 import lg from "../login/loginTokens.module.css";
 import { MerekFammi, Stabilo, JaringLatar } from "../login/MerekFammi";
+import AlurCara from "./AlurCara";
 import s from "./pranikah.module.css";
 import {
-  META, NAV, NAV_CTA, CHIP_MEREK, HERO, CONTOH_LAPORAN, ASPEK_INTRO, ASPEK, KESIAPAN, LAPORAN, CARA,
-  PRIVASI, TANYA, IKUT, FOOTER, TAUTAN_DAFTAR, MAILTO,
+  META, NAV, NAV_CTA, CHIP_MEREK, HERO, CONTOH_LAPORAN, KARTU_HERO, MASALAH, MANFAAT, CARA, ASPEK_INTRO,
+  ASPEK, KESIAPAN, BEDA, PRIVASI, TANYA, IKUT, FOOTER, TAUTAN_DAFTAR, MAILTO,
 } from "./pranikahKonten";
 
 /**
- * Landing page Asesmen PROTEK Pra Nikah di fammi.id/pranikah, publik tanpa login (lihat main.jsx).
- * Produk B2C: kuesioner diisi di luar FIR, diolah tim ahli Fammi ke Excel olahan, lalu peserta
+ * Landing page Screening PROTEK Pra Nikah di fammi.id/pranikah, publik tanpa login (lihat main.jsx).
+ * Produk B2C: screening diisi di luar FIR, diolah tim ahli Fammi ke Excel olahan, lalu peserta
  * membaca laporan pribadinya di sini (polanya sama dengan laporan pegawai modul wa). Halaman masuk
- * dan laporan menyusul; halaman ini hanya menjelaskan produk dan cara ikut.
- * Nada dan palet mengikuti halaman masuk dan /buku (--lg-* dari loginTokens.module.css).
+ * dan laporan menyusul; halaman ini menjelaskan manfaat, cara kerja, dan cara ikut.
+ * Urutan bagian mengikuti alur keputusan pembeli: masalah, manfaat, cara kerja, isi, pembeda,
+ * privasi, keberatan, ajakan. Nada dan palet mengikuti halaman masuk dan /buku (--lg-*).
  */
 
-const IKON_LAPORAN = { skor: ChartBar, arti: Lightbulb, kuat: Plant, langkah: Footprints, refleksi: Question };
+const IKON_MANFAAT = { peta: Compass, rawan: MagnifyingGlass, langkah: Footprints, obrolan: ChatsCircle };
 const IKON_PRIVASI = [LockKey, EyeSlash, ShieldCheck, Stethoscope];
+const EASE = [0.22, 1, 0.36, 1];
 
 function gulirKe(id) {
   const el = document.getElementById(id);
@@ -43,6 +47,23 @@ function tautanIkut() {
     : { href: MAILTO };
 }
 
+/** Muncul saat masuk layar, sekali saja. */
+function Muncul({ as = "div", tunda = 0, className, children, ...lain }) {
+  const Komponen = motion[as];
+  return (
+    <Komponen
+      className={className}
+      initial={{ opacity: 0, y: 18 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.2 }}
+      transition={{ duration: 0.55, delay: tunda, ease: EASE }}
+      {...lain}
+    >
+      {children}
+    </Komponen>
+  );
+}
+
 export default function PranikahPage() {
   useEffect(() => {
     const judulSebelum = document.title;
@@ -50,7 +71,7 @@ export default function PranikahPage() {
     const descSebelum = metaDesc?.getAttribute("content");
     document.title = META.title;
     metaDesc?.setAttribute("content", META.description);
-    // Datang dari tautan berjangkar (mis. /pranikah#privasi): gulir setelah halaman terpasang.
+    // Datang dari tautan berjangkar (mis. /pranikah#cara): gulir setelah halaman terpasang.
     const jangkar = window.location.hash.slice(1);
     if (jangkar) requestAnimationFrame(() => gulirKe(jangkar));
     return () => {
@@ -60,20 +81,24 @@ export default function PranikahPage() {
   }, []);
 
   return (
-    <div className={`${lg.scope} ${s.halaman}`}>
-      <a href="#isi" className={s.lewati}>Lewati ke isi</a>
-      <Navigasi />
-      <main id="isi">
-        <Hero />
-        <BagianAspek />
-        <BagianLaporan />
-        <BagianCara />
-        <BagianPrivasi />
-        <BagianTanya />
-        <BagianIkut />
-      </main>
-      <Kaki />
-    </div>
+    <MotionConfig reducedMotion="user">
+      <div className={`${lg.scope} ${s.halaman}`}>
+        <a href="#isi" className={s.lewati}>Lewati ke isi</a>
+        <Navigasi />
+        <main id="isi">
+          <Hero />
+          <BagianMasalah />
+          <BagianManfaat />
+          <BagianCara />
+          <BagianAspek />
+          <BagianBeda />
+          <BagianPrivasi />
+          <BagianTanya />
+          <BagianIkut />
+        </main>
+        <Kaki />
+      </div>
+    </MotionConfig>
   );
 }
 
@@ -98,7 +123,7 @@ function Navigasi() {
         <a
           href="/pranikah"
           className={s.merek}
-          aria-label="Asesmen PROTEK Pra Nikah, ke atas halaman"
+          aria-label="Screening PROTEK Pra Nikah, ke atas halaman"
           onClick={(e) => { e.preventDefault(); tutup(); window.history.replaceState(window.history.state, "", `/pranikah${window.location.search}`); window.scrollTo({ top: 0, behavior: "smooth" }); }}
         >
           <MerekFammi className={s.merekLogo} />
@@ -110,6 +135,9 @@ function Navigasi() {
               {n.label}
             </a>
           ))}
+          <a href="/pranikah#ikut" onClick={(e) => keBagian(e, "ikut", tutup)} className={`${s.tombol} ${s.tombolUtama} ${s.navCtaMenu}`}>
+            {NAV_CTA}
+          </a>
         </nav>
         <a href="/pranikah#ikut" onClick={(e) => keBagian(e, "ikut", tutup)} className={`${s.tombol} ${s.tombolUtama} ${s.navCta}`}>
           {NAV_CTA}
@@ -148,18 +176,39 @@ function Hero() {
             <a href="/pranikah#ikut" className={`${s.tombol} ${s.tombolUtama} ${s.tombolBesar}`} onClick={(e) => keBagian(e, "ikut")}>
               {HERO.ctaUtama} <ArrowRight size={18} weight="bold" aria-hidden="true" />
             </a>
-            <a href="/pranikah#aspek" className={`${s.tombol} ${s.tombolKedua} ${s.tombolBesar}`} onClick={(e) => keBagian(e, "aspek")}>
+            <a href="/pranikah#cara" className={`${s.tombol} ${s.tombolKedua} ${s.tombolBesar}`} onClick={(e) => keBagian(e, "cara")}>
               {HERO.ctaKedua}
             </a>
           </div>
-          <dl className={s.angka}>
-            {HERO.angka.map((a) => (
-              <div key={a.label}><dt>{a.label}</dt><dd>{a.nilai}</dd></div>
+          <ul className={s.heroPoin}>
+            {HERO.poin.map((p) => (
+              <li key={p}><span className={s.cekBulat}><Check size={13} weight="bold" aria-hidden="true" /></span>{p}</li>
             ))}
-          </dl>
+          </ul>
         </div>
         <div className={s.heroVisual}>
           <KartuContoh />
+          <motion.div
+            className={`${s.melayang} ${s.melayangArti}`}
+            initial={{ opacity: 0, x: 24 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: 0.9, duration: 0.6, ease: EASE }}
+          >
+            <span className={s.melayangLabel}><Lightbulb size={14} weight="fill" aria-hidden="true" /> {KARTU_HERO.arti.label}</span>
+            <p>{KARTU_HERO.arti.isi}</p>
+          </motion.div>
+          <motion.div
+            className={`${s.melayang} ${s.melayangLangkah}`}
+            initial={{ opacity: 0, x: -24 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: 1.2, duration: 0.6, ease: EASE }}
+          >
+            <span className={s.melayangCek}><CheckCircle size={22} weight="fill" aria-hidden="true" /></span>
+            <span>
+              <span className={s.melayangLabel}>{KARTU_HERO.langkah.label}</span>
+              <p>{KARTU_HERO.langkah.isi}</p>
+            </span>
+          </motion.div>
         </div>
       </div>
     </section>
@@ -214,55 +263,51 @@ function Cincin({ pct }) {
 
 /* ================= Isi ================= */
 
-function KepalaBagian({ eyebrow, judul, sub, terang = false }) {
+function KepalaBagian({ eyebrow, judul, sub, terang = false, tengah = false }) {
   return (
-    <div className={s.kepala}>
+    <Muncul className={`${s.kepala} ${tengah ? s.kepalaTengah : ""}`}>
       <p className={`${s.eyebrow} ${terang ? s.eyebrowTerang : ""}`}>{eyebrow}</p>
       <h2 className={`${s.h2} ${terang ? s.h2Terang : ""}`}>{judul}</h2>
       {sub && <p className={`${s.subBagian} ${terang ? s.subTerang : ""}`}>{sub}</p>}
-    </div>
+    </Muncul>
   );
 }
 
-function BagianAspek() {
+function BagianMasalah() {
   return (
-    <section id="aspek" className={`${s.bagian} ${s.bagianPutih}`}>
-      <div className={s.wadah}>
-        <KepalaBagian {...ASPEK_INTRO} />
-        <ol className={s.aspekGrid}>
-          {ASPEK.map((a) => (
-            <li key={a.kunci} className={s.aspek}>
-              <span className={s.aspekHuruf} aria-hidden="true">{a.huruf}</span>
-              <h3 className={s.aspekNama}>{a.label}</h3>
-              <p className={s.aspekTanya}>{a.tanya}</p>
-            </li>
+    <section id="kenapa" className={`${s.bagian} ${s.bagianPutih}`}>
+      <div className={`${s.wadah} ${s.masalahGrid}`}>
+        <KepalaBagian eyebrow={MASALAH.eyebrow} judul={MASALAH.judul} sub={MASALAH.sub} />
+        <ol className={s.masalahDaftar}>
+          {MASALAH.poin.map((p, i) => (
+            <Muncul as="li" key={p.judul} tunda={i * 0.1} className={s.masalah}>
+              <span className={s.masalahNomor} aria-hidden="true">0{i + 1}</span>
+              <span>
+                <h3>{p.judul}</h3>
+                <p>{p.isi}</p>
+              </span>
+            </Muncul>
           ))}
         </ol>
-        <div className={s.kesiapan}>
-          <p className={s.kesiapanJudul}>{KESIAPAN.judul}</p>
-          <ul className={s.chipBaris}>
-            {KESIAPAN.topik.map((t) => <li key={t} className={s.chip}>{t}</li>)}
-          </ul>
-        </div>
       </div>
     </section>
   );
 }
 
-function BagianLaporan() {
+function BagianManfaat() {
   return (
-    <section id="laporan" className={s.bagian}>
+    <section id="manfaat" className={s.bagian}>
       <div className={s.wadah}>
-        <KepalaBagian {...LAPORAN} />
-        <ul className={s.laporanGrid}>
-          {LAPORAN.isi.map((l) => {
-            const Ikon = IKON_LAPORAN[l.ikon];
+        <KepalaBagian eyebrow={MANFAAT.eyebrow} judul={MANFAAT.judul} />
+        <ul className={s.manfaatGrid}>
+          {MANFAAT.isi.map((m, i) => {
+            const Ikon = IKON_MANFAAT[m.ikon];
             return (
-              <li key={l.judul} className={s.laporanKartu}>
-                <span className={s.ubinIkon}><Ikon size={22} weight="fill" aria-hidden="true" /></span>
-                <h3>{l.judul}</h3>
-                <p>{l.isi}</p>
-              </li>
+              <Muncul as="li" key={m.judul} tunda={i * 0.08} className={s.manfaat}>
+                <span className={s.ubinIkon}><Ikon size={24} weight="fill" aria-hidden="true" /></span>
+                <h3>{m.judul}</h3>
+                <p>{m.isi}</p>
+              </Muncul>
             );
           })}
         </ul>
@@ -273,18 +318,68 @@ function BagianLaporan() {
 
 function BagianCara() {
   return (
-    <section id="cara" className={`${s.bagian} ${s.bagianPutih}`}>
+    <section id="cara" className={`${s.bagian} ${s.bagianLembut}`}>
       <div className={s.wadah}>
-        <KepalaBagian eyebrow={CARA.eyebrow} judul={CARA.judul} />
-        <ol className={s.langkahGrid}>
-          {CARA.langkah.map((l, i) => (
-            <li key={l.judul} className={s.langkah}>
-              <span className={s.langkahNomor} aria-hidden="true">{i + 1}</span>
-              <h3>{l.judul}</h3>
-              <p>{l.isi}</p>
-            </li>
+        <KepalaBagian eyebrow={CARA.eyebrow} judul={CARA.judul} sub={CARA.sub} />
+        <AlurCara />
+      </div>
+    </section>
+  );
+}
+
+function BagianAspek() {
+  return (
+    <section id="aspek" className={`${s.bagian} ${s.bagianPutih}`}>
+      <div className={s.wadah}>
+        <KepalaBagian {...ASPEK_INTRO} />
+        <ol className={s.aspekGrid}>
+          {ASPEK.map((a, i) => (
+            <Muncul as="li" key={a.kunci} tunda={(i % 3) * 0.08} className={s.aspek}>
+              <span className={s.aspekHuruf} aria-hidden="true">{a.huruf}</span>
+              <h3 className={s.aspekNama}>{a.label}</h3>
+              <p className={s.aspekTanya}>{a.manfaat}</p>
+            </Muncul>
           ))}
         </ol>
+        <Muncul className={s.kesiapan}>
+          <p className={s.kesiapanJudul}>{KESIAPAN.judul}</p>
+          <ul className={s.chipBaris}>
+            {KESIAPAN.topik.map((t) => <li key={t} className={s.chip}>{t}</li>)}
+          </ul>
+        </Muncul>
+      </div>
+    </section>
+  );
+}
+
+function BagianBeda() {
+  return (
+    <section id="beda" className={s.bagian}>
+      <div className={s.wadah}>
+        <KepalaBagian eyebrow={BEDA.eyebrow} judul={BEDA.judul} sub={BEDA.sub} />
+        <Muncul className={s.banding} role="table" aria-label="Perbandingan Screening PROTEK dengan tes kecocokan">
+          <div className={`${s.bandingBaris} ${s.bandingKepala}`} role="row">
+            <span role="columnheader"><span className={s.sr}>Aspek</span></span>
+            <span role="columnheader">{BEDA.kolom[0]}</span>
+            <span role="columnheader" className={s.bandingKami}>{BEDA.kolom[1]}</span>
+          </div>
+          {BEDA.baris.map((b) => (
+            <div key={b.aspek} className={s.bandingBaris} role="row">
+              <span role="rowheader" className={s.bandingAspek}>{b.aspek}</span>
+              <span role="cell" className={s.bandingBiasa}>
+                <XCircle size={18} weight="fill" aria-hidden="true" />
+                <span><span className={s.bandingLabelPonsel}>{BEDA.kolom[0]}: </span>{b.biasa}</span>
+              </span>
+              <span role="cell" className={s.bandingProtek}>
+                <CheckCircle size={18} weight="fill" aria-hidden="true" />
+                <span><span className={s.bandingLabelPonsel}>{BEDA.kolom[1]}: </span>{b.protek}</span>
+              </span>
+            </div>
+          ))}
+        </Muncul>
+        <Muncul as="p" className={s.bukti}>
+          <ShieldCheck size={18} weight="fill" aria-hidden="true" /> {BEDA.bukti}
+        </Muncul>
       </div>
     </section>
   );
@@ -299,11 +394,11 @@ function BagianPrivasi() {
           {PRIVASI.poin.map((p, i) => {
             const Ikon = IKON_PRIVASI[i];
             return (
-              <li key={p.judul} className={s.privasi}>
+              <Muncul as="li" key={p.judul} tunda={i * 0.08} className={s.privasi}>
                 <Ikon size={24} weight="fill" className={s.privasiIkon} aria-hidden="true" />
                 <h3>{p.judul}</h3>
                 <p>{p.isi}</p>
-              </li>
+              </Muncul>
             );
           })}
         </ul>
@@ -317,7 +412,7 @@ function BagianTanya() {
     <section id="tanya" className={s.bagian}>
       <div className={`${s.wadah} ${s.tanyaGrid}`}>
         <KepalaBagian eyebrow={TANYA.eyebrow} judul={TANYA.judul} />
-        <div className={s.tanyaDaftar}>
+        <Muncul className={s.tanyaDaftar}>
           {TANYA.daftar.map((q) => (
             <details key={q.t} className={s.tanya}>
               <summary>
@@ -327,7 +422,7 @@ function BagianTanya() {
               <p>{q.j}</p>
             </details>
           ))}
-        </div>
+        </Muncul>
       </div>
     </section>
   );
@@ -338,7 +433,7 @@ function BagianIkut() {
   return (
     <section id="ikut" className={s.bagianIkut}>
       <div className={s.wadah}>
-        <div className={s.ikut}>
+        <Muncul className={s.ikut}>
           <h2 className={s.h2}>{IKUT.judul}</h2>
           <p className={s.subBagian}>{IKUT.sub}</p>
           <a {...tautanIkut()} className={`${s.tombol} ${s.tombolUtama} ${s.tombolBesar}`}>
@@ -346,8 +441,13 @@ function BagianIkut() {
             {daftar ? IKUT.ctaDaftar : IKUT.cta}
             {daftar ? <ArrowRight size={18} weight="bold" aria-hidden="true" /> : null}
           </a>
+          <ul className={s.jaminan}>
+            {IKUT.jaminan.map((j) => (
+              <li key={j}><Check size={14} weight="bold" aria-hidden="true" />{j}</li>
+            ))}
+          </ul>
           <p className={s.ikutCatatan}>{IKUT.sudahAkun}</p>
-        </div>
+        </Muncul>
       </div>
     </section>
   );
