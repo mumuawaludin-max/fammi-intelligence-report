@@ -8,15 +8,19 @@
 // Pemakaian (dari folder web/):
 //   npm run assaadah:hitung -- --tk assaadah-data-lokal/tk.xlsx --sd assaadah-data-lokal/sd.xlsx
 //
-// Aturan yang dipakai (semua juga tertulis di tombol (i) tiap kartu):
-//   - Skala TK: 3 = Muncul (M), 2 = Perlu Berlatih (PB), 1 = Tidak Muncul (TM); "-" = tidak dinilai, dibuang.
-//   - Persentase gabungan selalu "total tercatat dibagi total kemungkinan" (bukan rata-rata persentase
-//     bulanan), supaya bulan yang datanya pendek (Juni) tidak berbobot sama dengan bulan penuh.
-//   - Pembagi harian = jumlah hari kalender bulan itu. Juni memakai nilai tertinggi yang tercatat di
-//     berkas (6 hari), karena tidak ada keluarga yang mencatat lebih dari itu.
+// Aturan mengikuti PANDUAN_PENGOLAHAN_DATA.md dari pemilik produk (2026-12-10); semua juga tertulis di
+// tombol (i) tiap kartu:
+//   - TK hanya memakai sheet "rekap semester" (satu periode, Desember 2026). Skala: 3 = Muncul (M),
+//     2 = Perlu Berlatih (PB), 1 = Tidak Muncul (TM). Sheet harian, pekanan, dan bulanan tidak dipakai.
+//   - Nilai SD di bawah 20 dianggap salah ketik dan dibuang (saat ini hanya PAI C19 = 9), tetap dicatat.
+//   - Rata-rata bertingkat: nilai per siswa dulu, baru rata-rata kelas. Nilai SDIT = rata-rata siswa dari
+//     rata-rata 11 mapelnya; harian/ujian mapel = rata-rata siswa.
+//   - Ibadah dan kebiasaan: tiap isian (siswa x kolom x bulan) diubah jadi persen hari, lalu angka gabungan
+//     = rata-rata persen semua isian. Pembagi = hari kalender; Juni = nilai tertinggi yang tercatat (6 hari).
 //   - Nilai yang melebihi jumlah hari bulannya dipotong ke jumlah hari itu dan dicatat sebagai temuan mutu data.
-//   - Nilai mapel = rata-rata seluruh nilai siswa di mapel itu; Nilai SDIT = rata-rata 11 nilai mapel
-//     (tiap mapel berbobot sama, tidak bergantung jumlah TP-nya).
+//   - Perubahan kebiasaan = persen Juni (dibulatkan) dikurangi persen Desember (dibulatkan).
+//   - Siswa SD perlu perhatian = rata-rata ujian di bawah 75 pada dua mapel atau lebih (ambang asumsi).
+//   - Pembulatan setengah ke atas, sekali di langkah terakhir.
 //   - Nada: >= 85 aman, 75 sampai < 85 perhatian, < 75 bahaya (berlaku untuk nilai dan persentase).
 
 import fs from "node:fs";
@@ -39,6 +43,12 @@ export const nadaDari = (x) => (x >= 85 ? "aman" : x >= 75 ? "perhatian" : "baha
 const rasio = (o) => (o.d ? (100 * o.n) / o.d : null);
 const rata = (a) => a.reduce((x, y) => x + y, 0) / a.length;
 const tanda = (x) => (x > 0 ? `+${desimal(x)}` : x < 0 ? `−${desimal(-x)}` : "0,0");
+const tandaPoin = (x) => (x > 0 ? `+${x}` : x < 0 ? `−${-x}` : "0");
+/** Tambah satu isian hari ke akumulator rata-rata persen: n = jumlah pecahan hari, d = jumlah isian. */
+const tambahHari = (o, x, h) => {
+  o.n += x / h;
+  o.d += 1;
+};
 
 // ── TK ────────────────────────────────────────────────────────────────────────────────────────
 
@@ -119,55 +129,6 @@ export function bacaSemesterTk(wb) {
   return { siswa, daftarCapaian, indikator, barisDayaSerap, rumusDayaSerap };
 }
 
-/** Rekap pekanan Juli TK: blok 5 siswa, tiap siswa 6 kolom (pekan 1-5 + RKP). */
-export function bacaPekananTk(wb) {
-  const nama = wb.SheetNames.find((n) => n.trim().toLowerCase().startsWith("rekap pekanan"));
-  const ws = wb.Sheets[nama];
-  const rg = XLSX.utils.decode_range(ws["!ref"]);
-  let siswa = null;
-  let elemen = null;
-  const hasil = [];
-  for (let r = 0; r <= rg.e.r; r++) {
-    const a = sel(ws, r, 0);
-    const b = sel(ws, r, 1);
-    const c = sel(ws, r, 2);
-    if (b === "Capaian Perkembangan") {
-      siswa = [];
-      for (let k = 3; k <= rg.e.c; k += 6) if (sel(ws, r, k)) siswa.push({ nama: String(sel(ws, r, k)).trim(), kolom: k });
-      continue;
-    }
-    if (typeof a === "string" && ELEMEN[a.trim()]) {
-      elemen = ELEMEN[a.trim()].id;
-      continue;
-    }
-    if (typeof c === "string" && c.trim().startsWith("Anak") && siswa) {
-      for (const s of siswa) hasil.push({ baris: r + 1, elemen, teks: c.trim(), siswa: s.nama, rkp: sel(ws, r, s.kolom + 5) });
-    }
-  }
-  return { sheet: nama, bulan: String(sel(ws, 5, 2) ?? "").replace(/^:\s*/, ""), sel: hasil };
-}
-
-/** Rekap bulanan TK: blok 5 siswa, tiap siswa 7 kolom (Jul..Des + RKP). Hanya dipakai untuk mutu data. */
-export function bacaBulananTk(wb) {
-  const ws = wb.Sheets["rekap bulanan"];
-  const rg = XLSX.utils.decode_range(ws["!ref"]);
-  const siswa = new Set();
-  const bulanTerisi = new Set();
-  const label = ["Juli", "Agustus", "September", "Oktober", "November", "Desember"];
-  let kolomSiswa = null;
-  for (let r = 0; r <= rg.e.r; r++) {
-    if (sel(ws, r, 1) === "Capaian Perkembangan") {
-      kolomSiswa = [];
-      for (let k = 3; k <= rg.e.c; k += 7) if (sel(ws, r, k)) kolomSiswa.push({ nama: String(sel(ws, r, k)).trim(), k });
-      kolomSiswa.forEach((s) => siswa.add(s.nama));
-      continue;
-    }
-    if (!kolomSiswa || typeof sel(ws, r, 2) !== "string") continue;
-    for (const s of kolomSiswa) for (let i = 0; i < 6; i++) if ([1, 2, 3].includes(sel(ws, r, s.k + i))) bulanTerisi.add(label[i]);
-  }
-  return { siswa: [...siswa], bulanTerisi: label.filter((b) => bulanTerisi.has(b)) };
-}
-
 // ── SD ────────────────────────────────────────────────────────────────────────────────────────
 
 // Klasifikasi kolom per mapel dari judul kolom baris 5. H = nilai harian (TP), U = ujian (ASAT/ASAS).
@@ -200,9 +161,15 @@ function namaSiswaSd(wb) {
   return nama;
 }
 
+/** Nilai di bawah ini dianggap salah ketik dan dibuang (panduan: PAI C19 = 9). */
+export const NILAI_MIN_SAH = 20;
+/** Ambang ujian untuk hitungan siswa (asumsi, bukan KKM/KKTP resmi). */
+export const AMBANG_UJIAN = 75;
+
 export function bacaMapelSd(wb, siswa, catat) {
   const hasil = [];
-  const perSiswa = Object.fromEntries(siswa.map((n) => [n, { H: [], U: [], ujianMapel: {} }]));
+  // perSiswa[nama].mapel[mapel] = rata-rata semua nilai sah siswa di mapel itu; .ujianMapel = rata-rata ujiannya.
+  const perSiswa = Object.fromEntries(siswa.map((n) => [n, { mapel: {}, ujianMapel: {} }]));
   for (const m of MAPEL_SD) {
     const ws = wb.Sheets[m.sheet];
     if (!ws) throw new Error(`Sheet mapel '${m.sheet}' tidak ada`);
@@ -210,42 +177,45 @@ export function bacaMapelSd(wb, siswa, catat) {
       const judul = String(ws[`${k}5`]?.v ?? "");
       if (!m.tanpaJudulUjian && !/ASAT|ASAS/i.test(judul)) throw new Error(`${m.sheet} kolom ${k} dianggap ujian tapi judulnya "${judul}"`);
     }
-    const jumlah = { H: { s: 0, n: 0 }, U: { s: 0, n: 0 } };
-    const rataKolom = { H: [], U: [] };
-    for (const jenis of ["H", "U"]) {
-      for (const k of m[jenis]) {
-        let s = 0;
-        let n = 0;
-        for (let r = 9; r <= 40; r++) {
-          const nm = ws[`B${r}`]?.v;
-          if (!nm) continue;
+    const harianSiswa = [];
+    const ujianSiswa = [];
+    let baris = 0;
+    for (let r = 9; r <= 40; r++) {
+      const nm = ws[`B${r}`]?.v;
+      if (!nm) continue;
+      const nama = String(nm).trim();
+      if (!perSiswa[nama]) throw new Error(`${m.sheet} baris ${r}: "${nama}" tidak ada di daftar siswa`);
+      baris++;
+      const isi = { H: [], U: [] };
+      for (const jenis of ["H", "U"]) {
+        for (const k of m[jenis]) {
           const x = ws[`${k}${r}`]?.v;
           if (typeof x !== "number") throw new Error(`${m.sheet} ${k}${r} kosong atau bukan angka`);
-          if (x < 20) catat.push({ jenis: "nilai-ganjil", sd: true, teks: `${m.nama} kolom ${k} baris ${r} bernilai ${x}`, nama: String(nm).trim() });
-          s += x;
-          n++;
-          perSiswa[String(nm).trim()][jenis].push(x);
-          if (jenis === "U") (perSiswa[String(nm).trim()].ujianMapel[m.nama] ??= []).push(x);
+          if (x < NILAI_MIN_SAH) {
+            catat.push({ jenis: "nilai-ganjil", sd: true, teks: `${m.nama} kolom ${k} baris ${r} bernilai ${x}`, nama });
+            continue;
+          }
+          isi[jenis].push(x);
         }
-        if (n !== siswa.length) throw new Error(`${m.sheet} kolom ${k} hanya ${n} siswa`);
-        jumlah[jenis].s += s;
-        jumlah[jenis].n += n;
-        rataKolom[jenis].push(s / n);
       }
+      if (isi.H.length) harianSiswa.push(rata(isi.H));
+      if (isi.U.length) {
+        ujianSiswa.push(rata(isi.U));
+        perSiswa[nama].ujianMapel[m.nama] = rata(isi.U);
+      }
+      perSiswa[nama].mapel[m.nama] = rata([...isi.H, ...isi.U]);
     }
-    const harian = jumlah.H.s / jumlah.H.n;
-    const ujian = jumlah.U.n ? jumlah.U.s / jumlah.U.n : null;
-    const semua = (jumlah.H.s + jumlah.U.s) / (jumlah.H.n + jumlah.U.n);
-    const ujianSiswa = m.U ? siswa.map((n) => rata(perSiswa[n].ujianMapel[m.nama])) : [];
+    if (baris !== siswa.length) throw new Error(`${m.sheet} hanya ${baris} siswa`);
+    const harian = rata(harianSiswa);
+    const ujian = ujianSiswa.length ? rata(ujianSiswa) : null;
     hasil.push({
       nama: m.nama,
       jumlahTp: m.H.length,
       jumlahUjian: m.U.length,
       harian,
       ujian,
-      semua,
       selisih: ujian === null ? null : ujian - harian,
-      siswaUjianDiBawah75: ujianSiswa.filter((x) => x < 75).length,
+      siswaUjianDiBawah75: ujianSiswa.filter((x) => x < AMBANG_UJIAN).length,
     });
   }
   return { mapel: hasil, perSiswa };
@@ -303,13 +273,9 @@ export function bacaIbadahSd(wb, siswa, hari, catat) {
       }
       (keluargaPerBulan[k.bulan] ??= new Set()).add(nama);
       const jenis = k.salat === "Duha" ? "duha" : "wajib";
-      const tambah = (o) => {
-        o.n += x;
-        o.d += h;
-      };
-      tambah((perSalat[k.salat] ??= { n: 0, d: 0 }));
-      tambah(((perBulan[k.bulan] ??= {})[jenis] ??= { n: 0, d: 0 }));
-      tambah(perSiswa[nama][jenis]);
+      tambahHari((perSalat[k.salat] ??= { n: 0, d: 0 }), x, h);
+      tambahHari(((perBulan[k.bulan] ??= {})[jenis] ??= { n: 0, d: 0 }), x, h);
+      tambahHari(perSiswa[nama][jenis], x, h);
     }
   }
   const tidakDikenal = Object.keys(perSiswa).filter((n) => !siswa.includes(n));
@@ -355,14 +321,10 @@ export function bacaKebiasaanSd(wb, siswa, hari, catat) {
           catat.push({ jenis: "lebih-hari", sd: true, teks: `Kebiasaan ${bulan} "${judul[i]}" baris ${r + 1} = ${x} hari, padahal ${bulan} ${h} hari`, nama });
           x = h;
         }
-        const t = (o) => {
-          o.n += x;
-          o.d += h;
-        };
-        t(((perKebiasaan[judul[i]] ??= {})[bulan] ??= { n: 0, d: 0 }));
-        t(perBulan[bulan]);
-        t((perSiswa[nama] ??= { n: 0, d: 0 }));
-        t(total);
+        tambahHari(((perKebiasaan[judul[i]] ??= {})[bulan] ??= { n: 0, d: 0 }), x, h);
+        tambahHari(perBulan[bulan], x, h);
+        tambahHari((perSiswa[nama] ??= { n: 0, d: 0 }), x, h);
+        tambahHari(total, x, h);
       });
     }
   }
@@ -397,8 +359,6 @@ export function hitungRapor(wbTk, wbSd) {
 
   // TK
   const smt = bacaSemesterTk(wbTk);
-  const pekanan = bacaPekananTk(wbTk);
-  const bulananTk = bacaBulananTk(wbTk);
   const nTk = smt.siswa.length;
   const semuaNilaiSmt = smt.indikator.flatMap((i) => i.nilai);
   const sebaranSmt = { M: 0, PB: 0, TM: 0, kosong: 0 };
@@ -413,33 +373,24 @@ export function hitungRapor(wbTk, wbSd) {
   const dayaSerapTerisi = smt.barisDayaSerap.filter((d) => d.terisi).length;
   const siswaSemuaMSmt = smt.siswa.filter((_, k) => smt.indikator.every((i) => i.nilai[k] === 3)).length;
 
-  const rkp = pekanan.sel.filter((s) => [1, 2, 3].includes(s.rkp));
-  const rkpStrip = pekanan.sel.filter((s) => s.rkp === "-").length;
-  const julM = rkp.filter((s) => s.rkp === 3).length;
-  const julPB = rkp.filter((s) => s.rkp === 2).length;
-  const julTM = rkp.filter((s) => s.rkp === 1).length;
-  const julIndikator = new Set(pekanan.sel.map((s) => s.teks)).size;
-  const julPerElemen = {};
-  const julPerSiswa = {};
-  const julPerIndikator = {};
-  rkp.forEach((s) => {
-    const e = (julPerElemen[s.elemen] ??= { m: 0, n: 0 });
-    e.n++;
-    const p = (julPerSiswa[s.siswa] ??= { m: 0, n: 0 });
-    p.n++;
-    const q = (julPerIndikator[s.teks] ??= { m: 0, n: 0 });
-    q.n++;
-    if (s.rkp === 3) {
-      e.m++;
-      p.m++;
-      q.m++;
-    }
-  });
-  const julSiswaBelumPenuh = Object.values(julPerSiswa).filter((p) => p.m < p.n).length;
-  const julTk = (100 * julM) / rkp.length;
-  const doa = Object.entries(julPerIndikator).find(([t]) => t.startsWith("Anak mampu mempraktekkan kemampuan berdoa"));
-  const indTerendahJul = Object.entries(julPerIndikator).sort((a, b) => a[1].m / a[1].n - b[1].m / b[1].n)[0];
-  if (doa[0] !== indTerendahJul[0]) throw new Error("Indikator terendah Juli bukan berdoa, perbarui teks temuan");
+  const persenTk = (100 * sebaranSmt.M) / semuaNilaiSmt.length;
+  const nilaiLengkap = semuaNilaiSmt.length === smt.indikator.length * nTk && sebaranSmt.kosong === 0;
+  const persenTkElemen = (id) => {
+    const nilai = smt.indikator.filter((i) => i.elemen === id).flatMap((i) => i.nilai);
+    return (100 * nilai.filter((x) => x === 3).length) / nilai.length;
+  };
+  const indikatorBelumMuncul = smt.indikator.filter((i) => i.nilai.some((x) => x !== 3)).length;
+  // Indikator ibadah TK (panduan 2.2): baris 18 berdoa, 24 wudhu, 25 gerakan dan bacaan sholat, 26 sholat berjamaah.
+  const indikatorBaris = (baris, pola) => {
+    const i = smt.indikator.find((x) => x.baris === baris);
+    if (!i || !pola.test(i.teks)) throw new Error(`Indikator TK baris ${baris} bukan yang diharapkan: ${i?.teks}`);
+    return i;
+  };
+  const indDoa = indikatorBaris(18, /berdoa dalam setiap kegiatan/i);
+  const indIbadah = [indDoa, indikatorBaris(24, /wudhu/i), indikatorBaris(25, /gerakan dan bacaan sholat/i), indikatorBaris(26, /sholat berjamaah/i)];
+  const siswaSemuaM = (daftar) => smt.siswa.filter((_, k) => daftar.every((i) => i.nilai[k] === 3)).length;
+  const siswaDoa = siswaSemuaM([indDoa]);
+  const siswaIbadah = siswaSemuaM(indIbadah);
 
   // SD
   const siswaSd = namaSiswaSd(wbSd);
@@ -454,7 +405,9 @@ export function hitungRapor(wbTk, wbSd) {
 
   const mapel = akad.mapel;
   const mapelUjian = mapel.filter((m) => m.ujian !== null);
-  const nilaiSd = rata(mapel.map((m) => m.semua));
+  // Rata-rata bertingkat: nilai tiap siswa = rata-rata 11 nilai mapelnya, lalu rata-rata kelas.
+  const nilaiSiswaSd = Object.fromEntries(siswaSd.map((n) => [n, rata(Object.values(akad.perSiswa[n].mapel))]));
+  const nilaiSd = rata(Object.values(nilaiSiswaSd));
   const harianSd = rata(mapel.map((m) => m.harian));
   const ujianSd = rata(mapelUjian.map((m) => m.ujian));
   const ipas = mapel.find((m) => m.nama === "IPAS");
@@ -469,7 +422,7 @@ export function hitungRapor(wbTk, wbSd) {
   const kebiasaanBulan = Object.fromEntries(URUT_BULAN.map((b) => [b, rasio(kebiasaan.perBulan[b])]));
   const kebiasaanItem = Object.entries(kebiasaan.perKebiasaan).map(([nama, m]) => {
     const all = Object.values(m).reduce((a, o) => ({ n: a.n + o.n, d: a.d + o.d }), { n: 0, d: 0 });
-    return { nama: nama.replace(/\s+/g, " ").trim(), persen: rasio(all), des: rasio(m.Desember), mei: rasio(m.Mei), jun: rasio(m.Juni) };
+    return { nama: nama.replace(/\s+/g, " ").trim(), persen: rasio(all), des: rasio(m.Desember), jun: rasio(m.Juni), perubahan: bulat(rasio(m.Juni)) - bulat(rasio(m.Desember)) };
   });
   kebiasaanItem.sort((a, b) => b.persen - a.persen);
   const gadget = kebiasaanItem.find((k) => /gadget/i.test(k.nama));
@@ -510,64 +463,58 @@ export function hitungRapor(wbTk, wbSd) {
   });
   const khatamTotal = Object.values(khatam).reduce((a, b) => a + b, 0);
 
-  // Siswa perlu perhatian (SD): rata-rata ujian < 75, atau kebiasaan baik < 60%, atau salat wajib < 80%.
+  // Siswa perlu perhatian (SD): rata-rata ujian di bawah AMBANG_UJIAN pada dua mapel atau lebih (panduan 3.2).
   const perhatianSd = siswaSd
-    .map((nama) => {
-      const s = akad.perSiswa[nama];
-      const u = rata(s.U);
-      const kb = kebiasaan.perSiswa[nama] ? rasio(kebiasaan.perSiswa[nama]) : null;
-      const sw = ibadah.perSiswa[nama] ? rasio(ibadah.perSiswa[nama].wajib) : null;
-      const alasan = [];
-      if (u < 75) alasan.push("ujian");
-      if (kb !== null && kb < 60) alasan.push("kebiasaan");
-      if (sw !== null && sw < 80) alasan.push("salat");
-      return { nama, ujian: u, kebiasaan: kb, salatWajib: sw, alasan };
-    })
-    .filter((x) => x.alasan.length);
+    .map((nama) => ({ nama, mapel: Object.entries(akad.perSiswa[nama].ujianMapel).filter(([, u]) => u < AMBANG_UJIAN).map(([m]) => m) }))
+    .filter((x) => x.mapel.length >= 2);
   const perhatianTk = nTk - siswaSemuaMSmt;
-  const alasanHitung = (a) => perhatianSd.filter((x) => x.alasan.includes(a)).length;
 
   // Mutu data
-  const nilaiPai9 = catat.filter((c) => c.jenis === "nilai-ganjil");
+  const nilaiSalahKetik = catat.filter((c) => c.jenis === "nilai-ganjil");
+  const daftarSalahKetik = nilaiSalahKetik.map((c) => c.teks.match(/bernilai (\d+)/)[1]).join(", ");
   const lebihHari = catat.filter((c) => c.jenis === "lebih-hari");
   const tanpaNama = catat.filter((c) => c.jenis === "baris-tanpa-nama");
   const rumusSalah = smt.rumusDayaSerap.filter((r) => !/\/\s*39\b/.test(r.rumus));
-  const isuTk = [
-    dayaSerapTerisi < smt.barisDayaSerap.length,
-    rumusSalah.length > 0,
-    tanpaKode.length > 0,
-    sebaranSmt.M === semuaNilaiSmt.length,
-    bulananTk.siswa.length < nTk || bulananTk.bulanTerisi.length < 6,
-  ].filter(Boolean).length;
 
   const TA_TK = "TA 2026/27 · Smt 1";
   const TA_SD = "TA 2025/26 · Genap";
   const SUMBER_TK_SMT = "Berkas TKIT, sheet \"rekap semester\" (Kelompok B Thalhah bin Ubaidillah, 13 siswa).";
-  const SUMBER_TK_JUL = "Berkas TKIT, sheet \"rekap pekanan bulan juli\", kolom RKP tiap siswa.";
   const SUMBER_SD_MAPEL = "Berkas SDIT Kelas 3 Ibnu Khaldun, 11 sheet mapel (PAI sampai PLBJ).";
   const SUMBER_SD_KB = "Berkas SDIT, sheet \"Kebiasaan Baik Desember\" sampai \"Kebiasaan Baik Juni\".";
   const SUMBER_SD_IB = "Berkas SDIT, sheet \"Ibadah\", blok Desember sampai Juni.";
   const SUMBER_SD_BPI = "Berkas SDIT, sheet \"BPI\" (26 siswa bernama; baris 27 sampai 29 tanpa nama dibuang).";
   const CARA_PERSEN_TK = "Jumlah nilai 3 (Muncul) dibagi jumlah nilai yang terisi, dikali 100. Skala: 3 Muncul, 2 Perlu Berlatih, 1 Tidak Muncul.";
-  const CARA_HARI = `Jumlah hari tercatat dibagi jumlah hari yang mungkin (siswa × hari dalam bulan), dikali 100. Juni dihitung ${juni} hari karena tidak ada keluarga yang mencatat lebih dari ${juni} hari. Nilai yang melebihi jumlah hari bulannya dipotong ke jumlah hari itu.`;
+  const CARA_HARI = `Tiap isian (satu siswa, satu kolom, satu bulan) diubah jadi persen: hari tercatat dibagi jumlah hari bulan itu, dikali 100. Angka gabungan = rata-rata persen semua isian. Juni dihitung ${juni} hari karena tidak ada keluarga yang mencatat lebih dari ${juni} hari. Nilai yang melebihi jumlah hari bulannya dipotong ke jumlah hari itu; isian kosong tidak dihitung.`;
+  const CATATAN_TK_SATU_PERIODE = "Hanya sheet rekap semester yang dipakai (satu periode, tanpa pembanding). Sheet harian, pekanan, dan bulanan tidak dipakai.";
   const NADA = "Warna: hijau 85 ke atas, jingga 75 sampai di bawah 85, merah di bawah 75.";
+  const CARA_AKADEMIK = `Nilai di bawah ${NILAI_MIN_SAH} dianggap salah ketik dan dibuang. Tiap siswa dihitung dulu: rata-rata nilai harian (TP) dan ujian (ASAT/ASAS) yang sah per mapel, lalu dirata-rata untuk satu kelas.`;
 
   const tkSub = `${nTk} siswa · Kelompok B · TA 2026/2027 · Semester 1`;
   const sdSub = `${nSd} siswa · Kelas 3 Ibnu Khaldun · TA 2025/2026 · Genap`;
 
+  // Rekap TK hanya satu periode (Desember); bulan lain tanpa data, digambar abu-abu seperti desain.
   const kolomBulanTk = [
-    { label: "Jul", nilai: bulat(julTk), teks: `${bulat(julTk)}` },
-    ...["Agt", "Sep", "Okt", "Nov"].map((label) => ({ label, nilai: null, teks: "–" })),
-    { label: "Smt", nilai: 100 * sebaranSmt.M / semuaNilaiSmt.length, teks: `${bulat((100 * sebaranSmt.M) / semuaNilaiSmt.length)}`, sorot: true },
+    ...["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agt", "Sep", "Okt", "Nov"].map((label) => ({ label, nilai: null, teks: "0" })),
+    { label: "Des", nilai: persenTk, teks: `${bulat(persenTk)}`, sorot: true },
   ];
 
   const urutCapaian = Object.entries(indPerCapaian).sort((a, b) => b[1] - a[1]);
   const capaianLabel = (id) => smt.daftarCapaian.find((c) => c.id === id).pendek;
   const capaianPanel = [urutCapaian[0], urutCapaian[1], urutCapaian[urutCapaian.length - 2], urutCapaian[urutCapaian.length - 1]];
 
-  const persenElemen = (id) => (100 * indPerElemen[id]) / smt.indikator.length;
   const ELEMEN_URUT = ["JD", "LS", "NAB"];
   const labelElemen = { NAB: "Nilai Agama dan Budi Pekerti", JD: "Jati Diri", LS: "Literasi dan STEAM" };
+  // Porsi elemen dibulatkan dengan metode sisa terbesar supaya jumlahnya tepat 100 (panduan 2.3, D1).
+  const porsiElemen = (() => {
+    const mentah = ELEMEN_URUT.map((id) => ({ id, x: (100 * indPerElemen[id]) / smt.indikator.length }));
+    const hasil = Object.fromEntries(mentah.map(({ id, x }) => [id, Math.floor(x)]));
+    let sisa = 100 - Object.values(hasil).reduce((a, b) => a + b, 0);
+    for (const { id } of [...mentah].sort((a, b) => (b.x - Math.floor(b.x)) - (a.x - Math.floor(a.x)))) {
+      if (sisa-- <= 0) break;
+      hasil[id]++;
+    }
+    return hasil;
+  })();
 
   const data = {
     contoh: false,
@@ -583,14 +530,14 @@ export function hitungRapor(wbTk, wbSd) {
         kpi: [
           {
             ikon: "hati",
-            nilai: persen((100 * sebaranSmt.M) / semuaNilaiSmt.length),
+            nilai: persen(persenTk),
             label: "Karakter TKIT",
             nada: "ungu",
-            chip: { teks: "Perlu Verifikasi", nada: "perhatian", ikon: "awas" },
+            chip: { teks: `${siswaSemuaMSmt} dari ${nTk} Siswa`, nada: "aman", ikon: "cek" },
             info: {
-              cara: `Persentase nilai Muncul di rekap semester: ${ribuan(sebaranSmt.M)} dari ${ribuan(semuaNilaiSmt.length)} nilai (${smt.indikator.length} indikator × ${nTk} siswa). ${CARA_PERSEN_TK}`,
+              cara: `Persentase nilai Muncul di rekap semester: ${ribuan(sebaranSmt.M)} dari ${ribuan(semuaNilaiSmt.length)} nilai (${smt.indikator.length} indikator × ${nTk} siswa). ${CARA_PERSEN_TK} Chip = siswa yang semua nilainya Muncul.`,
               sumber: SUMBER_TK_SMT,
-              catatan: `Diberi tanda Perlu Verifikasi karena penilaian pekanan Juli baru ${desimal(julTk)}% Muncul (${julPB} Perlu Berlatih, ${julTM} Tidak Muncul), sedangkan rekap bulanan Agustus sampai November belum diisi. Kenaikan ke 100% belum bisa ditelusuri dari berkas.`,
+              catatan: `${CATATAN_TK_SATU_PERIODE} Semua nilai bernilai Muncul, jadi keseragamannya perlu diverifikasi guru (lihat Mutu Data).`,
             },
           },
           {
@@ -600,9 +547,9 @@ export function hitungRapor(wbTk, wbSd) {
             nada: "ungu",
             chip: { teks: `Harian ${desimal(harianSd)} · Ujian ${desimal(ujianSd)}`, nada: "aman", ikon: "cek" },
             info: {
-              cara: `Tiap mapel dihitung dulu: rata-rata seluruh nilai siswa di mapel itu (nilai harian TP dan ujian ASAT/ASAS). Nilai SDIT = rata-rata ${mapel.length} nilai mapel, jadi tiap mapel berbobot sama. Harian = rata-rata ${mapel.length} rata-rata harian mapel; Ujian = rata-rata ${mapelUjian.length} mapel yang punya ujian (${tanpaUjian.join(", ")} belum punya ujian).`,
+              cara: `${CARA_AKADEMIK} Nilai SDIT = rata-rata kelas dari nilai tiap siswa, dan nilai siswa = rata-rata ${mapel.length} nilai mapelnya. Harian = rata-rata ${mapel.length} nilai harian mapel; Ujian = rata-rata ${mapelUjian.length} nilai ujian mapel (${tanpaUjian.join(", ")} belum punya ujian).`,
               sumber: SUMBER_SD_MAPEL,
-              catatan: "Kolom rumus \"Nilai Akhir\" di Bahasa Inggris dan Bahasa Arab tidak dipakai karena turunan kolom lain.",
+              catatan: `Dibuang sebagai salah ketik: ${nilaiSalahKetik.length} nilai (${daftarSalahKetik}). Kolom rumus "Nilai Akhir" di Bahasa Inggris dan Bahasa Arab tidak dipakai karena turunan kolom lain.`,
             },
           },
           {
@@ -612,19 +559,19 @@ export function hitungRapor(wbTk, wbSd) {
             nada: perhatianTk + perhatianSd.length ? "bahaya" : "aman",
             chip: { teks: `TK ${perhatianTk} · SD ${perhatianSd.length}`, nada: perhatianSd.length ? "bahaya" : "aman", ikon: "orang" },
             info: {
-              cara: `SD: siswa dihitung bila memenuhi salah satu: rata-rata nilai ujian di bawah 75 (${alasanHitung("ujian")} siswa), kebiasaan baik di rumah di bawah 60% (${alasanHitung("kebiasaan")} siswa), atau salat wajib di rumah di bawah 80% (${alasanHitung("salat")} siswa). Satu siswa bisa memenuhi lebih dari satu. TK: siswa yang punya nilai Perlu Berlatih atau Tidak Muncul di rekap semester.`,
-              sumber: `${SUMBER_SD_MAPEL} ${SUMBER_SD_KB} ${SUMBER_SD_IB} ${SUMBER_TK_SMT}`,
-              catatan: `Ambang 75, 60%, dan 80% ditetapkan Fammi untuk laporan ini dan menunggu konfirmasi yayasan. TK tercatat 0 karena rekap semester seragam Muncul; di pekanan Juli ada ${julSiswaBelumPenuh} siswa yang masih punya nilai Perlu Berlatih atau Tidak Muncul.`,
+              cara: `SD: siswa yang rata-rata ujiannya di bawah ${AMBANG_UJIAN} pada dua mapel atau lebih. Hanya dari nilai akademik. TK: siswa yang punya minimal satu nilai Perlu Berlatih atau Tidak Muncul di rekap semester.`,
+              sumber: `${SUMBER_SD_MAPEL} ${SUMBER_TK_SMT}`,
+              catatan: `Ambang ${AMBANG_UJIAN} adalah asumsi, bukan KKM/KKTP resmi sekolah, dan menunggu konfirmasi. TK tercatat 0 karena rekap semester seragam Muncul.`,
             },
           },
         ],
         kpiCatatan: { ikon: "siswa", teks: `${nTk + nSd} siswa · TKIT Kelompok B ${nTk} · SDIT Kelas 3 ${nSd}` },
         temuan: {
           label: "Temuan Utama",
-          teks: `Rekap semester TKIT mencatat semua ${smt.indikator.length} indikator Muncul pada ${nTk} siswa, padahal penilaian pekanan Juli masih mencatat ${julPB + julTM} nilai Perlu Berlatih atau Tidak Muncul. Di SDIT kelas 3, nilai harian kuat, tetapi ujian IPAS hanya ${desimal(ipas.ujian)} padahal hariannya ${desimal(ipas.harian)}. Dua hal ini yang paling perlu dibahas yayasan bulan ini.`,
+          teks: `Rekap semester TKIT mencatat semua ${smt.indikator.length} indikator Muncul pada ${nTk} siswa; nilai yang seragam ini perlu diverifikasi guru. Di SDIT kelas 3, nilai harian kuat, tetapi ujian IPAS hanya ${desimal(ipas.ujian)} padahal hariannya ${desimal(ipas.harian)}. Dua hal ini yang paling perlu dibahas yayasan bulan ini.`,
           info: {
-            cara: "Ringkasan dari angka di halaman Karakter TKIT dan Akademik. Tidak ada hitungan baru di kartu ini.",
-            sumber: `${SUMBER_TK_SMT} ${SUMBER_TK_JUL} ${SUMBER_SD_MAPEL}`,
+            cara: "Ringkasan dari angka di halaman Karakter TKIT, Akademik, dan Mutu Data. Tidak ada hitungan baru di kartu ini.",
+            sumber: `${SUMBER_TK_SMT} ${SUMBER_SD_MAPEL}`,
           },
         },
         panel: [
@@ -633,15 +580,15 @@ export function hitungRapor(wbTk, wbSd) {
             kode: "TK",
             nama: "TKIT Assa'adah",
             sub: tkSub,
-            status: { teks: "Perlu Verifikasi", nada: "perhatian" },
+            status: { teks: "Baik", nada: "aman" },
             baris: [
-              { label: "Belum Ada Laporan Akademik", nilai: null, teks: "–", nada: "netral" },
-              { label: "Karakter (Rekap Semester)", nilai: (100 * sebaranSmt.M) / semuaNilaiSmt.length, teks: persen((100 * sebaranSmt.M) / semuaNilaiSmt.length), nada: "aman" },
+              { label: "Tidak Ada Laporan Akademik", nilai: null, teks: "–", nada: "netral" },
+              { label: "Karakter (Rekap Semester)", nilai: persenTk, teks: persen(persenTk), nada: nadaDari(persenTk) },
             ],
             info: {
-              cara: `Karakter = persentase nilai Muncul di rekap semester (${ribuan(sebaranSmt.M)} dari ${ribuan(semuaNilaiSmt.length)}). Status Perlu Verifikasi karena rekap semester seragam Muncul, sedangkan pekanan Juli ${desimal(julTk)}% dan rekap bulanan belum lengkap.`,
-              sumber: `${SUMBER_TK_SMT} ${SUMBER_TK_JUL}`,
-              catatan: "Berkas TK tidak memuat nilai akademik, jadi baris akademik kosong.",
+              cara: `Karakter = persentase nilai Muncul di rekap semester (${ribuan(sebaranSmt.M)} dari ${ribuan(semuaNilaiSmt.length)}). ${CATATAN_TK_SATU_PERIODE}`,
+              sumber: SUMBER_TK_SMT,
+              catatan: "Status Baik dan Perlu Perhatian ditulis manual; aturan status unit belum ditetapkan. Berkas TK tidak memuat nilai akademik, jadi baris akademik kosong.",
             },
           },
           {
@@ -651,13 +598,13 @@ export function hitungRapor(wbTk, wbSd) {
             sub: sdSub,
             status: { teks: "Perlu Perhatian", nada: "perhatian" },
             baris: [
-              { label: "Rata-rata Nilai Akademik", nilai: nilaiSd, teks: desimal(nilaiSd), nada: nadaDari(nilaiSd) },
-              { label: "Kebiasaan Baik di Rumah", nilai: persenKebiasaan, teks: persen(persenKebiasaan), nada: nadaDari(persenKebiasaan) },
+              { label: "Akademik", nilai: nilaiSd, teks: persen(nilaiSd), nada: nadaDari(nilaiSd) },
+              { label: "Karakter (Kebiasaan Baik)", nilai: persenKebiasaan, teks: persen(persenKebiasaan), nada: nadaDari(persenKebiasaan) },
             ],
             info: {
-              cara: `Nilai akademik = Nilai SDIT (rata-rata ${mapel.length} nilai mapel). Kebiasaan baik = hari kebiasaan tercatat dibagi hari yang mungkin, Desember sampai Juni, 12 kebiasaan. Status Perlu Perhatian karena ujian IPAS di bawah 75 dan ada ${perhatianSd.length} siswa perlu perhatian.`,
+              cara: `Akademik = Nilai SDIT ${desimal(nilaiSd)} dibulatkan. Karakter = persentase kebiasaan baik di rumah, 12 kebiasaan, Desember sampai Juni: ${CARA_HARI}`,
               sumber: `${SUMBER_SD_MAPEL} ${SUMBER_SD_KB}`,
-              catatan: "Data SDIT yang masuk baru satu kelas (Kelas 3 Ibnu Khaldun), belum seluruh SDIT.",
+              catatan: `Status ditulis manual; aturan status unit belum ditetapkan. Perlu Perhatian karena ujian IPAS di bawah ${AMBANG_UJIAN} dan ada ${perhatianSd.length} siswa perlu perhatian. Data SDIT yang masuk baru satu kelas (Kelas 3 Ibnu Khaldun).`,
             },
           },
         ],
@@ -669,53 +616,52 @@ export function hitungRapor(wbTk, wbSd) {
         kpi: [
           {
             ikon: "rapor",
-            nilai: persen((100 * sebaranSmt.M) / semuaNilaiSmt.length),
-            label: "Muncul di Rekap Semester",
+            nilai: persen(persenTk),
+            label: "Karakter TKIT",
             nada: "ungu",
-            chip: { teks: `${ribuan(sebaranSmt.M)} dari ${ribuan(semuaNilaiSmt.length)} Nilai`, nada: "perhatian", ikon: "awas" },
-            info: { cara: `${CARA_PERSEN_TK} ${smt.indikator.length} indikator × ${nTk} siswa = ${ribuan(semuaNilaiSmt.length)} nilai.`, sumber: SUMBER_TK_SMT, catatan: "Semua nilai bernilai 3, tanpa satu pun Perlu Berlatih atau Tidak Muncul. Perlu dicek guru apakah ini hasil penilaian atau isian bawaan." },
-          },
-          {
-            ikon: "hati",
-            nilai: persen(julTk),
-            label: "Muncul di Pekanan Juli",
-            nada: "ungu",
-            chip: { teks: `${julM} dari ${rkp.length} Nilai`, nada: nadaDari(julTk), ikon: "cek" },
-            info: { cara: `${CARA_PERSEN_TK} Yang dihitung kolom RKP (rekap pekan) tiap siswa untuk ${julIndikator} indikator yang dinilai di bulan Juli. ${rkpStrip} isian "-" (tidak dinilai) dibuang.`, sumber: SUMBER_TK_JUL, catatan: `Hasil Juli: ${julM} Muncul, ${julPB} Perlu Berlatih, ${julTM} Tidak Muncul.` },
+            chip: { teks: `${siswaSemuaMSmt} dari ${nTk} Siswa`, nada: "aman", ikon: "cek" },
+            info: { cara: `${CARA_PERSEN_TK} ${smt.indikator.length} indikator × ${nTk} siswa = ${ribuan(semuaNilaiSmt.length)} nilai. Chip = siswa yang semua nilainya Muncul.`, sumber: SUMBER_TK_SMT, catatan: "Semua nilai bernilai 3, tanpa satu pun Perlu Berlatih atau Tidak Muncul. Perlu dicek guru apakah ini hasil penilaian atau isian bawaan." },
           },
           {
             ikon: "ceklis",
             nilai: String(smt.indikator.length),
             label: "Indikator Dinilai",
             nada: "ungu",
-            chip: { teks: `${smt.daftarCapaian.length} Capaian · 3 Elemen`, nada: "ungu", ikon: "cabang" },
-            info: { cara: "Jumlah baris indikator (berawalan \"Anak mampu\") di rekap semester, dikelompokkan menurut capaian bernomor dan elemen di atasnya.", sumber: SUMBER_TK_SMT, catatan: `${tanpaKode.length} indikator tidak punya kode huruf, tapi tetap dihitung.` },
+            chip: { teks: `${smt.daftarCapaian.length} Capaian`, nada: "ungu", ikon: "cabang" },
+            info: { cara: "Jumlah baris indikator di rekap semester (kolom teks indikator terisi dan ada nilai siswa), dikelompokkan menurut capaian bernomor dan elemen di atasnya.", sumber: SUMBER_TK_SMT, catatan: `${tanpaKode.length} indikator tidak punya kode huruf, tapi tetap dihitung.` },
+          },
+          {
+            ikon: "hati",
+            nilai: ribuan(semuaNilaiSmt.length - sebaranSmt.kosong),
+            label: "Nilai Terisi",
+            nada: "ungu",
+            chip: nilaiLengkap ? { teks: "Lengkap", nada: "aman", ikon: "cek" } : { teks: `${sebaranSmt.kosong} Kosong`, nada: "bahaya", ikon: "awas" },
+            info: { cara: `Jumlah sel nilai siswa yang berisi angka. Lengkap bila sama dengan ${smt.indikator.length} indikator × ${nTk} siswa = ${ribuan(smt.indikator.length * nTk)}.`, sumber: SUMBER_TK_SMT },
           },
         ],
         temuan: {
           label: "Temuan Karakter",
-          teks: `Pekanan Juli mencatat ${julPB} nilai Perlu Berlatih dan ${julTM} Tidak Muncul, tersebar pada ${julSiswaBelumPenuh} dari ${nTk} siswa. Yang paling sering belum muncul adalah berdoa dalam setiap kegiatan (${doa[1].m} dari ${doa[1].n} siswa Muncul). Rekap semester mencatat semua Muncul, tetapi rekap bulanan Agustus sampai November belum diisi, jadi kenaikannya belum bisa ditelusuri.`,
-          info: { cara: "Hitungan dari kolom RKP pekanan Juli per siswa dan per indikator, dibandingkan dengan rekap semester.", sumber: `${SUMBER_TK_JUL} ${SUMBER_TK_SMT}` },
+          teks: `Rekap semester mencatat ${ribuan(sebaranSmt.M)} dari ${ribuan(semuaNilaiSmt.length)} nilai Muncul di ketiga elemen, tanpa satu pun Perlu Berlatih atau Tidak Muncul. Nilai seragam seperti ini perlu diverifikasi guru sebelum dipakai untuk melihat anak yang perlu dukungan. Data ini baru satu periode, jadi belum ada pembanding bulan sebelumnya.`,
+          info: { cara: `Ringkasan dari sebaran nilai rekap semester. ${CATATAN_TK_SATU_PERIODE}`, sumber: SUMBER_TK_SMT },
         },
         panel: [
           {
             jenis: "kolom",
             ikon: "tren",
-            judul: "Persentase Muncul Semester 1",
+            judul: "Tren 12 Bulan Karakter TKIT",
             kolom: kolomBulanTk,
-            kaki: { ikon: "info", teks: "Agustus sampai November belum ada rekap" },
-            info: { cara: `Juli: ${CARA_PERSEN_TK} dari kolom RKP pekanan. Smt: persentase Muncul di rekap semester. Agustus sampai November kosong karena rekap bulanan hanya terisi Juli, dan baru untuk ${bulananTk.siswa.length} dari ${nTk} siswa.`, sumber: `${SUMBER_TK_JUL} ${SUMBER_TK_SMT}` },
+            kaki: { ikon: "info", teks: "Baru satu periode, Januari sampai November tanpa data" },
+            info: { cara: `Desember = persentase Muncul di rekap semester. ${CARA_PERSEN_TK}`, sumber: SUMBER_TK_SMT, catatan: CATATAN_TK_SATU_PERIODE },
           },
           {
             jenis: "batang",
             ikon: "grafik",
-            judul: "Muncul per Elemen · Pekanan Juli",
+            judul: "Muncul per Elemen",
             baris: ELEMEN_URUT.map((id) => {
-              const e = julPerElemen[id];
-              const p = (100 * e.m) / e.n;
-              return { label: labelElemen[id], nilai: p, teks: persen(p), nada: nadaDari(p), chip: { teks: `${e.m}/${e.n} Nilai`, nada: nadaDari(p) } };
+              const p = persenTkElemen(id);
+              return { label: labelElemen[id], nilai: p, teks: persen(p), nada: nadaDari(p), chip: { teks: `${indPerElemen[id]} Indikator`, nada: "ungu" } };
             }),
-            info: { cara: `Per elemen: jumlah RKP bernilai 3 dibagi jumlah RKP yang terisi di pekanan Juli. ${NADA}`, sumber: SUMBER_TK_JUL, catatan: "Di rekap semester ketiga elemen tercatat 100%." },
+            info: { cara: `Per elemen: jumlah nilai Muncul dibagi jumlah nilai terisi pada indikator elemen itu di rekap semester. ${NADA}`, sumber: SUMBER_TK_SMT },
           },
         ],
       },
@@ -729,8 +675,8 @@ export function hitungRapor(wbTk, wbSd) {
             nilai: persen(persenKebiasaan),
             label: "Kebiasaan Baik",
             nada: "ungu",
-            chip: { teks: `Mei ${persen(kebiasaanBulan.Mei)} · Jun ${persen(kebiasaanBulan.Juni)}`, nada: nadaDari(kebiasaanBulan.Mei), ikon: "tren" },
-            info: { cara: `${CARA_HARI} Dihitung atas 12 kebiasaan dan semua bulan Desember sampai Juni sekaligus.`, sumber: SUMBER_SD_KB, catatan: `Juni hanya ${juni} hari tercatat, jadi angka Juni belum sebanding dengan bulan penuh.` },
+            chip: { teks: `Jun ${persen(kebiasaanBulan.Juni)}`, nada: nadaDari(kebiasaanBulan.Juni), ikon: "tren" },
+            info: { cara: `${CARA_HARI} Dihitung atas 12 kebiasaan dan semua bulan Desember sampai Juni sekaligus. Chip = persentase bulan Juni.`, sumber: SUMBER_SD_KB, catatan: `Juni hanya ${juni} hari tercatat, jadi angka Juni belum sebanding dengan bulan penuh.` },
           },
           {
             ikon: "sikap",
@@ -761,17 +707,17 @@ export function hitungRapor(wbTk, wbSd) {
             judul: "Tren Kebiasaan Baik Semester Genap",
             kolom: URUT_BULAN.map((b) => ({ label: SINGKAT[b], nilai: kebiasaanBulan[b], teks: `${bulat(kebiasaanBulan[b])}`, sorot: b === "Juni" })),
             kaki: { ikon: "info", teks: `Juni baru ${juni} hari tercatat` },
-            info: { cara: `Per bulan: hari tercatat dibagi hari yang mungkin untuk keluarga yang mengisi bulan itu, 12 kebiasaan. Pembagi: Desember 31, Januari 31, Februari 28, Maret 31, April 30, Mei 31, Juni ${juni} hari.`, sumber: SUMBER_SD_KB, catatan: `Jumlah keluarga yang mengisi berbeda tiap bulan (${URUT_BULAN.map((b) => `${SINGKAT[b]} ${kebiasaan.keluargaPerBulan[b]}`).join(", ")}).` },
+            info: { cara: `Per bulan: rata-rata persen hari semua isian bulan itu (siswa yang mengisi × 12 kebiasaan). Pembagi: Desember 31, Januari 31, Februari 28, Maret 31, April 30, Mei 31, Juni ${juni} hari.`, sumber: SUMBER_SD_KB, catatan: `Jumlah keluarga yang mengisi berbeda tiap bulan (${URUT_BULAN.map((b) => `${SINGKAT[b]} ${kebiasaan.keluargaPerBulan[b]}`).join(", ")}).` },
           },
           {
             jenis: "batang",
             ikon: "grafik",
             judul: "Kebiasaan Terkuat dan Terlemah",
             baris: [kebiasaanItem[0], kebiasaanItem[1], terlemah[1], terlemah[0]].map((k) => {
-              const d = k.mei - k.des;
-              return { label: k.nama.replace(/\s*max\.?.*$/i, ""), nilai: k.persen, teks: persen(k.persen), nada: nadaDari(k.persen), chip: { teks: `Des→Mei ${tanda(d)}`, nada: d >= 1 ? "aman" : d <= -5 ? "bahaya" : d <= -1 ? "perhatian" : "netral" } };
+              const d = k.perubahan;
+              return { label: k.nama.replace(/\s*max\.?.*$/i, ""), nilai: k.persen, teks: persen(k.persen), nada: nadaDari(k.persen), chip: { teks: `Des→Jun ${tandaPoin(d)}`, nada: d >= 1 ? "aman" : d <= -5 ? "bahaya" : d <= -1 ? "perhatian" : "netral" } };
             }),
-            info: { cara: `Persentase tiap kebiasaan, Desember sampai Juni digabung. Chip = persentase Mei dikurangi Desember (dua bulan penuh), dalam poin persen; abu-abu bila berubah kurang dari 1 poin. Juni tidak dipakai untuk selisih karena baru ${juni} hari. ${NADA}`, sumber: SUMBER_SD_KB },
+            info: { cara: `Persentase tiap kebiasaan, Desember sampai Juni digabung: ${CARA_HARI} Chip = persentase Juni dikurangi persentase Desember, keduanya dibulatkan dulu, dalam poin persen. ${NADA}`, sumber: SUMBER_SD_KB, catatan: `Juni baru ${juni} hari tercatat, jadi perubahan ke Juni perlu dibaca hati-hati.` },
           },
         ],
       },
@@ -786,7 +732,7 @@ export function hitungRapor(wbTk, wbSd) {
             label: "Ujian IPAS",
             nada: "bahaya",
             chip: { teks: `Harian ${desimal(ipas.harian)}`, nada: "bahaya", ikon: "turun" },
-            info: { cara: `Ujian = rata-rata ${ipas.jumlahUjian} kolom ASAS (TP 3 dan TP 4) untuk ${nSd} siswa. Harian = rata-rata ${ipas.jumlahTp} kolom TP. Selisih ${tanda(ipas.selisih)} poin.`, sumber: "Berkas SDIT, sheet \"IPAS\"." },
+            info: { cara: `Ujian = rata-rata ${ipas.jumlahUjian} kolom ASAS (TP 3 dan TP 4) tiap siswa, lalu rata-rata ${nSd} siswa. Harian = cara yang sama untuk ${ipas.jumlahTp} kolom TP. Selisih ${tanda(ipas.selisih)} poin.`, sumber: "Berkas SDIT, sheet \"IPAS\"." },
           },
           {
             ikon: "buku",
@@ -794,7 +740,7 @@ export function hitungRapor(wbTk, wbSd) {
             label: "Nilai SDIT",
             nada: "ungu",
             chip: { teks: `${mapel.length} Mapel`, nada: "ungu", ikon: "buku" },
-            info: { cara: `Rata-rata ${mapel.length} nilai mapel; tiap nilai mapel = rata-rata seluruh nilai harian dan ujian siswa di mapel itu.`, sumber: SUMBER_SD_MAPEL, catatan: `Kolom M dan N di PLBJ tidak berjudul; dianggap ujian (ASAT) karena posisinya sama dengan kolom ujian di mapel lain. Satu nilai PAI tercatat 9, dipakai apa adanya.` },
+            info: { cara: `${CARA_AKADEMIK} Nilai siswa = rata-rata ${mapel.length} nilai mapelnya; Nilai SDIT = rata-rata nilai ${nSd} siswa.`, sumber: SUMBER_SD_MAPEL, catatan: `Kolom M dan N di PLBJ tidak berjudul; dianggap ujian (ASAT) karena posisinya sama dengan kolom ujian di mapel lain. Dibuang sebagai salah ketik: ${daftarSalahKetik} (PAI).` },
           },
           {
             ikon: "mata",
@@ -862,7 +808,7 @@ export function hitungRapor(wbTk, wbSd) {
               sub: "Pencapaian di Rumah",
               nada: nadaDari(persenDuha) === "aman" ? "aman" : "perhatian",
               cincin: bulat(persenDuha),
-              info: { cara: CARA_HARI, sumber: SUMBER_SD_IB, catatan: `Rata-rata dari tujuh persentase bulanan menghasilkan ${persen(rata(duhaBulan.map((x) => x.p)))}; angka ${persen(persenDuha)} dipakai karena tiap hari berbobot sama, termasuk Juni yang baru ${juni} hari.` },
+              info: { cara: CARA_HARI, sumber: SUMBER_SD_IB, catatan: `Tiap isian berbobot sama, termasuk isian Juni yang baru ${juni} hari tercatat.` },
             },
           ],
           bulanan: [
@@ -911,17 +857,17 @@ export function hitungRapor(wbTk, wbSd) {
         ],
         temuan: {
           label: "Temuan Unit",
-          teks: `Dari ${smt.indikator.length} indikator TKIT, porsi terbesar ada di Jati Diri (${desimal(persenElemen("JD"))}%), lalu Literasi dan STEAM (${desimal(persenElemen("LS"))}%) dan Nilai Agama (${desimal(persenElemen("NAB"))}%). Capaian teknologi hanya punya ${indPerCapaian.LS6} indikator dan menghargai alam ${indPerCapaian.NAB4}, sehingga cakupannya paling tipis.`,
-          info: { cara: "Porsi = jumlah indikator elemen dibagi total indikator, satu desimal supaya jumlahnya tepat 100%.", sumber: SUMBER_TK_SMT },
+          teks: `Dari ${smt.indikator.length} indikator TKIT, porsi terbesar ada di Jati Diri (${porsiElemen.JD}%), lalu Literasi dan STEAM (${porsiElemen.LS}%) dan Nilai Agama (${porsiElemen.NAB}%). Capaian teknologi hanya punya ${indPerCapaian.LS6} indikator dan menghargai alam ${indPerCapaian.NAB4}, sehingga cakupannya paling tipis.`,
+          info: { cara: "Porsi = jumlah indikator elemen dibagi total indikator, dibulatkan dengan metode sisa terbesar supaya jumlahnya tepat 100%.", sumber: SUMBER_TK_SMT },
         },
         panel: [
           {
             jenis: "batang",
             ikon: "cincin",
             judul: "Sebaran Indikator TKIT",
-            baris: ELEMEN_URUT.map((id, i) => ({ label: labelElemen[id], nilai: persenElemen(id), teks: `${indPerElemen[id]} Indikator · ${desimal(persenElemen(id))}%`, nada: ["ungu", "ungu-sedang", "ungu-muda"][i] })),
+            baris: ELEMEN_URUT.map((id, i) => ({ label: labelElemen[id], nilai: porsiElemen[id], teks: `${indPerElemen[id]} Indikator · ${porsiElemen[id]}%`, nada: ["ungu", "ungu-sedang", "ungu-muda"][i] })),
             kaki: { ikon: "info", teks: `${smt.indikator.length} indikator · ${smt.daftarCapaian.length} capaian · 3 elemen` },
-            info: { cara: "Jumlah indikator per elemen dan porsinya dari total indikator rekap semester.", sumber: SUMBER_TK_SMT },
+            info: { cara: `Jumlah indikator per elemen dan porsinya dari total indikator rekap semester (${ELEMEN_URUT.map((id) => `${desimal((100 * indPerElemen[id]) / smt.indikator.length, 2)}%`).join(", ")}), dibulatkan dengan metode sisa terbesar supaya jumlahnya 100%.`, sumber: SUMBER_TK_SMT },
           },
           {
             jenis: "batang",
@@ -948,24 +894,24 @@ export function hitungRapor(wbTk, wbSd) {
           },
           {
             ikon: "grafik",
-            nilai: persen((100 * sebaranSmt.M) / semuaNilaiSmt.length),
+            nilai: persen(persenTk),
             label: "Nilai Seragam Rekap TK",
             nada: "perhatian",
-            chip: { teks: `Juli ${persen(julTk)}`, nada: "perhatian", ikon: "info" },
-            info: { cara: "Persentase nilai rekap semester yang bernilai 3 (Muncul).", sumber: `${SUMBER_TK_SMT} ${SUMBER_TK_JUL}`, catatan: `Pekanan Juli masih punya ${julPB} Perlu Berlatih dan ${julTM} Tidak Muncul.` },
+            chip: sebaranSmt.PB + sebaranSmt.TM ? { teks: `${sebaranSmt.PB + sebaranSmt.TM} TM/PB`, nada: "aman", ikon: "info" } : { teks: "Tidak Ada TM/PB", nada: "perhatian", ikon: "info" },
+            info: { cara: "Nilai yang paling sering muncul (3, Muncul) dibagi semua nilai terisi di rekap semester.", sumber: SUMBER_TK_SMT, catatan: "Rekap yang seluruhnya Muncul perlu diverifikasi guru: hasil penilaian atau isian bawaan." },
           },
           {
             ikon: "kalender",
-            nilai: `${bulananTk.siswa.length}/${nTk}`,
-            label: "Siswa di Rekap Bulanan TK",
-            nada: "bahaya",
-            chip: { teks: `Baru ${bulananTk.bulanTerisi.join(", ")}`, nada: "bahaya", ikon: "galat" },
-            info: { cara: "Jumlah nama siswa di sheet rekap bulanan, dan bulan yang punya isian nilai.", sumber: "Berkas TKIT, sheet \"rekap bulanan\"." },
+            nilai: String(tanpaKode.length),
+            label: "Indikator TK Tanpa Kode",
+            nada: "perhatian",
+            chip: { teks: "Tetap Dihitung", nada: "perhatian", ikon: "info" },
+            info: { cara: "Baris indikator di rekap semester yang kolom kode hurufnya (a., b., dst) kosong.", sumber: SUMBER_TK_SMT, catatan: `Baris ${tanpaKode.map((i) => i.baris).join(" dan ")}.` },
           },
         ],
         temuan: {
           label: "Peringatan Dini",
-          teks: `Rekap semester TKIT lengkap, tetapi daya serap belum dihitung, semua nilai seragam Muncul, dan rekap bulanan baru memuat ${bulananTk.siswa.length} dari ${nTk} siswa untuk bulan ${bulananTk.bulanTerisi.join(", ")}. Di berkas SDIT ada satu nilai PAI yang tampak salah ketik (${nilaiPai9.map((c) => c.teks.match(/bernilai (\d+)/)[1]).join(", ")}) dan rumus jumlah ibadah semester yang keliru. Sampai ini dibereskan, rekap TKIT belum bisa dipakai untuk melihat anak yang perlu dukungan.`,
+          teks: `Rekap semester TKIT lengkap, tetapi daya serap belum dihitung, rumus daya serap yang ada keliru, dan semua nilai seragam Muncul. Di berkas SDIT ada satu nilai PAI yang tampak salah ketik (${daftarSalahKetik}) dan sudah dibuang dari hitungan, ${lebihHari.length} isian April bernilai 31 hari, dan rumus jumlah ibadah semester yang keliru. Sampai ini dibereskan, rekap TKIT belum bisa dipakai untuk melihat anak yang perlu dukungan.`,
           info: { cara: "Hasil pemeriksaan otomatis saat berkas dibaca: sel kosong, rumus, nilai di luar rentang, dan baris tanpa nama.", sumber: "Kedua berkas sekolah." },
         },
         panel: [
@@ -979,7 +925,7 @@ export function hitungRapor(wbTk, wbSd) {
               { label: "PB · Perlu Berlatih", nilai: sebaranSmt.PB, teks: ribuan(sebaranSmt.PB) },
               { label: "M · Muncul", nilai: sebaranSmt.M, teks: ribuan(sebaranSmt.M), sorot: true },
             ],
-            info: { cara: "Jumlah nilai 1, 2, dan 3 di seluruh sel siswa rekap semester.", sumber: SUMBER_TK_SMT, catatan: `Sebagai pembanding, pekanan Juli: ${julTM} TM, ${julPB} PB, ${julM} M.` },
+            info: { cara: "Jumlah nilai 1, 2, dan 3 di seluruh sel siswa rekap semester.", sumber: SUMBER_TK_SMT },
           },
           {
             jenis: "status",
@@ -996,7 +942,7 @@ export function hitungRapor(wbTk, wbSd) {
             info: {
               cara: "Daftar temuan pemeriksaan berkas. Semua berstatus Baru karena belum ada tindak lanjut tercatat.",
               sumber: "Kedua berkas sekolah.",
-              catatan: `Rumus daya serap: ${rumusSalah.map((r) => `=${r.rumus}`).join("; ")} (nilai maksimal ${nTk} siswa × 3 = ${nTk * 3}). Rumus Jumlah Ibadah Genap tidak menyertakan Desember dan kolom Duha menjumlah kolom Dzuhur Februari (AC). Juga ditemukan: ${tanpaNama.length} baris tanpa nama berisi angka di SD (dibuang), dan nilai PAI ${nilaiPai9.map((c) => c.teks.match(/bernilai (\d+)/)[1]).join(", ")} yang dipakai apa adanya.`,
+              catatan: `Rumus daya serap: ${rumusSalah.map((r) => `=${r.rumus}`).join("; ")} (nilai maksimal ${nTk} siswa × 3 = ${nTk * 3}). Rumus Jumlah Ibadah Genap tidak menyertakan Desember dan kolom Duha menjumlah kolom Dzuhur Februari (AC). Juga ditemukan: ${tanpaNama.length} baris tanpa nama berisi angka di SD (dibuang), dan nilai PAI ${daftarSalahKetik} yang dianggap salah ketik dan dibuang dari hitungan.`,
             },
           },
         ],
@@ -1079,16 +1025,16 @@ export function hitungRapor(wbTk, wbSd) {
           },
           {
             ikon: "galat",
-            nilai: String(isuTk),
-            label: "Isu Mutu Data TKIT",
-            nada: "bahaya",
-            chip: { teks: "Kepala TKIT", nada: "bahaya", ikon: "orang" },
-            info: { cara: "Jumlah jenis masalah di berkas TKIT: daya serap kosong, rumus daya serap salah, indikator tanpa kode, nilai seragam, rekap bulanan belum lengkap.", sumber: "Berkas TKIT." },
+            nilai: String(indikatorBelumMuncul),
+            label: "Isu Nilai TKIT",
+            nada: indikatorBelumMuncul ? "bahaya" : "aman",
+            chip: indikatorBelumMuncul ? { teks: "Kepala TKIT", nada: "bahaya", ikon: "orang" } : { teks: "Semua Muncul", nada: "aman", ikon: "cek" },
+            info: { cara: "Jumlah indikator rekap semester yang punya minimal satu nilai Perlu Berlatih atau Tidak Muncul.", sumber: SUMBER_TK_SMT, catatan: "Nol karena semua nilai Muncul. Keseragaman ini sendiri perlu diverifikasi guru (lihat Mutu Data)." },
           },
         ],
         temuan: {
           label: "Isu Prioritas Yayasan",
-          butir: ["Tinjau pembelajaran dan soal ujian IPAS kelas 3", "Gerakan rumah: kurangi gadget, tambah membaca dan olahraga", "Verifikasi rekap semester TKIT, lengkapi rekap bulanan dan daya serap"],
+          butir: ["Tinjau pembelajaran dan soal ujian IPAS kelas 3", "Gerakan rumah: kurangi gadget, tambah membaca dan olahraga", "Verifikasi rekap semester TKIT dan lengkapi daya serap"],
           info: { cara: "Tiga isu dengan selisih terbesar dari harapan: nilai ujian terendah, kebiasaan terendah, dan masalah data yang menghalangi pemantauan TKIT. Urutan ini usulan Fammi untuk dibahas yayasan.", sumber: "Halaman Akademik, Karakter SDIT, dan Mutu Data." },
         },
         panel: [
@@ -1097,11 +1043,12 @@ export function hitungRapor(wbTk, wbSd) {
             ikon: "fokus",
             judul: "Ibadah dan Doa",
             baris: [
-              { label: "Berdoa dalam Kegiatan · TKIT Juli", nilai: (100 * doa[1].m) / doa[1].n, teks: `${doa[1].m}/${doa[1].n} Siswa`, nada: nadaDari((100 * doa[1].m) / doa[1].n) },
+              { label: "Doa dalam Kegiatan · TKIT", nilai: (100 * siswaDoa) / nTk, teks: persen((100 * siswaDoa) / nTk), nada: nadaDari((100 * siswaDoa) / nTk) },
+              { label: "Praktik Ibadah · TKIT", nilai: (100 * siswaIbadah) / nTk, teks: `${siswaIbadah}/${nTk} Siswa`, nada: nadaDari((100 * siswaIbadah) / nTk) },
               { label: "Salat Duha · SDIT", nilai: persenDuha, teks: persen(persenDuha), nada: nadaDari(persenDuha) },
               { label: "Salat Wajib · SDIT", nilai: persenWajib, teks: persen(persenWajib), nada: nadaDari(persenWajib) },
             ],
-            info: { cara: `Berdoa: jumlah siswa dengan RKP Muncul pada indikator "berdoa dalam setiap kegiatan" di pekanan Juli. Salat: ${CARA_HARI}`, sumber: `${SUMBER_TK_JUL} ${SUMBER_SD_IB}`, catatan: "Di rekap semester TK, indikator berdoa tercatat Muncul untuk 13 siswa." },
+            info: { cara: `Doa: siswa bernilai Muncul pada indikator "berdoa dalam setiap kegiatan" (baris ${indDoa.baris}), dibagi ${nTk} siswa. Praktik ibadah: siswa yang keempat indikator ibadahnya Muncul (berdoa, wudhu, gerakan dan bacaan sholat, sholat berjamaah; baris ${indIbadah.map((i) => i.baris).join(", ")}). Salat SDIT: ${CARA_HARI}`, sumber: `${SUMBER_TK_SMT} ${SUMBER_SD_IB}` },
           },
           {
             jenis: "agenda",
@@ -1120,8 +1067,8 @@ export function hitungRapor(wbTk, wbSd) {
   };
 
   const audit = {
-    tk: { siswa: smt.siswa, sebaranSmt, indPerElemen, indPerCapaian, tanpaKode: tanpaKode.map((i) => i.teks), dayaSerapTerisi, rumusSalah, juli: { M: julM, PB: julPB, TM: julTM, strip: rkpStrip, perElemen: julPerElemen, perSiswa: julPerSiswa, perIndikator: julPerIndikator }, bulanan: bulananTk },
-    sd: { siswa: siswaSd, hariJuni: juni, mapel, nilaiSd, harianSd, ujianSd, kebiasaan: { persen: persenKebiasaan, perBulan: kebiasaanBulan, item: kebiasaanItem, keluarga: kebiasaan.keluargaPerBulan }, ibadah: { wajib: persenWajib, duha: persenDuha, perSalat: Object.fromEntries(Object.entries(ibadah.perSalat).map(([k, o]) => [k, rasio(o)])), keluarga: ibadah.keluargaPerBulan, rumusJumlah: ibadah.rumusJumlah, wajibSiswa }, bpi: { sikap: { pos: sikapPos, tot: sikapTot }, lulus6, juz30, juz29, khatam, frek: bpi.frek }, perhatian: perhatianSd },
+    tk: { siswa: smt.siswa, sebaranSmt, indPerElemen, indPerCapaian, tanpaKode: tanpaKode.map((i) => i.teks), dayaSerapTerisi, rumusSalah, siswaDoa, siswaIbadah, indikatorBelumMuncul, porsiElemen },
+    sd: { siswa: siswaSd, hariJuni: juni, mapel, nilaiSd, nilaiSiswa: nilaiSiswaSd, harianSd, ujianSd, kebiasaan: { persen: persenKebiasaan, perBulan: kebiasaanBulan, item: kebiasaanItem, keluarga: kebiasaan.keluargaPerBulan }, ibadah: { wajib: persenWajib, duha: persenDuha, perSalat: Object.fromEntries(Object.entries(ibadah.perSalat).map(([k, o]) => [k, rasio(o)])), keluarga: ibadah.keluargaPerBulan, rumusJumlah: ibadah.rumusJumlah, wajibSiswa }, bpi: { sikap: { pos: sikapPos, tot: sikapTot }, lulus6, juz30, juz29, khatam, frek: bpi.frek }, perhatian: perhatianSd },
     catatan: catat,
   };
   return { data, audit };
