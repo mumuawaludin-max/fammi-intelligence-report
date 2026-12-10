@@ -118,4 +118,6 @@ test("hosting: rute publik di .htaccess (Hostinger, fammi.id) sama dengan vercel
   for (const p of ["buku", "buku/", "buku/pubertas-adalah-fase", "buku/pubertas-adalah-fase/baca", "profil"]) assert.ok(re.test(p), p);
   for (const p of ["buku-sw.js", "buku-bawaan/pdf/a.pdf", "bukuan", "assets/index.js"]) assert.ok(!re.test(p), p);
   assert.match(htaccess, /FilesMatch "\^buku-sw\\.js\$"[\s\S]*?no-cache/, "service worker tidak boleh di-cache setahun");
+  // Worker pdf.js berakhiran .mjs; tanpa AddType, Hostinger menyajikannya text/plain dan penampil gagal.
+  assert.match(htaccess, /AddType text\/javascript \.mjs/, ".mjs wajib bertipe JavaScript di Hostinger");
 });
