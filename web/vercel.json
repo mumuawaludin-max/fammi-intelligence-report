@@ -3,6 +3,8 @@
     { "source": "/profil", "destination": "/index.html" },
     { "source": "/profil/", "destination": "/index.html" },
     { "source": "/buku", "destination": "/index.html" },
-    { "source": "/buku/:path*", "destination": "/index.html" }
+    { "source": "/buku/:path*", "destination": "/index.html" },
+    { "source": "/pranikah", "destination": "/index.html" },
+    { "source": "/pranikah/:path*", "destination": "/index.html" }
   ]
 }

@@ -24,6 +24,7 @@ import YptPreview from "./pages/ypt/YptPreview.jsx";
 import YptPreviewData from "./pages/ypt/YptPreviewData.jsx";
 import ProfilPage from "./pages/profil/ProfilPage.jsx";
 import RuteBuku from "./pages/buku/RuteBuku.jsx";
+import RutePranikah from "./pages/pranikah/RutePranikah.jsx";
 
 // Preview lepas-login untuk komponen CW/SC yang belum dirakit ke halaman produk final, dibuka
 // lewat ?preview=... di URL dev server. Project ini tidak pakai Storybook, jadi ini pengganti
@@ -97,7 +98,16 @@ const pathBersih = window.location.pathname.replace(/\/+$/, "") || "/";
 // Katalog Fammi Penerbit (fammi.id/buku, /buku/<slug>, /buku/<slug>/baca) juga publik tanpa
 // login, rewrite-nya di vercel.json.
 const diBuku = pathBersih === "/buku" || pathBersih.startsWith("/buku/");
-const RootComponent = PATH_PUBLIK[pathBersih] || (diBuku ? RuteBuku : null) || PREVIEWS[previewParam] || App;
+
+// Asesmen PROTEK Pra Nikah (fammi.id/pranikah): landing page publik tanpa login, halamannya dimuat
+// lazy di RutePranikah. Rewrite-nya di vercel.json dan public/.htaccess.
+const diPranikah = pathBersih === "/pranikah" || pathBersih.startsWith("/pranikah/");
+
+const RootComponent = PATH_PUBLIK[pathBersih]
+  || (diBuku ? RuteBuku : null)
+  || (diPranikah ? RutePranikah : null)
+  || PREVIEWS[previewParam]
+  || App;
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>

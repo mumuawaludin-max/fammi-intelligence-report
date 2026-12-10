@@ -53,9 +53,9 @@
   </FilesMatch>
 </IfModule>
 
-# Rute halaman publik tanpa login (/profil dan /buku) dirender React dari index.html.
+# Rute halaman publik tanpa login (/profil, /buku, /pranikah) dirender React dari index.html.
 # Padanan rewrite di web/vercel.json; Hostinger tidak membaca vercel.json, jadi tanpa aturan ini
-# fammi.id/buku dan fammi.id/profil jatuh ke halaman 404 Hostinger. Daftar rutenya wajib sama
+# fammi.id/buku, fammi.id/pranikah, dan fammi.id/profil jatuh ke halaman 404 Hostinger. Daftar rutenya wajib sama
 # dengan vercel.json (dijaga uji di bukuAlat.test.js).
 # Hanya untuk path yang bukan berkas sungguhan: buku-sw.js dan buku-bawaan/ tetap dilayani apa
 # adanya karena awalannya bukan "buku/" atau "buku" persis.
@@ -63,5 +63,5 @@
   RewriteEngine On
   RewriteBase /
   RewriteCond %{REQUEST_FILENAME} !-f
-  RewriteRule ^(buku|profil)(/.*)?$ /index.html [L]
+  RewriteRule ^(buku|pranikah|profil)(/.*)?$ /index.html [L]
 </IfModule>
