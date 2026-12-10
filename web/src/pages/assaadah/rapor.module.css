@@ -1230,9 +1230,136 @@
 .s_aman { background: var(--as-aman-latar); color: var(--as-aman-teks); }
 .s_perhatian { background: #fff1e0; color: var(--as-perhatian-teks); }
 
+/* ── Slide 16:9 ──────────────────────────────────────────────────────────────────────────────
+   Di desktop (dan di PDF) satu halaman rapor adalah slide 1280 x 720 px yang diperbesar/diperkecil
+   lewat zoom (LEBAR_SLIDE/TINGGI_SLIDE di RaporYayasanAssaadah.jsx). Isi mengisi tinggi slide dan
+   baris kartu dibagi sama rata, jadi semua kartu dalam satu halaman sama tinggi. */
+
+.slide {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  padding: 24px 30px;
+  overflow: hidden;
+}
+
+.slide .judulBaris {
+  flex: none;
+  margin-bottom: 16px;
+}
+
+.slide .isiSlide {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.slide .grid {
+  flex: 1;
+  min-height: 0;
+  grid-auto-rows: minmax(0, 1fr);
+}
+
+.slide .grid {
+  gap: 16px;
+}
+
+/* Isi kartu ikut tinggi kartu: grafik kolom mengisi sisa ruang, baris daftar dibagi rata dan
+   boleh merapat bila ruangnya sempit. */
+.slide .kartu {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 18px 22px;
+  overflow: hidden;
+}
+
+.slide .panelKepala {
+  margin-bottom: 10px;
+}
+
+.slide .kolomGrafik {
+  flex: 1;
+  min-height: 96px;
+  height: auto;
+}
+
+.slide .batangDaftar,
+.slide .statusDaftar {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  gap: 6px;
+}
+
+.slide .statusBaris {
+  min-height: 30px;
+}
+
+.slide .kaki {
+  margin-top: 10px;
+  padding-top: 10px;
+}
+
+.slide .keluargaAtas {
+  flex: 1;
+  min-height: 0;
+}
+
+.slide .sorotanTumpuk {
+  grid-auto-rows: minmax(0, 1fr);
+}
+
+.slide .bulanan {
+  height: auto;
+  flex: none;
+}
+
+@media screen {
+  /* max-height: di demo, rapor duduk di bawah bilah demo dalam wadah setinggi sisa layar. */
+  .halaman[data-slide] {
+    height: 100dvh;
+    max-height: 100%;
+    min-height: 0;
+    padding: 14px 24px 0;
+    overflow: hidden;
+  }
+
+  .halaman[data-slide] .bingkai {
+    max-width: none;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .halaman[data-slide] .kepala {
+    flex: none;
+    margin-bottom: 12px;
+  }
+
+  .halaman[data-slide] .panggung {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .halaman[data-slide] .dockWadah {
+    position: static;
+    flex: none;
+    margin: 10px 0 14px;
+  }
+}
+
 /* ── Layar sempit ────────────────────────────────────────────────────────────────────────── */
 
-@media (max-width: 880px) {
+@media screen and (max-width: 880px) {
   .grid,
   .keluargaAtas {
     grid-template-columns: minmax(0, 1fr);
@@ -1260,7 +1387,7 @@
   }
 }
 
-@media (max-width: 560px) {
+@media screen and (max-width: 560px) {
   .halaman {
     padding: 16px 12px 120px;
   }
@@ -1309,6 +1436,7 @@
   }
 }
 
+
 @media print {
   :global(body) * {
     visibility: hidden;
@@ -1327,25 +1455,47 @@
   }
 
   .cetakHalaman {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    box-sizing: border-box;
+    width: 1280px;
+    height: 720px;
+    padding: 20px 28px;
+    overflow: hidden;
     break-after: page;
-    padding: 0 0 12px;
+    background:
+      radial-gradient(48rem 30rem at 12% 8%, var(--as-cahaya-ungu), transparent 70%),
+      radial-gradient(44rem 30rem at 100% 12%, var(--as-cahaya-biru), transparent 70%),
+      var(--as-latar);
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 
-  .cetakHalaman .kartuUtama {
-    box-shadow: none;
-    padding: 0;
+  .cetakHalaman:last-child {
+    break-after: auto;
   }
 
-  .cetakSampul {
+  .cetakKepala {
     display: flex;
     align-items: center;
-    gap: 16px;
-    margin-bottom: 18px;
+    gap: 10px;
+    width: 100%;
+    height: 40px;
+    flex: none;
   }
 
-  .cetakSampul svg {
-    width: 120px;
-    height: auto;
+  .cetakNama {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--as-ungu-judul);
+  }
+
+  .cetakPeriode {
+    margin-left: auto;
+    font-size: 13px;
+    color: var(--as-tinta-2);
   }
 
   .kartu {

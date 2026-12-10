@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { ArrowLeft, ArrowRight, CalendarBlank, CalendarDots, CaretDown, Check, DownloadSimple, List, SignOut, X } from "@phosphor-icons/react";
@@ -11,6 +11,44 @@ import { RAPOR_CONTOH } from "./raporContoh";
 import s from "./rapor.module.css";
 
 const DOCK = tombolDock();
+
+// Di desktop satu halaman rapor tampil sebagai slide 16:9 seukuran layar (instruksi pemilik produk
+// 2026-12-10): slide ditata pada ukuran tetap ini lalu diperbesar/diperkecil dengan `zoom` supaya
+// mengisi ruang di antara kepala dan dock. Di layar sempit atau pendek, halaman tetap mengalir dan
+// bisa digulir.
+export const LEBAR_SLIDE = 1280;
+export const TINGGI_SLIDE = 720;
+// Di PDF, slide berbagi halaman 720 px dengan kepala cetak (40 px + jarak 12 px + bantalan 2 x 20 px).
+const SKALA_CETAK = (TINGGI_SLIDE - 92) / TINGGI_SLIDE;
+const MEDIA_SLIDE = "screen and (min-width: 881px) and (min-height: 520px)";
+
+function useSlide(panggungRef) {
+  const [aktif, setAktif] = useState(() => typeof window !== "undefined" && window.matchMedia?.(MEDIA_SLIDE).matches === true);
+  const [skala, setSkala] = useState(1);
+
+  useEffect(() => {
+    const mq = window.matchMedia?.(MEDIA_SLIDE);
+    if (!mq) return undefined;
+    const ubah = () => setAktif(mq.matches);
+    mq.addEventListener("change", ubah);
+    return () => mq.removeEventListener("change", ubah);
+  }, []);
+
+  useLayoutEffect(() => {
+    const el = panggungRef.current;
+    if (!aktif || !el || typeof ResizeObserver === "undefined") return undefined;
+    const ukur = () => {
+      const { width, height } = el.getBoundingClientRect();
+      if (width > 0 && height > 0) setSkala(Math.min(width / LEBAR_SLIDE, height / TINGGI_SLIDE));
+    };
+    ukur();
+    const ro = new ResizeObserver(ukur);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [aktif, panggungRef]);
+
+  return { aktif, skala };
+}
 
 /**
  * Rapor Yayasan Islam Assa'adah: laporan sembilan halaman untuk pimpinan yayasan (TKIT dan SDIT),
@@ -34,6 +72,8 @@ export default function RaporYayasanAssaadah({ data = RAPOR_CONTOH, layarAwal, o
   const [laciBuka, setLaciBuka] = useState(false);
   const [cetak, setCetak] = useState(false);
   const akarRef = useRef(null);
+  const panggungRef = useRef(null);
+  const slide = useSlide(panggungRef);
 
   const meta = cariHalaman(halamanId);
   const halaman = data.halaman?.[halamanId];
@@ -87,7 +127,7 @@ export default function RaporYayasanAssaadah({ data = RAPOR_CONTOH, layarAwal, o
 
   return (
     <MotionConfig reducedMotion="user">
-      <div ref={akarRef} className={`${s.scope} ${s.halaman}`}>
+      <div ref={akarRef} className={`${s.scope} ${s.halaman}`} data-slide={slide.aktif ? "" : undefined}>
         <div className={s.bingkai}>
           <header className={s.kepala}>
             <button type="button" className={`${s.pil} ${s.pilMenu}`} onClick={() => setLaciBuka(true)} aria-label="Buka daftar halaman">
@@ -105,7 +145,12 @@ export default function RaporYayasanAssaadah({ data = RAPOR_CONTOH, layarAwal, o
             </div>
           </header>
 
-          <main className={s.kartuUtama} aria-live="polite">
+          <div ref={panggungRef} className={s.panggung}>
+          <main
+            className={`${s.kartuUtama} ${slide.aktif ? s.slide : ""}`}
+            aria-live="polite"
+            style={slide.aktif ? { width: LEBAR_SLIDE, height: TINGGI_SLIDE, zoom: slide.skala } : undefined}
+          >
             <div className={s.judulBaris}>
               <h1 className={s.judul}>{halaman?.judul}</h1>
               <div className={s.navHalaman}>
@@ -141,11 +186,13 @@ export default function RaporYayasanAssaadah({ data = RAPOR_CONTOH, layarAwal, o
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: arah * -24 }}
                 transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                className={s.isiSlide}
               >
                 {halaman ? <RaporHalaman halaman={halaman} contoh={data.contoh} /> : null}
               </motion.div>
             </AnimatePresence>
           </main>
+          </div>
 
           <Dock aktif={halamanId} onPilih={pindah} />
         </div>
@@ -330,22 +377,22 @@ function SemuaHalamanCetak({ data }) {
   const daftar = useMemo(() => HALAMAN.map((h) => ({ meta: h, isi: data.halaman?.[h.id] })).filter((x) => x.isi), [data]);
   return createPortal(
     <div className={`${s.scope} ${s.cetakSaja}`} aria-hidden="true">
+      {/* Satu halaman PDF = satu slide 16:9 (13,33 x 7,5 inci). Dipasang hanya selama cetak supaya
+          tidak mengubah ukuran kertas halaman FIR lain. */}
+      <style>{`@page { size: ${LEBAR_SLIDE}px ${TINGGI_SLIDE}px; margin: 0; }`}</style>
       <MotionConfig reducedMotion="always">
         {daftar.map(({ meta, isi }, i) => (
+          // Satu halaman rapor = satu halaman PDF 16:9 (1280 x 720 px, sama dengan slide layar).
           <section key={meta.id} className={s.cetakHalaman}>
-            {i === 0 && (
-              <div className={s.cetakSampul}>
-                <LogoAssaadah varian="lengkap" />
-                <div>
-                  <p className={s.laciNama}>Laporan {data.yayasan.nama}</p>
-                  <p className={s.laciSub}>
-                    Periode {data.periode.label}
-                    {data.contoh ? " · Data contoh" : ""}
-                  </p>
-                </div>
-              </div>
-            )}
-            <div className={s.kartuUtama}>
+            <div className={s.cetakKepala}>
+              <LogoAssaadah className={s.logoKecil} judul="" />
+              <span className={s.cetakNama}>Laporan {data.yayasan.nama}</span>
+              <span className={s.cetakPeriode}>
+                Periode {data.periode.label}
+                {data.contoh ? " · Data contoh" : ""}
+              </span>
+            </div>
+            <div className={`${s.kartuUtama} ${s.slide}`} style={{ width: LEBAR_SLIDE, height: TINGGI_SLIDE, zoom: SKALA_CETAK }}>
               <div className={s.judulBaris}>
                 <h2 className={s.judul}>{isi.judul}</h2>
                 <span className={s.nomor}>
@@ -353,7 +400,9 @@ function SemuaHalamanCetak({ data }) {
                   {isi.tahunAjaran ? ` · ${isi.tahunAjaran}` : ""}
                 </span>
               </div>
-              <RaporHalaman halaman={isi} contoh={data.contoh} />
+              <div className={s.isiSlide}>
+                <RaporHalaman halaman={isi} contoh={data.contoh} />
+              </div>
             </div>
           </section>
         ))}

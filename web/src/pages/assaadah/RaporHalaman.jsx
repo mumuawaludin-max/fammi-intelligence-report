@@ -43,7 +43,7 @@ function TataUmum({ halaman }) {
 function Muncul({ urutan, children }) {
   return (
     <motion.div
-      style={{ minWidth: 0, display: "grid" }}
+      style={{ minWidth: 0, minHeight: 0, display: "grid" }}
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.45, delay: 0.05 + urutan * 0.06, ease: GERAK }}
