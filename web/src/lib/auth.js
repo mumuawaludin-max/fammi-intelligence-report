@@ -90,6 +90,15 @@ async function fetchProfileSession(userId) {
     modules = (modulRows || []).map((r) => r.modul);
   }
 
+  // Shell khusus yayasan (kolom yayasan.tampilan, migration 20261210120000), lewat fungsi
+  // security definer supaya tidak bergantung pada policy tabel yayasan. Galat (migration belum
+  // dijalankan) diabaikan: akun jatuh ke shell biasa, YPT tetap dikenali App.jsx lewat id-nya.
+  let yayasanTampilan = null;
+  if (yayasanId) {
+    const { data: tampilan, error: tampilanErr } = await supabase.rpc("my_yayasan_tampilan");
+    if (!tampilanErr && typeof tampilan === "string") yayasanTampilan = tampilan;
+  }
+
   // Tautan akun ke modul Screening Awal Wellbeing. Dibaca terpisah dan hanya untuk dua peran
   // yang memerlukannya, supaya login peran lain tetap jalan walau migration kolom ini
   // (20260917100000) belum dijalankan di sebuah project.
@@ -131,6 +140,7 @@ async function fetchProfileSession(userId) {
     // Tiga field di bawah HANYA terisi untuk Yayasan multi-sekolah; null untuk semua akun lain,
     // supaya kode yang mengeceknya bisa memakai `session.schools?` sebagai penanda bentuk sesi.
     yayasan_id: yayasanId,
+    yayasan_tampilan: yayasanTampilan,
     schools,
     modulesBySchool,
   };
