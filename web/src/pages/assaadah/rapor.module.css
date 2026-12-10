@@ -1427,16 +1427,15 @@
 
   .halaman[data-slide] .kepala {
     flex: none;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
   }
 
-  /* margin: auto memusatkan slide tanpa memotong bagian atasnya saat slide lebih tinggi dari
-     panggung (lihat SKALA_MIN); kelebihannya digulir di sini. */
+  /* Slide diskalakan pas ke panggung (useSlide), jadi panggung tidak pernah menggulir. */
   .halaman[data-slide] .panggung {
     flex: 1;
     min-height: 0;
     display: flex;
-    overflow: hidden auto;
+    overflow: hidden;
   }
 
   .halaman[data-slide] .panggung > .kartuUtama {

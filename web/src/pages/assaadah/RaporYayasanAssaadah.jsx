@@ -20,12 +20,10 @@ export const LEBAR_SLIDE = 1280;
 export const TINGGI_SLIDE = 720;
 // Di PDF, slide berbagi halaman 720 px dengan kepala cetak (40 px + jarak 12 px + bantalan 2 x 20 px).
 const SKALA_CETAK = (TINGGI_SLIDE - 92) / TINGGI_SLIDE;
-// Di luar layar penuh slide tidak diperkecil di bawah ini supaya huruf tetap terbaca; bila jendela
-// terlalu pendek, slide menggulir sedikit di dalam panggung. Layar penuh selalu pas satu layar.
-const SKALA_MIN = 0.8;
 const MEDIA_SLIDE = "screen and (min-width: 881px) and (min-height: 520px)";
 
-function useSlide(panggungRef, penuh) {
+// Slide selalu pas satu layar (tanpa gulir) di dalam panggung, baik di jendela biasa maupun layar penuh.
+function useSlide(panggungRef) {
   const [aktif, setAktif] = useState(() => typeof window !== "undefined" && window.matchMedia?.(MEDIA_SLIDE).matches === true);
   const [skala, setSkala] = useState(1);
 
@@ -43,14 +41,13 @@ function useSlide(panggungRef, penuh) {
     const ukur = () => {
       const { width, height } = el.getBoundingClientRect();
       if (width <= 0 || height <= 0) return;
-      const pas = Math.min(width / LEBAR_SLIDE, height / TINGGI_SLIDE);
-      setSkala(penuh ? pas : Math.max(pas, Math.min(SKALA_MIN, width / LEBAR_SLIDE)));
+      setSkala(Math.min(width / LEBAR_SLIDE, height / TINGGI_SLIDE));
     };
     ukur();
     const ro = new ResizeObserver(ukur);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [aktif, panggungRef, penuh]);
+  }, [aktif, panggungRef]);
 
   return { aktif, skala };
 }
@@ -124,7 +121,7 @@ export default function RaporYayasanAssaadah({ data = RAPOR_CONTOH, layarAwal, o
   const layarPenuh = useLayarPenuh(akarRef);
   // Dock bisa diperkecil jadi satu tombol di tengah supaya tidak menutupi isi slide.
   const [dockKecil, setDockKecil] = useState(false);
-  const slide = useSlide(panggungRef, layarPenuh.penuh);
+  const slide = useSlide(panggungRef);
   const alihLayarPenuh = layarPenuh.alih;
 
   const meta = cariHalaman(halamanId);
