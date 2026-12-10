@@ -27,3 +27,5 @@ dist-ssr
 sw-data-lokal/
 # Dataset Wellbeing Assessment hasil baca berkas olahan: berisi nama pegawai dan draf respons cerita pribadi.
 wa-data-lokal/
+# Berkas rapor Yayasan Assa'adah (berisi nama siswa), tidak boleh di-commit
+assaadah-data-lokal/

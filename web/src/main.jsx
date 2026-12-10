@@ -64,6 +64,17 @@ if (import.meta.env.DEV) {
   // Pratinjau yang sama melayani semua tampilan berjenis prototipe, termasuk Talent & Life Design
   // (?preview=demo-talenta&tampilan=talenta-keluarga).
   PREVIEWS["demo-talenta"] = PREVIEWS["demo-proteksi"];
+  // Rapor Yayasan Islam Assa'adah langsung tanpa bingkai demo (?preview=rapor-assaadah, boleh
+  // &halaman=keluarga, &data=asli untuk dataset hasil npm run assaadah:hitung). Lewat bingkai demo:
+  // ?preview=demo-proteksi&tampilan=karakter-yayasan.
+  const RaporAssaadahPreview = lazy(() => import("./pages/assaadah/RaporAssaadahPreview.jsx"));
+  PREVIEWS["rapor-assaadah"] = function PratinjauRaporAssaadah() {
+    return (
+      <Suspense fallback={null}>
+        <RaporAssaadahPreview />
+      </Suspense>
+    );
+  };
   // Admin CMS > Katalog Buku dengan Supabase tiruan di memori (dimuat lazy supaya tiruannya
   // hanya terpasang saat pratinjau ini dibuka).
   const KatalogBukuPreview = lazy(() => import("./pages/admin/screens/KatalogBukuPreview.jsx"));

@@ -16,8 +16,9 @@
  *   "prototipe" -> prototipe klik yang ikut dibundel di aplikasi ini, seluruhnya data contoh di
  *             browser tanpa panggilan server, dibuka di penampil demo. `prototipe` menunjuk
  *             komponennya (peta PROTOTIPE di DemoReportViewer), `layar` layar pembukanya (id dari
- *             proteksi/layarProteksi.js atau talenta/layarTalenta.js). Dipakai Sekolah Proteksi untuk
- *             Safety & Crisis Management dan Talent & Life Design untuk modul Minat Bakat.
+ *             proteksi/layarProteksi.js, talenta/layarTalenta.js, atau assaadah/raporMeta.js). Dipakai
+ *             Sekolah Proteksi untuk Safety & Crisis Management, Talent & Life Design untuk modul Minat
+ *             Bakat, dan Rapor Yayasan Assa'adah untuk Education & Character.
  * Tampilan html, tautan, dan prototipe punya alamat sendiri #demo/<id tampilan>. Hash tidak pernah
  * dipakai sebagai path: hanya id dari registri ini yang diterima.
  */
@@ -34,6 +35,9 @@ export const DEMO_SYSTEMS = [
     tampilan: [
       { id: "karakter-kepsek", jenis: "akun", grup: "Rapor Karakter", label: "Kepala Sekolah" },
       { id: "karakter-walas", jenis: "akun", grup: "Rapor Karakter", label: "Wali Kelas" },
+      // Rapor Yayasan (kanvas "Slide Yayasan v2", 2026-12-10): laporan sembilan halaman Yayasan Islam
+      // Assa'adah, prototipe berisi data contoh dari desain (pages/assaadah).
+      { id: "karakter-yayasan", jenis: "prototipe", prototipe: "rapor-yayasan-assaadah", layar: "ringkasan", grup: "Rapor Karakter", label: "Yayasan" },
       {
         id: "contoh-input-karakter",
         jenis: "tautan",

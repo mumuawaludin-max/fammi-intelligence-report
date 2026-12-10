@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { Suspense, lazy, useEffect, useState } from "react";
 import { getSession, logoutSupabase, refreshSession, saveSession, clearSession, keluarAkunDemo } from "./lib/auth";
 import DemoModeBar from "./pages/demo/DemoModeBar";
 import { gantiRuteDemo } from "./pages/demo/ruteDemo";
@@ -27,6 +27,9 @@ import AdminCmsPage from "./pages/admin/AdminCmsPage";
 import YptApp from "./pages/ypt/YptApp";
 import { YPT_ID } from "./pages/ypt/yptMeta";
 import styles from "./App.module.css";
+
+// Shell Rapor Yayasan (Assa'adah) dimuat lazy: hanya akun yayasan bertampilan 'rapor-yayasan' memakainya.
+const RaporYayasanApp = lazy(() => import("./pages/assaadah/RaporYayasanApp"));
 
 function periodeLabel(periodeId) {
   if (!periodeId) return "";
@@ -285,10 +288,20 @@ export default function App() {
   //
   // Gerbangnya sengaja per-YAYASAN, bukan per-peran: akun Yayasan lain (mis. yayasantkfammi yang
   // cakupannya satu sekolah) HARUS tetap jatuh ke shell FIR biasa di bawah, tidak ikut terseret
-  // ke tampilan ini. Kalau nanti yayasan kedua minta tampilan serupa, naikkan penanda ini jadi
-  // kolom konfigurasi di tabel yayasan -- jangan tambah cabang hardcode kedua di sini.
-  if (session.peran === "Yayasan" && session.yayasan_id === YPT_ID) {
+  // ke tampilan ini. Sejak 2026-12-10 penandanya kolom yayasan.tampilan (migration 20261210120000);
+  // pembandingan id YPT dipertahankan supaya YPT tetap jalan bila migration itu belum dijalankan.
+  // Yayasan berikutnya cukup mengisi kolom itu, jangan tambah cabang hardcode di sini.
+  if (session.peran === "Yayasan" && (session.yayasan_tampilan === "ypt" || session.yayasan_id === YPT_ID)) {
     return tampil(<YptApp session={session} onLogout={handleLogout} />);
+  }
+
+  // Rapor Yayasan Islam Assa'adah (pengecualian 10 di CLAUDE.md): data dari tabel rapor_yayasan.
+  if (session.peran === "Yayasan" && session.yayasan_tampilan === "rapor-yayasan") {
+    return tampil(
+      <Suspense fallback={null}>
+        <RaporYayasanApp session={session} onLogout={handleLogout} />
+      </Suspense>,
+    );
   }
 
   const bulananOptions = availablePeriods.map((id) => ({ id, label: periodeLabel(id) }));

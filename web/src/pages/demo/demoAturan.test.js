@@ -12,6 +12,7 @@ import {
   tafsirkanSesi, tafsirkanVerifikasi,
 } from "./demoAturan.js";
 import { LAYAR, LAYAR_IDS, ORANG, PERAN, cariLayar, layarSah } from "./proteksi/layarProteksi.js";
+import { HALAMAN_IDS as HALAMAN_ASSAADAH } from "../assaadah/raporMeta.js";
 import { LAYAR_IDS as MASUK_TALENTA, MASUK, PERAN as PERAN_TALENTA, cariMasuk, masukSah } from "./talenta/layarTalenta.js";
 
 const TOKEN = "a".repeat(64);
@@ -77,9 +78,11 @@ test("lima sistem, nomor urut 01-05, tiap sistem punya tampilan", () => {
   });
 });
 
-test("tampilan sesuai permintaan: dua untuk Karakter dan Culture, prototipe untuk Safety dan Talent, HTML untuk keuangan", () => {
+test("tampilan sesuai permintaan: akun dan Rapor Yayasan untuk Karakter, dua untuk Culture, prototipe untuk Safety dan Talent, HTML untuk keuangan", () => {
   const per = (id) => cariSistem(id).tampilan.map((t) => `${t.jenis}:${t.id}`);
-  assert.deepEqual(per("education-character"), ["akun:karakter-kepsek", "akun:karakter-walas", "tautan:contoh-input-karakter"]);
+  assert.deepEqual(per("education-character"), [
+    "akun:karakter-kepsek", "akun:karakter-walas", "prototipe:karakter-yayasan", "tautan:contoh-input-karakter",
+  ]);
   assert.equal(cariTampilan("contoh-input-karakter").url, "https://app.fammi.ly/s/468c0f0681");
   // Skrining anak 4-10 tahun sekarang satu bagian Sekolah Proteksi, bukan tampilan akun tersendiri.
   assert.deepEqual(per("safety-crisis"), [
@@ -184,7 +187,7 @@ test("tampilan prototipe menunjuk prototipe dan layar yang dikenal", () => {
   const prototipe = DEMO_TAMPILAN.filter((t) => t.jenis === "prototipe");
   assert.ok(prototipe.length > 0);
   // Tiap prototipe punya registri layar pembukanya sendiri.
-  const layarPrototipe = { "sekolah-proteksi": LAYAR_IDS, "talent-life-design": MASUK_TALENTA };
+  const layarPrototipe = { "sekolah-proteksi": LAYAR_IDS, "talent-life-design": MASUK_TALENTA, "rapor-yayasan-assaadah": HALAMAN_ASSAADAH };
   for (const t of prototipe) {
     assert.ok(layarPrototipe[t.prototipe], `${t.id} menunjuk prototipe yang tidak dikenal`);
     assert.ok(layarPrototipe[t.prototipe].includes(t.layar), `${t.id} membuka layar yang tidak ada: ${t.layar}`);

@@ -12,6 +12,7 @@ import styles from "./DemoReportViewer.module.css";
 const PROTOTIPE = {
   "sekolah-proteksi": lazy(() => import("./proteksi/SekolahProteksi")),
   "talent-life-design": lazy(() => import("./talenta/TalentLifeDesign")),
+  "rapor-yayasan-assaadah": lazy(() => import("../assaadah/RaporYayasanAssaadah")),
 };
 
 /**
