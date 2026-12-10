@@ -1350,6 +1350,17 @@
     overflow: hidden;
   }
 
+  /* Layar penuh: kepala disembunyikan, yang tampil hanya slide dan dock mengambang. */
+  .halaman[data-penuh] {
+    height: 100vh;
+    max-height: none;
+    padding-top: 20px;
+  }
+
+  .halaman[data-penuh] .kepala {
+    display: none;
+  }
+
   .halaman[data-slide] .dockWadah {
     position: static;
     flex: none;

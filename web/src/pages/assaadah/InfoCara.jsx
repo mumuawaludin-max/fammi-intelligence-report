@@ -7,7 +7,8 @@ import s from "./rapor.module.css";
 /**
  * Tombol (i) di pojok kartu. Menekannya membuka dialog "Cara menghitung" berisi cara hitung,
  * sumber data, dan catatan. Dialog dipasang ke document.body (dibungkus .scope supaya token --as-*
- * tetap berlaku) agar tidak terpotong kartu atau grid.
+ * tetap berlaku) agar tidak terpotong kartu atau grid. Saat rapor layar penuh, dialog dipasang ke
+ * elemen layar penuh itu, karena isi di luarnya tidak tampil.
  */
 export default function TombolInfo({ info, judul, className = "" }) {
   const [buka, setBuka] = useState(false);
@@ -38,7 +39,7 @@ export default function TombolInfo({ info, judul, className = "" }) {
             />
           )}
         </AnimatePresence>,
-        document.body,
+        document.fullscreenElement ?? document.body,
       )}
     </>
   );

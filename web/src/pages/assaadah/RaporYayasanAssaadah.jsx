@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
-import { ArrowLeft, ArrowRight, CalendarBlank, CalendarDots, CaretDown, Check, DownloadSimple, List, SignOut, X } from "@phosphor-icons/react";
+import { ArrowLeft, ArrowRight, ArrowsIn, ArrowsOut, CalendarBlank, CalendarDots, CaretDown, Check, DownloadSimple, List, SignOut, X } from "@phosphor-icons/react";
 import LogoAssaadah from "./LogoAssaadah";
 import RaporHalaman from "./RaporHalaman";
 import { Ikon } from "./ikonRapor";
@@ -50,6 +50,27 @@ function useSlide(panggungRef) {
   return { aktif, skala };
 }
 
+// Layar penuh (instruksi pemilik produk 2026-12-10): hanya slide dan dock mengambang yang tampil.
+// Yang dibuat layar penuh adalah akar rapor, jadi kepala aplikasi dan bilah demo ikut hilang.
+function useLayarPenuh(akarRef) {
+  const [penuh, setPenuh] = useState(false);
+  const bisa = typeof document !== "undefined" && document.fullscreenEnabled === true;
+
+  useEffect(() => {
+    const ubah = () => setPenuh(document.fullscreenElement != null && document.fullscreenElement === akarRef.current);
+    document.addEventListener("fullscreenchange", ubah);
+    return () => document.removeEventListener("fullscreenchange", ubah);
+  }, [akarRef]);
+
+  const alih = useCallback(() => {
+    if (!bisa) return;
+    if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+    else akarRef.current?.requestFullscreen?.().catch(() => {});
+  }, [akarRef, bisa]);
+
+  return { bisa, penuh, alih };
+}
+
 /**
  * Rapor Yayasan Islam Assa'adah: laporan sembilan halaman untuk pimpinan yayasan (TKIT dan SDIT),
  * dari kanvas desain pemilik produk "Slide Yayasan v2" (2026-12-10). Halaman berpindah lewat panah,
@@ -74,6 +95,8 @@ export default function RaporYayasanAssaadah({ data = RAPOR_CONTOH, layarAwal, o
   const akarRef = useRef(null);
   const panggungRef = useRef(null);
   const slide = useSlide(panggungRef);
+  const layarPenuh = useLayarPenuh(akarRef);
+  const alihLayarPenuh = layarPenuh.alih;
 
   const meta = cariHalaman(halamanId);
   const halaman = data.halaman?.[halamanId];
@@ -108,14 +131,16 @@ export default function RaporYayasanAssaadah({ data = RAPOR_CONTOH, layarAwal, o
       if (tag === "INPUT" || tag === "TEXTAREA" || e.target?.isContentEditable) return;
       if (e.key === "ArrowRight") geser(1);
       if (e.key === "ArrowLeft") geser(-1);
+      if (e.key === "f" || e.key === "F") alihLayarPenuh();
     };
     window.addEventListener("keydown", tekan);
     return () => window.removeEventListener("keydown", tekan);
-  }, [geser, laciBuka]);
+  }, [geser, laciBuka, alihLayarPenuh]);
 
   // Cetak: render kesembilan halaman dulu, baru buka dialog cetak.
   useEffect(() => {
     if (!cetak) return undefined;
+    if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
     const selesai = () => setCetak(false);
     window.addEventListener("afterprint", selesai);
     const t = window.setTimeout(() => window.print(), 120);
@@ -127,7 +152,7 @@ export default function RaporYayasanAssaadah({ data = RAPOR_CONTOH, layarAwal, o
 
   return (
     <MotionConfig reducedMotion="user">
-      <div ref={akarRef} className={`${s.scope} ${s.halaman}`} data-slide={slide.aktif ? "" : undefined}>
+      <div ref={akarRef} className={`${s.scope} ${s.halaman}`} data-slide={slide.aktif ? "" : undefined} data-penuh={layarPenuh.penuh ? "" : undefined}>
         <div className={s.bingkai}>
           <header className={s.kepala}>
             <button type="button" className={`${s.pil} ${s.pilMenu}`} onClick={() => setLaciBuka(true)} aria-label="Buka daftar halaman">
@@ -194,7 +219,7 @@ export default function RaporYayasanAssaadah({ data = RAPOR_CONTOH, layarAwal, o
           </main>
           </div>
 
-          <Dock aktif={halamanId} onPilih={pindah} />
+          <Dock aktif={halamanId} onPilih={pindah} layarPenuh={layarPenuh} />
         </div>
 
         <AnimatePresence>
@@ -272,7 +297,7 @@ function PilihPeriode({ data, onGanti }) {
   );
 }
 
-function Dock({ aktif, onPilih }) {
+function Dock({ aktif, onPilih, layarPenuh }) {
   return (
     <nav className={s.dockWadah} aria-label="Halaman laporan">
       <div className={s.dock}>
@@ -305,6 +330,24 @@ function Dock({ aktif, onPilih }) {
             </div>
           );
         })}
+        {layarPenuh?.bisa && (
+          <>
+            <span className={s.dockPemisah} aria-hidden="true" />
+            <div className={s.dockItem}>
+              <button
+                type="button"
+                className={s.dockTombol}
+                aria-pressed={layarPenuh.penuh}
+                aria-label={layarPenuh.penuh ? "Keluar dari layar penuh" : "Layar penuh"}
+                title={layarPenuh.penuh ? "Keluar dari layar penuh (F)" : "Layar penuh (F)"}
+                onClick={layarPenuh.alih}
+              >
+                {layarPenuh.penuh ? <ArrowsIn size={20} weight="bold" /> : <ArrowsOut size={20} weight="bold" />}
+              </button>
+              <span className={s.dockTitik} aria-hidden="true" />
+            </div>
+          </>
+        )}
       </div>
     </nav>
   );
