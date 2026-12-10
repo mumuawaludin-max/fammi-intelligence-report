@@ -5,27 +5,48 @@ import { Info, X } from "@phosphor-icons/react";
 import s from "./rapor.module.css";
 
 /**
- * Tombol (i) di pojok kartu. Menekannya membuka dialog "Cara menghitung" berisi cara hitung,
- * sumber data, dan catatan. Dialog dipasang ke document.body (dibungkus .scope supaya token --as-*
- * tetap berlaku) agar tidak terpotong kartu atau grid. Saat rapor layar penuh, dialog dipasang ke
- * elemen layar penuh itu, karena isi di luarnya tidak tampil.
+ * Pembungkus angka atau kartu yang bisa diklik untuk membuka dialog "Cara menghitung" (cara hitung,
+ * sumber data, catatan). Menggantikan tombol (i) yang dulu ada di tiap kartu (instruksi pemilik
+ * produk 2026-12-10: angkanya sendiri yang diklik, tanpa ikon yang berulang). Saat tetikus di atasnya,
+ * latarnya menyala dan muncul label "Lihat cara hitung"; dengan keyboard, Enter atau Spasi.
+ * Tanpa `info.cara` ia hanya elemen biasa.
+ *
+ * Dialog dipasang ke document.body (dibungkus .scope supaya token --as-* tetap berlaku) agar tidak
+ * terpotong kartu atau grid. Saat rapor layar penuh, dialog dipasang ke elemen layar penuh itu,
+ * karena isi di luarnya tidak tampil.
  */
-export default function TombolInfo({ info, judul, className = "" }) {
+export default function BisaDijelaskan({ info, judul, as: Tag = "div", className = "", children, "aria-label": label, ...lain }) {
   const [buka, setBuka] = useState(false);
-  const tombolRef = useRef(null);
-  if (!info?.cara) return null;
+  const pemicuRef = useRef(null);
+  if (!info?.cara) {
+    return (
+      <Tag className={className} aria-label={label} {...lain}>
+        {children}
+      </Tag>
+    );
+  }
+  const bukaDialog = () => setBuka(true);
   return (
     <>
-      <button
-        ref={tombolRef}
-        type="button"
-        className={`${s.tombolInfo} ${className}`}
-        aria-label={`Cara menghitung: ${judul}`}
-        title="Cara menghitung"
-        onClick={() => setBuka(true)}
+      <Tag
+        ref={pemicuRef}
+        className={`${className} ${s.jelas}`}
+        role="button"
+        tabIndex={0}
+        aria-haspopup="dialog"
+        aria-label={`${label ?? judul}. Lihat cara menghitung`}
+        onClick={bukaDialog}
+        onKeyDown={(e) => {
+          if (e.target !== e.currentTarget) return;
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            bukaDialog();
+          }
+        }}
+        {...lain}
       >
-        <Info size={15} weight="bold" />
-      </button>
+        {children}
+      </Tag>
       {createPortal(
         <AnimatePresence>
           {buka && (
@@ -34,7 +55,7 @@ export default function TombolInfo({ info, judul, className = "" }) {
               judul={judul}
               onTutup={() => {
                 setBuka(false);
-                tombolRef.current?.focus();
+                pemicuRef.current?.focus();
               }}
             />
           )}

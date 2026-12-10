@@ -2,19 +2,20 @@ import { createContext, useContext } from "react";
 import { motion } from "motion/react";
 import { Lightbulb } from "@phosphor-icons/react";
 import { Ikon } from "./ikonRapor";
-import TombolInfo from "./InfoCara";
+import BisaDijelaskan from "./InfoCara";
 import { INFO_CONTOH } from "./raporMeta";
 import { lebarBatang, nadaBatangSah, nadaSah, tinggiKolom } from "./raporAturan";
 import s from "./rapor.module.css";
 
 const GERAK = [0.22, 1, 0.36, 1];
 
-// Data contoh tidak punya penjelasan per kartu; tombol (i)-nya memakai INFO_CONTOH.
+// Data contoh tidak punya penjelasan per kartu; dialog cara hitungnya memakai INFO_CONTOH.
 const KonteksContoh = createContext(false);
 
-function Info({ info, judul, className }) {
+/** Angka atau kartu yang diklik untuk membuka cara hitungnya (pengganti tombol (i)). */
+function Jelas({ info, ...lain }) {
   const contoh = useContext(KonteksContoh);
-  return <TombolInfo info={info ?? (contoh ? INFO_CONTOH : null)} judul={judul} className={className} />;
+  return <BisaDijelaskan info={info ?? (contoh ? INFO_CONTOH : null)} {...lain} />;
 }
 
 /** Isi satu halaman rapor (di bawah baris judul). Tata letak umum, kecuali halaman Keluarga. */
@@ -76,13 +77,12 @@ function KartuKpi({ kpi = [], catatan }) {
     <section className={s.kartu} aria-label="Angka kunci">
       <div className={s.kpiDeret} data-jumlah={kpi.length}>
         {kpi.map((k, i) => (
-          <div key={i} className={s.kpi}>
-            <Info info={k.info} judul={k.label} className={s.infoKpi} />
+          <Jelas key={i} info={k.info} judul={k.label} className={s.kpi} aria-label={`${k.label} ${k.nilai}`}>
             <Ubin ikon={k.ikon} nada={k.ikonNada ?? k.nada} />
             <p className={`${s.kpiNilai} ${s[`t_${nadaSah(k.nada)}`]}`}>{k.nilai}</p>
             <p className={s.kpiLabel}>{k.label}</p>
             <Chip chip={k.chip} />
-          </div>
+          </Jelas>
         ))}
       </div>
       {catatan?.teks && (
@@ -97,14 +97,11 @@ function KartuKpi({ kpi = [], catatan }) {
 
 function KartuTemuan({ temuan }) {
   return (
-    <section className={s.kartu} aria-label={temuan.label}>
+    <Jelas as="section" info={temuan.info} judul={temuan.label} className={s.kartu} aria-label={temuan.label}>
       <div className={s.temuanKepala}>
         <span className={s.labelTemuan}>{temuan.label}</span>
-        <span className={s.temuanAksi}>
-          <Info info={temuan.info} judul={temuan.label} />
-          <span className={s.lampu} aria-hidden="true">
-            <Lightbulb size={18} weight="fill" />
-          </span>
+        <span className={s.lampu} aria-hidden="true">
+          <Lightbulb size={18} weight="fill" />
         </span>
       </div>
       {Array.isArray(temuan.butir) && temuan.butir.length ? (
@@ -119,7 +116,7 @@ function KartuTemuan({ temuan }) {
       ) : (
         <p className={s.temuanTeks}>{temuan.teks}</p>
       )}
-    </section>
+    </Jelas>
   );
 }
 
@@ -129,7 +126,6 @@ function KepalaPanel({ panel }) {
       <Ubin ikon={panel.ikon} besar={17} />
       <h3 className={s.panelJudul}>{panel.judul}</h3>
       {panel.catatan && <span className={s.panelCatatan}>{panel.catatan}</span>}
-      <Info info={panel.info} judul={panel.judul} />
     </div>
   );
 }
@@ -137,7 +133,7 @@ function KepalaPanel({ panel }) {
 function Panel({ panel }) {
   if (panel.jenis === "unit") return <PanelUnit panel={panel} />;
   return (
-    <section className={s.kartu} aria-label={panel.judul}>
+    <Jelas as="section" info={panel.info} judul={panel.judul} className={s.kartu} aria-label={panel.judul}>
       <KepalaPanel panel={panel} />
       {panel.jenis === "kolom" && <GrafikKolom kolom={panel.kolom} lebar={panel.lebar} />}
       {panel.jenis === "batang" && <DaftarBatang baris={panel.baris} maks={panel.maks} labelNada={panel.labelNada} />}
@@ -168,13 +164,13 @@ function Panel({ panel }) {
           {panel.kaki.teks}
         </p>
       )}
-    </section>
+    </Jelas>
   );
 }
 
 function PanelUnit({ panel }) {
   return (
-    <section className={s.kartu} aria-label={panel.nama}>
+    <Jelas as="section" info={panel.info} judul={panel.nama} className={s.kartu} aria-label={panel.nama}>
       <div className={s.unitKepala}>
         <span className={s.unitKode}>{panel.kode}</span>
         <div>
@@ -186,10 +182,9 @@ function PanelUnit({ panel }) {
             <Chip chip={{ ...panel.status, ikon: panel.status.nada === "aman" ? "cek" : "awas" }} />
           </span>
         )}
-        <Info info={panel.info} judul={panel.nama} />
       </div>
       <DaftarBatang baris={panel.baris} />
-    </section>
+    </Jelas>
   );
 }
 
@@ -261,7 +256,7 @@ function TataKeluarga({ isi }) {
     <>
       <div className={s.keluargaAtas}>
         <Muncul urutan={0}>
-          <section className={s.kartu} aria-label="Pencatatan di rumah">
+          <Jelas as="section" info={isi.info} judul={isi.kepala[0]?.judul ?? "Pencatatan di rumah"} className={s.kartu} aria-label="Pencatatan di rumah">
             <div className={s.keluargaKepala}>
               {isi.kepala.map((k, i) => (
                 <div key={i} className={s.keluargaJudul}>
@@ -272,10 +267,9 @@ function TataKeluarga({ isi }) {
                   </div>
                 </div>
               ))}
-              <Info info={isi.info} judul={isi.kepala[0]?.judul ?? "Pencatatan di rumah"} className={s.infoSudut} />
             </div>
             <GrafikKolom kolom={isi.kolom} />
-          </section>
+          </Jelas>
         </Muncul>
         <div className={s.sorotanTumpuk}>
           {isi.sorotan.map((o, i) => (
@@ -286,8 +280,7 @@ function TataKeluarga({ isi }) {
         </div>
       </div>
       <Muncul urutan={3}>
-        <section className={`${s.kartu} ${s.bulanan}`} aria-label="Rekap per bulan">
-          <Info info={isi.infoBulanan} judul="Salat per Bulan" className={s.infoSudut} />
+        <Jelas as="section" info={isi.infoBulanan} judul="Salat per Bulan" className={`${s.kartu} ${s.bulanan}`} aria-label="Rekap per bulan">
           {isi.bulanan.map((b, i) => (
             <div key={i} className={s.bulananBaris}>
               <span className={s.bulananLabel}>{b.label}</span>
@@ -298,15 +291,14 @@ function TataKeluarga({ isi }) {
               ))}
             </div>
           ))}
-        </section>
+        </Jelas>
       </Muncul>
       {isi.catatan?.teks && (
         <Muncul urutan={4}>
-          <p className={s.catatanHijau}>
+          <Jelas as="p" info={isi.catatan.info} judul="Catatan Salat" className={s.catatanHijau}>
             <Ikon nama={isi.catatan.ikon} size={22} />
             <span style={{ flex: 1 }}>{isi.catatan.teks}</span>
-            <Info info={isi.catatan.info} judul="Catatan Salat" />
-          </p>
+          </Jelas>
         </Muncul>
       )}
     </>
@@ -316,12 +308,11 @@ function TataKeluarga({ isi }) {
 function Sorotan({ sorotan }) {
   const nada = sorotan.nada === "aman" ? "aman" : "perhatian";
   return (
-    <section className={`${s.sorotan} ${s[`s_${nada}`]}`} aria-label={sorotan.judul}>
+    <Jelas as="section" info={sorotan.info} judul={sorotan.judul} className={`${s.sorotan} ${s[`s_${nada}`]}`} aria-label={sorotan.judul}>
       <div>
         <div className={s.sorotanJudul}>
           <Ubin ikon={sorotan.ikon} nada={nada} besar={16} />
           {sorotan.judul}
-          <Info info={sorotan.info} judul={sorotan.judul} />
         </div>
         <p className={s.sorotanNilai}>{sorotan.nilai}</p>
         <p className={s.sorotanSub}>{sorotan.sub}</p>
@@ -338,7 +329,7 @@ function Sorotan({ sorotan }) {
       ) : sorotan.cincin !== undefined ? (
         <Cincin nilai={sorotan.cincin} ikon={sorotan.ikon} />
       ) : null}
-    </section>
+    </Jelas>
   );
 }
 

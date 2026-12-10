@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
-import { ArrowLeft, ArrowRight, ArrowsIn, ArrowsOut, CalendarBlank, CalendarDots, CaretDown, Check, DownloadSimple, List, SignOut, X } from "@phosphor-icons/react";
+import { ArrowLeft, ArrowRight, ArrowsIn, ArrowsOut, CalendarBlank, SquaresFour, CalendarDots, CaretDown, Check, DownloadSimple, List, SignOut, X } from "@phosphor-icons/react";
 import LogoAssaadah from "./LogoAssaadah";
 import RaporHalaman from "./RaporHalaman";
 import { Ikon } from "./ikonRapor";
@@ -20,9 +20,12 @@ export const LEBAR_SLIDE = 1280;
 export const TINGGI_SLIDE = 720;
 // Di PDF, slide berbagi halaman 720 px dengan kepala cetak (40 px + jarak 12 px + bantalan 2 x 20 px).
 const SKALA_CETAK = (TINGGI_SLIDE - 92) / TINGGI_SLIDE;
+// Di luar layar penuh slide tidak diperkecil di bawah ini supaya huruf tetap terbaca; bila jendela
+// terlalu pendek, slide menggulir sedikit di dalam panggung. Layar penuh selalu pas satu layar.
+const SKALA_MIN = 0.8;
 const MEDIA_SLIDE = "screen and (min-width: 881px) and (min-height: 520px)";
 
-function useSlide(panggungRef) {
+function useSlide(panggungRef, penuh) {
   const [aktif, setAktif] = useState(() => typeof window !== "undefined" && window.matchMedia?.(MEDIA_SLIDE).matches === true);
   const [skala, setSkala] = useState(1);
 
@@ -39,13 +42,15 @@ function useSlide(panggungRef) {
     if (!aktif || !el || typeof ResizeObserver === "undefined") return undefined;
     const ukur = () => {
       const { width, height } = el.getBoundingClientRect();
-      if (width > 0 && height > 0) setSkala(Math.min(width / LEBAR_SLIDE, height / TINGGI_SLIDE));
+      if (width <= 0 || height <= 0) return;
+      const pas = Math.min(width / LEBAR_SLIDE, height / TINGGI_SLIDE);
+      setSkala(penuh ? pas : Math.max(pas, Math.min(SKALA_MIN, width / LEBAR_SLIDE)));
     };
     ukur();
     const ro = new ResizeObserver(ukur);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [aktif, panggungRef]);
+  }, [aktif, panggungRef, penuh]);
 
   return { aktif, skala };
 }
@@ -54,10 +59,14 @@ function useSlide(panggungRef) {
 // Yang dibuat layar penuh adalah akar rapor, jadi kepala aplikasi dan bilah demo ikut hilang.
 function useLayarPenuh(akarRef) {
   const [penuh, setPenuh] = useState(false);
+  const [diam, setDiam] = useState(false);
   const bisa = typeof document !== "undefined" && document.fullscreenEnabled === true;
 
   useEffect(() => {
-    const ubah = () => setPenuh(document.fullscreenElement != null && document.fullscreenElement === akarRef.current);
+    const ubah = () => {
+      setPenuh(document.fullscreenElement != null && document.fullscreenElement === akarRef.current);
+      setDiam(false);
+    };
     document.addEventListener("fullscreenchange", ubah);
     return () => document.removeEventListener("fullscreenchange", ubah);
   }, [akarRef]);
@@ -68,7 +77,25 @@ function useLayarPenuh(akarRef) {
     else akarRef.current?.requestFullscreen?.().catch(() => {});
   }, [akarRef, bisa]);
 
-  return { bisa, penuh, alih };
+  // Saat layar penuh, dock dan kursor disembunyikan setelah tetikus diam sebentar.
+  useEffect(() => {
+    if (!penuh) return undefined;
+    let t = window.setTimeout(() => setDiam(true), 2500);
+    const bangun = () => {
+      setDiam(false);
+      window.clearTimeout(t);
+      t = window.setTimeout(() => setDiam(true), 2500);
+    };
+    window.addEventListener("mousemove", bangun);
+    window.addEventListener("touchstart", bangun);
+    return () => {
+      window.clearTimeout(t);
+      window.removeEventListener("mousemove", bangun);
+      window.removeEventListener("touchstart", bangun);
+    };
+  }, [penuh]);
+
+  return { bisa, penuh, diam: penuh && diam, alih };
 }
 
 /**
@@ -94,8 +121,10 @@ export default function RaporYayasanAssaadah({ data = RAPOR_CONTOH, layarAwal, o
   const [cetak, setCetak] = useState(false);
   const akarRef = useRef(null);
   const panggungRef = useRef(null);
-  const slide = useSlide(panggungRef);
   const layarPenuh = useLayarPenuh(akarRef);
+  // Dock bisa diperkecil jadi satu tombol di tengah supaya tidak menutupi isi slide.
+  const [dockKecil, setDockKecil] = useState(false);
+  const slide = useSlide(panggungRef, layarPenuh.penuh);
   const alihLayarPenuh = layarPenuh.alih;
 
   const meta = cariHalaman(halamanId);
@@ -152,7 +181,7 @@ export default function RaporYayasanAssaadah({ data = RAPOR_CONTOH, layarAwal, o
 
   return (
     <MotionConfig reducedMotion="user">
-      <div ref={akarRef} className={`${s.scope} ${s.halaman}`} data-slide={slide.aktif ? "" : undefined} data-penuh={layarPenuh.penuh ? "" : undefined}>
+      <div ref={akarRef} className={`${s.scope} ${s.halaman}`} data-slide={slide.aktif ? "" : undefined} data-penuh={layarPenuh.penuh ? "" : undefined} data-diam={layarPenuh.diam ? "" : undefined}>
         <div className={s.bingkai}>
           <header className={s.kepala}>
             <button type="button" className={`${s.pil} ${s.pilMenu}`} onClick={() => setLaciBuka(true)} aria-label="Buka daftar halaman">
@@ -219,7 +248,7 @@ export default function RaporYayasanAssaadah({ data = RAPOR_CONTOH, layarAwal, o
           </main>
           </div>
 
-          <Dock aktif={halamanId} onPilih={pindah} layarPenuh={layarPenuh} />
+          <Dock aktif={halamanId} onPilih={pindah} layarPenuh={layarPenuh} kecil={dockKecil} onKecil={setDockKecil} />
         </div>
 
         <AnimatePresence>
@@ -297,10 +326,33 @@ function PilihPeriode({ data, onGanti }) {
   );
 }
 
-function Dock({ aktif, onPilih, layarPenuh }) {
+function Dock({ aktif, onPilih, layarPenuh, kecil, onKecil }) {
+  if (kecil) {
+    return (
+      <nav className={s.dockWadah} aria-label="Halaman laporan">
+        <motion.button
+          type="button"
+          className={s.dockMini}
+          onClick={() => onKecil(false)}
+          aria-label="Tampilkan navigasi halaman"
+          title="Tampilkan navigasi halaman"
+          initial={{ scale: 0.6, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+        >
+          <SquaresFour size={22} weight="fill" />
+        </motion.button>
+      </nav>
+    );
+  }
   return (
     <nav className={s.dockWadah} aria-label="Halaman laporan">
-      <div className={s.dock}>
+      <motion.div
+        className={s.dock}
+        initial={{ scale: 0.9, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+      >
         {DOCK.map((t) => {
           const diSini = t.halaman.includes(aktif);
           const label = t.halaman.map((id) => cariHalaman(id).label).join(", ");
@@ -348,7 +400,19 @@ function Dock({ aktif, onPilih, layarPenuh }) {
             </div>
           </>
         )}
-      </div>
+        <div className={s.dockItem}>
+          <button
+            type="button"
+            className={`${s.dockTombol} ${s.dockPerkecil}`}
+            aria-label="Perkecil navigasi"
+            title="Perkecil navigasi"
+            onClick={() => onKecil(true)}
+          >
+            <CaretDown size={18} weight="bold" />
+          </button>
+          <span className={s.dockTitik} aria-hidden="true" />
+        </div>
+      </motion.div>
     </nav>
   );
 }

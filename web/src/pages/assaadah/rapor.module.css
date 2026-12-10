@@ -92,7 +92,7 @@
   box-shadow: var(--as-bayang);
   color: var(--as-tinta);
   font: inherit;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
   transition: transform 0.15s ease, box-shadow 0.15s ease;
@@ -143,7 +143,7 @@
   border-radius: 999px;
   background: var(--as-perhatian-latar);
   color: var(--as-perhatian-chip);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.02em;
 }
@@ -217,7 +217,7 @@
 .judul {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 24px;
+  font-size: 26px;
   line-height: 1.25;
   font-weight: 400;
   letter-spacing: -0.01em;
@@ -240,7 +240,7 @@
   background: var(--as-permukaan);
   box-shadow: inset 0 0 0 1px var(--as-garis);
   color: var(--as-tinta-2);
-  font-size: 12px;
+  font-size: 13px;
   white-space: nowrap;
 }
 
@@ -340,7 +340,7 @@
 
 .kpiLabel {
   margin: 0 0 8px;
-  font-size: 12.5px;
+  font-size: 14px;
   color: var(--as-tinta);
 }
 
@@ -352,7 +352,7 @@
   min-height: 24px;
   padding: 3px 9px;
   border-radius: 7px;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 500;
   line-height: 1.2;
   white-space: nowrap;
@@ -373,7 +373,7 @@
   padding-top: 14px;
   border-top: 1px solid var(--as-garis);
   color: var(--as-tinta-2);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 /* Temuan */
@@ -409,7 +409,7 @@
 
 .temuanTeks {
   margin: 0;
-  font-size: 14.5px;
+  font-size: 15px;
   line-height: 1.6;
   color: var(--as-tinta);
 }
@@ -426,7 +426,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  font-size: 14.5px;
+  font-size: 15px;
   line-height: 1.4;
 }
 
@@ -438,7 +438,7 @@
   border-radius: 6px;
   background: var(--as-ungu-latar);
   color: var(--as-ungu);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   flex: none;
 }
@@ -454,13 +454,13 @@
 .panelJudul {
   margin: 0;
   flex: 1;
-  font-size: 15.5px;
+  font-size: 16px;
   font-weight: 600;
   color: var(--as-tinta);
 }
 
 .panelCatatan {
-  font-size: 11.5px;
+  font-size: 13px;
   color: var(--as-tinta-3);
 }
 
@@ -472,7 +472,7 @@
   padding-top: 14px;
   border-top: 1px solid var(--as-garis);
   color: var(--as-tinta);
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .kakiIkon {
@@ -505,12 +505,12 @@
 }
 
 .batangLabel {
-  font-size: 12.5px;
+  font-size: 14px;
   min-width: 0;
 }
 
 .batangNilai {
-  font-size: 15px;
+  font-size: 16px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -558,7 +558,7 @@
 }
 
 .kolomAngka {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--as-ungu);
   margin-bottom: 6px;
@@ -590,7 +590,7 @@
 
 .kolomLabel {
   margin-top: 8px;
-  font-size: 11.5px;
+  font-size: 13px;
   color: var(--as-tinta-2);
   text-align: center;
   white-space: nowrap;
@@ -625,7 +625,7 @@
 
 .unitSub {
   margin: 1px 0 0;
-  font-size: 11.5px;
+  font-size: 13px;
   color: var(--as-tinta-3);
 }
 
@@ -646,7 +646,7 @@
   justify-content: space-between;
   gap: 12px;
   min-height: 44px;
-  font-size: 13.5px;
+  font-size: 14px;
 }
 
 .statusBaris + .statusBaris {
@@ -658,7 +658,7 @@
   align-items: center;
   gap: 12px;
   min-height: 56px;
-  font-size: 13.5px;
+  font-size: 14px;
 }
 
 .agendaTeks {
@@ -690,13 +690,13 @@
 
 .keluargaJudul h3 {
   margin: 0;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
 }
 
 .keluargaJudul p {
   margin: 1px 0 0;
-  font-size: 11px;
+  font-size: 13px;
   color: var(--as-tinta-3);
 }
 
@@ -718,7 +718,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 12.5px;
+  font-size: 14px;
   margin-bottom: 8px;
 }
 
@@ -732,7 +732,7 @@
 
 .sorotanSub {
   margin: 4px 0 0;
-  font-size: 10.5px;
+  font-size: 13px;
 }
 
 .rincian {
@@ -742,7 +742,7 @@
   border-left: 1px solid rgba(60, 154, 32, 0.25);
   display: grid;
   gap: 1px;
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .rincian li {
@@ -775,7 +775,7 @@
 .bulananLabel {
   flex: none;
   width: 118px;
-  font-size: 11.5px;
+  font-size: 13px;
   color: var(--as-tinta-2);
 }
 
@@ -786,11 +786,11 @@
   flex: none;
   padding: 5px 11px;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .sel b {
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 700;
 }
 
@@ -803,7 +803,7 @@
   border-radius: 12px;
   background: #f1f8ec;
   color: var(--as-tinta);
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .catatanHijau > svg {
@@ -839,62 +839,67 @@
   outline-offset: 2px;
 }
 
-/* ── Tombol (i) dan dialog Cara menghitung ─────────────────────────────────────────────── */
+/* ── Angka dan kartu yang bisa diklik, dialog Cara menghitung ──────────────────────────────
+   Pengganti tombol (i): angka KPI dan kartu panel sendiri yang diklik. Saat tetikus di atasnya,
+   latarnya menyala dan label "Lihat cara hitung" muncul di pojok kanan atas. */
 
-.tombolInfo {
-  display: inline-grid;
-  place-items: center;
-  flex: none;
-  width: 26px;
-  height: 26px;
-  padding: 0;
-  border: 0;
-  border-radius: 999px;
-  background: var(--as-ungu-latar);
-  color: var(--as-ungu);
+.jelas {
+  position: relative;
   cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
+  transition: background 0.18s ease, box-shadow 0.18s ease;
 }
 
-.tombolInfo:hover {
+.jelas::after {
+  content: "Lihat cara hitung";
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  padding: 4px 10px;
+  border-radius: 999px;
   background: var(--as-ungu);
   color: #fff;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+  pointer-events: none;
 }
 
-.tombolInfo:active {
-  transform: scale(0.92);
+.jelas:hover::after,
+.jelas:focus-visible::after {
+  opacity: 1;
+  transform: none;
 }
 
-.tombolInfo:focus-visible {
+.jelas:focus-visible {
   outline: 2px solid var(--as-ungu);
   outline-offset: 2px;
 }
 
-.infoKpi {
-  position: absolute;
-  top: 2px;
-  right: 0;
+.kartu.jelas:hover,
+.sorotan.jelas:hover,
+.catatanHijau.jelas:hover {
+  box-shadow: inset 0 0 0 1px var(--as-ungu-muda), 0 8px 22px rgba(84, 32, 176, 0.1);
 }
 
-.infoSudut {
-  position: absolute;
-  top: 14px;
-  right: 14px;
+/* Angka KPI: latar ungu lembut di sekitar angka, tanpa menggeser tata letak. */
+.kpi.jelas {
+  margin: -8px;
+  padding: 8px;
+  border-radius: 14px;
 }
 
-.sorotanJudul .tombolInfo,
-.unitKepala .tombolInfo {
-  margin-left: auto;
+.kpi.jelas:hover {
+  background: var(--as-ungu-latar);
 }
 
-.unitStatus + .tombolInfo {
-  margin-left: 0;
-}
-
-.temuanAksi {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
+.kpi.jelas::after {
+  top: 6px;
+  right: 6px;
 }
 
 .infoTirai {
@@ -939,7 +944,7 @@
 
 .infoLabel {
   margin: 0;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--as-tinta-3);
 }
 
@@ -977,7 +982,7 @@
 
 .infoIsi dt {
   margin-top: 10px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--as-ungu);
 }
@@ -1080,6 +1085,42 @@
   opacity: 1;
 }
 
+/* Dock yang diperkecil: satu tombol bulat di tengah. */
+.dockMini {
+  pointer-events: auto;
+  display: inline-grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(10px);
+  box-shadow: var(--as-bayang-dock);
+  color: var(--as-ungu);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.dockMini:hover {
+  transform: translateY(-2px);
+}
+
+.dockMini:active {
+  transform: scale(0.92);
+}
+
+.dockMini:focus-visible {
+  outline: 2px solid var(--as-ungu);
+  outline-offset: 2px;
+}
+
+.dockPerkecil {
+  width: 32px;
+  background: transparent;
+  color: var(--as-tinta-2);
+}
+
 .dockPemisah {
   width: 1px;
   height: 30px;
@@ -1126,13 +1167,13 @@
 
 .laciNama {
   margin: 10px 0 2px;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
 }
 
 .laciSub {
   margin: 0;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--as-tinta-3);
 }
 
@@ -1171,7 +1212,7 @@
 
 .laciKode {
   width: 26px;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--as-tinta-3);
 }
@@ -1179,7 +1220,7 @@
 .laciKaki {
   margin-top: auto;
   padding-top: 18px;
-  font-size: 11.5px;
+  font-size: 13px;
   line-height: 1.5;
   color: var(--as-tinta-3);
 }
@@ -1319,6 +1360,54 @@
   flex: none;
 }
 
+/* Ukuran isi slide (layar desktop dan PDF): huruf, angka, dan batang dibuat lebih besar supaya
+   mengisi kartu tanpa ruang kosong berlebih (masukan pemilik produk 2026-12-10). Tampilan ponsel
+   tetap memakai ukuran dasar. Setiap kenaikan wajib dicek tidak terpotong di 1280 x 720. */
+.slide .judul { font-size: 28px; }
+.slide .kpiNilai { margin-top: 14px; font-size: 60px; }
+.slide .kpiLabel { margin-bottom: 10px; font-size: 17px; }
+.slide .kpi .ubin { width: 38px; height: 38px; }
+/* Angka kunci di tengah tinggi kartu, catatan di bawahnya. Lebar kolom mengikuti isinya supaya
+   chip panjang (mis. "Harian 90,8 · Ujian 88,5") tetap satu baris dan tidak menabrak label. */
+.slide .kpiDeret,
+.slide .kpiDeret[data-jumlah="2"] {
+  flex: 1;
+  align-content: center;
+  grid-template-columns: repeat(auto-fit, minmax(0, max-content));
+  justify-content: space-between;
+  column-gap: 20px;
+}
+.slide .kpi .chip { white-space: nowrap; }
+.slide .chip { font-size: 14px; }
+.slide .kpiCatatan { font-size: 15px; }
+.slide .labelTemuan { font-size: 15px; }
+.slide .temuanTeks,
+.slide .temuanButir li { font-size: 19px; line-height: 1.55; }
+.slide .temuanKepala { margin-bottom: 16px; }
+.slide .panelJudul { font-size: 18px; }
+.slide .panelCatatan { font-size: 14px; }
+.slide .batangLabel { font-size: 16px; }
+.slide .batangNilai { font-size: 18px; }
+.slide .jalur { height: 12px; }
+.slide .batangAtas { margin-bottom: 4px; }
+.slide .batangDaftar { gap: 2px; }
+.slide .statusBaris,
+.slide .agendaBaris { font-size: 16px; }
+.slide .kolomAngka { font-size: 15px; }
+.slide .kolomLabel { font-size: 14px; }
+.slide .kaki { font-size: 15px; }
+.slide .unitKode { font-size: 16px; }
+.slide .unitNama { font-size: 17px; }
+.slide .unitSub { font-size: 14px; }
+.slide .sorotanJudul { font-size: 15px; }
+.slide .sorotanNilai { font-size: 34px; }
+.slide .sorotanSub,
+.slide .rincian { font-size: 14px; }
+.slide .sel { font-size: 14px; }
+.slide .sel b { font-size: 15px; }
+.slide .bulananLabel { font-size: 14px; }
+.slide .catatanHijau { font-size: 15px; }
+
 @media screen {
   /* max-height: di demo, rapor duduk di bawah bilah demo dalam wadah setinggi sisa layar. */
   .halaman[data-slide] {
@@ -1341,30 +1430,68 @@
     margin-bottom: 12px;
   }
 
+  /* margin: auto memusatkan slide tanpa memotong bagian atasnya saat slide lebih tinggi dari
+     panggung (lihat SKALA_MIN); kelebihannya digulir di sini. */
   .halaman[data-slide] .panggung {
     flex: 1;
     min-height: 0;
     display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
+    overflow: hidden auto;
   }
 
-  /* Layar penuh: kepala disembunyikan, yang tampil hanya slide dan dock mengambang. */
-  .halaman[data-penuh] {
-    height: 100vh;
-    max-height: none;
-    padding-top: 20px;
-  }
-
-  .halaman[data-penuh] .kepala {
-    display: none;
+  .halaman[data-slide] .panggung > .kartuUtama {
+    margin: auto;
+    flex: none;
   }
 
   .halaman[data-slide] .dockWadah {
     position: static;
     flex: none;
     margin: 10px 0 14px;
+  }
+
+  /* Layar penuh: slide menutup seluruh layar (di layar 16:9 persis satu layar; di layar lain sisa
+     tepinya berwarna sama dengan kartu), kepala hilang, dan dock melayang di atas slide. Dock
+     tersembunyi saat tetikus diam dan muncul lagi saat tetikus bergerak atau menyentuh dock. */
+  .halaman[data-penuh] {
+    height: 100vh;
+    max-height: none;
+    padding: 0;
+    background: var(--as-permukaan);
+  }
+
+  .halaman[data-penuh] .kepala {
+    display: none;
+  }
+
+  .halaman[data-penuh] .kartuUtama {
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .halaman[data-penuh] .dockWadah {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 18px;
+    margin: 0;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+  }
+
+  .halaman[data-penuh][data-diam] {
+    cursor: none;
+  }
+
+  .halaman[data-penuh][data-diam] .dockWadah {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  .halaman[data-penuh][data-diam] .dockWadah:hover,
+  .halaman[data-penuh][data-diam] .dockWadah:focus-within {
+    opacity: 1;
+    transform: none;
+    cursor: auto;
   }
 }
 
@@ -1442,7 +1569,7 @@
 }
 
 @media print {
-  .tombolInfo {
+  .jelas::after {
     display: none;
   }
 }
@@ -1498,14 +1625,14 @@
   }
 
   .cetakNama {
-    font-size: 15px;
+    font-size: 16px;
     font-weight: 600;
     color: var(--as-ungu-judul);
   }
 
   .cetakPeriode {
     margin-left: auto;
-    font-size: 13px;
+    font-size: 14px;
     color: var(--as-tinta-2);
   }
 
