@@ -1,0 +1,8 @@
+{
+  "keterangan": "Kelengkapan periode dalam bentuk tunggal (keputusan gerbang 1 butir C5), diisi admin di CMS saat memulai draf (jalur cms). Semua nama fiktif.",
+  "periode": { "label": "Januari 2027", "tempat": "Semarang", "tanggal": "5 Februari 2027", "kepala_sekolah": "Agus Rekaan, M.Pd." },
+  "kelas": [
+    { "kunci": "7A", "label": "Kelas 7A", "wali_kelas": "Maya Fiktif, S.Pd." },
+    { "kunci": "7B", "label": "Kelas 7B", "wali_kelas": "Rudi Contoh, S.Pd." }
+  ]
+}

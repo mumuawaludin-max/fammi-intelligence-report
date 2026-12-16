@@ -1,0 +1,771 @@
+{
+  "catatan": "Rekaman respons API Superhuman SINTETIS (bentuk mengikuti OpenAPI resmi, isi rekaan, tanpa data siswa asli). Dipakai uji Deno Edge Function nir-superhuman. Kunci: path, query opsional, lalu respons atau urutan respons.",
+  "rute": [
+    {
+      "path": "/folders",
+      "status": 200,
+      "badan": {
+        "items": [
+          {
+            "id": "fl-rapor2026",
+            "type": "folder",
+            "name": "Rapor Karakter Contoh",
+            "browserLink": "https://contoh.invalid/f",
+            "workspace": {
+              "id": "ws-contoh01",
+              "type": "workspace",
+              "browserLink": "https://contoh.invalid/ws"
+            },
+            "description": "tidak ikut keluar"
+          }
+        ],
+        "href": "https://coda.io/apis/v1/folders"
+      }
+    },
+    {
+      "path": "/docs",
+      "query": {
+        "folderId": "fl-rapor2026"
+      },
+      "status": 200,
+      "badan": {
+        "items": [
+          {
+            "id": "dokContohX",
+            "type": "doc",
+            "href": "https://coda.io/apis/v1/docs/dokContohX",
+            "browserLink": "https://contoh.invalid/d/dokContohX",
+            "name": "Penilaian Karakter Contoh (X)",
+            "owner": "pemilik@contoh.invalid",
+            "ownerName": "Pemilik Contoh",
+            "createdAt": "2026-07-01T01:00:00.000Z",
+            "updatedAt": "2026-11-30T08:00:00.000Z",
+            "workspace": {
+              "id": "ws-contoh01",
+              "type": "workspace",
+              "browserLink": "https://contoh.invalid/ws"
+            },
+            "folder": {
+              "id": "fl-rapor2026",
+              "type": "folder"
+            },
+            "workspaceId": "ws-contoh01",
+            "folderId": "fl-rapor2026",
+            "icon": {
+              "name": "x"
+            }
+          }
+        ],
+        "nextPageToken": "dokHal2",
+        "href": "x"
+      }
+    },
+    {
+      "path": "/docs",
+      "query": {
+        "pageToken": "dokHal2"
+      },
+      "status": 200,
+      "badan": {
+        "items": [
+          {
+            "id": "dokContohXI",
+            "type": "doc",
+            "href": "https://coda.io/apis/v1/docs/dokContohXI",
+            "browserLink": "https://contoh.invalid/d/dokContohXI",
+            "name": "Penilaian Karakter Contoh (XI)",
+            "owner": "pemilik@contoh.invalid",
+            "ownerName": "Pemilik Contoh",
+            "createdAt": "2026-07-01T01:00:00.000Z",
+            "updatedAt": "2026-11-29T08:00:00.000Z",
+            "workspace": {
+              "id": "ws-contoh01",
+              "type": "workspace",
+              "browserLink": "https://contoh.invalid/ws"
+            },
+            "folder": {
+              "id": "fl-rapor2026",
+              "type": "folder"
+            },
+            "workspaceId": "ws-contoh01",
+            "folderId": "fl-rapor2026",
+            "icon": {
+              "name": "x"
+            }
+          }
+        ],
+        "href": "x"
+      }
+    },
+    {
+      "path": "/docs/dokContohX",
+      "status": 200,
+      "badan": {
+        "id": "dokContohX",
+        "type": "doc",
+        "href": "https://coda.io/apis/v1/docs/dokContohX",
+        "browserLink": "https://contoh.invalid/d/dokContohX",
+        "name": "Penilaian Karakter Contoh (X)",
+        "owner": "pemilik@contoh.invalid",
+        "ownerName": "Pemilik Contoh",
+        "createdAt": "2026-07-01T01:00:00.000Z",
+        "updatedAt": "2026-11-30T08:00:00.000Z",
+        "workspace": {
+          "id": "ws-contoh01",
+          "type": "workspace",
+          "browserLink": "https://contoh.invalid/ws"
+        },
+        "folder": {
+          "id": "fl-rapor2026",
+          "type": "folder"
+        },
+        "workspaceId": "ws-contoh01",
+        "folderId": "fl-rapor2026",
+        "icon": {
+          "name": "x"
+        }
+      }
+    },
+    {
+      "path": "/docs/dokContohX/tables",
+      "status": 200,
+      "badan": {
+        "items": [
+          {
+            "id": "grid-siswaContoh",
+            "type": "table",
+            "tableType": "table",
+            "href": "https://contoh.invalid/t/grid-siswaContoh",
+            "browserLink": "https://contoh.invalid/t/grid-siswaContoh",
+            "name": "Approval Individu",
+            "parent": {
+              "id": "canvas-contoh1",
+              "type": "page",
+              "name": "Approval Guru"
+            }
+          },
+          {
+            "id": "table-viewContoh",
+            "type": "table",
+            "tableType": "view",
+            "href": "https://contoh.invalid/t/table-viewContoh",
+            "browserLink": "https://contoh.invalid/t/table-viewContoh",
+            "name": "Data Siswa untuk Guru",
+            "parent": {
+              "id": "canvas-contoh1",
+              "type": "page",
+              "name": "Approval Guru"
+            }
+          }
+        ],
+        "nextPageToken": "tabelHal2"
+      }
+    },
+    {
+      "path": "/docs/dokContohX/tables",
+      "query": {
+        "pageToken": "tabelHal2"
+      },
+      "status": 200,
+      "badan": {
+        "items": [
+          {
+            "id": "grid-acuanSatu",
+            "type": "table",
+            "tableType": "table",
+            "href": "https://contoh.invalid/t/grid-acuanSatu",
+            "browserLink": "https://contoh.invalid/t/grid-acuanSatu",
+            "name": "Nilai Contoh",
+            "parent": {
+              "id": "canvas-contoh1",
+              "type": "page",
+              "name": "Approval Guru"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "path": "/docs/dokContohX/tables/grid-siswaContoh",
+      "status": 200,
+      "badan": {
+        "id": "grid-siswaContoh",
+        "type": "table",
+        "tableType": "table",
+        "href": "https://contoh.invalid/t/grid-siswaContoh",
+        "browserLink": "https://contoh.invalid/t/grid-siswaContoh",
+        "name": "Approval Individu",
+        "parent": {
+          "id": "canvas-contoh1",
+          "type": "page",
+          "name": "Approval Guru"
+        },
+        "displayColumn": {
+          "id": "c-namaContoh",
+          "type": "column"
+        },
+        "rowCount": 3,
+        "sorts": [],
+        "layout": "default",
+        "createdAt": "2026-07-01T01:00:00.000Z",
+        "updatedAt": "2026-11-30T01:00:00.000Z",
+        "viewId": null
+      }
+    },
+    {
+      "path": "/docs/dokContohX/tables/table-viewContoh",
+      "status": 200,
+      "badan": {
+        "id": "table-viewContoh",
+        "type": "table",
+        "tableType": "view",
+        "href": "https://contoh.invalid/t/table-viewContoh",
+        "browserLink": "https://contoh.invalid/t/table-viewContoh",
+        "name": "Data Siswa untuk Guru",
+        "parent": {
+          "id": "canvas-contoh1",
+          "type": "page",
+          "name": "Approval Guru"
+        },
+        "displayColumn": {
+          "id": "c-namaContoh",
+          "type": "column"
+        },
+        "rowCount": 3,
+        "sorts": [],
+        "layout": "default",
+        "createdAt": "2026-07-01T01:00:00.000Z",
+        "updatedAt": "2026-11-30T01:00:00.000Z",
+        "viewId": "view-x",
+        "parentTable": {
+          "id": "grid-siswaContoh",
+          "type": "table",
+          "tableType": "table",
+          "name": "Approval Individu"
+        }
+      }
+    },
+    {
+      "path": "/docs/dokContohX/tables/grid-acuanSatu",
+      "status": 200,
+      "badan": {
+        "id": "grid-acuanSatu",
+        "type": "table",
+        "tableType": "table",
+        "href": "https://contoh.invalid/t/grid-acuanSatu",
+        "browserLink": "https://contoh.invalid/t/grid-acuanSatu",
+        "name": "Nilai Contoh",
+        "parent": {
+          "id": "canvas-contoh1",
+          "type": "page",
+          "name": "Approval Guru"
+        },
+        "displayColumn": {
+          "id": "c-namaContoh",
+          "type": "column"
+        },
+        "rowCount": 3,
+        "sorts": [],
+        "layout": "default",
+        "createdAt": "2026-07-01T01:00:00.000Z",
+        "updatedAt": "2026-11-30T01:00:00.000Z",
+        "viewId": null
+      }
+    },
+    {
+      "path": "/docs/dokContohX/tables/grid-siswaContoh/columns",
+      "status": 200,
+      "badan": {
+        "items": [
+          {
+            "id": "c-namaContoh",
+            "type": "column",
+            "href": "https://contoh.invalid/c/c-namaContoh",
+            "name": "Nama",
+            "format": {
+              "type": "text",
+              "isArray": false
+            },
+            "display": true
+          },
+          {
+            "id": "c-kelasContoh",
+            "type": "column",
+            "href": "https://contoh.invalid/c/c-kelasContoh",
+            "name": "Kelas",
+            "format": {
+              "type": "text",
+              "isArray": false
+            },
+            "display": false
+          },
+          {
+            "id": "c-grandContoh",
+            "type": "column",
+            "href": "https://contoh.invalid/c/c-grandContoh",
+            "name": "GRAND PERSEN",
+            "format": {
+              "type": "percent",
+              "isArray": false
+            },
+            "display": false,
+            "calculated": true,
+            "formula": "Average(thisRow.[TOTAL K1 PERSEN], thisRow.[TOTAL K2 PERSEN])"
+          },
+          {
+            "id": "c-totalK1Cnt",
+            "type": "column",
+            "href": "https://contoh.invalid/c/c-totalK1Cnt",
+            "name": "TOTAL K1 PERSEN",
+            "format": {
+              "type": "percent",
+              "isArray": false
+            },
+            "display": false,
+            "calculated": true,
+            "formula": "If(thisRow.K1P1=0, 0.0, [Nilai Karakter].Nth(2).Nth(thisRow.K1P1))"
+          }
+        ],
+        "nextPageToken": "kolomHal2"
+      }
+    },
+    {
+      "path": "/docs/dokContohX/tables/grid-siswaContoh/columns",
+      "query": {
+        "pageToken": "kolomHal2"
+      },
+      "status": 200,
+      "badan": {
+        "items": [
+          {
+            "id": "c-persenK1P1",
+            "type": "column",
+            "href": "https://contoh.invalid/c/c-persenK1P1",
+            "name": "PERSENK1P1",
+            "format": {
+              "type": "number",
+              "isArray": false
+            },
+            "display": false,
+            "calculated": true,
+            "formula": "Concatenate(\"Résiliensi\", \" · \", \"Inisiatif\")"
+          },
+          {
+            "id": "c-persenK1P2",
+            "type": "column",
+            "href": "https://contoh.invalid/c/c-persenK1P2",
+            "name": "PERSENK1P2",
+            "format": {
+              "type": "number",
+              "isArray": false
+            },
+            "display": false,
+            "calculated": true,
+            "formula": "   "
+          },
+          {
+            "id": "c-catatanAI1",
+            "type": "column",
+            "href": "https://contoh.invalid/c/c-catatanAI1",
+            "name": "Catatan AI",
+            "format": {
+              "type": "canvas",
+              "isArray": false
+            },
+            "display": false
+          }
+        ]
+      }
+    },
+    {
+      "path": "/docs/dokContohX/tables/table-viewContoh/columns",
+      "status": 200,
+      "badan": {
+        "items": [
+          {
+            "id": "c-namaContoh",
+            "type": "column",
+            "href": "https://contoh.invalid/c/c-namaContoh",
+            "name": "Nama",
+            "format": {
+              "type": "text",
+              "isArray": false
+            },
+            "display": true
+          },
+          {
+            "id": "c-kelasContoh",
+            "type": "column",
+            "href": "https://contoh.invalid/c/c-kelasContoh",
+            "name": "Kelas",
+            "format": {
+              "type": "text",
+              "isArray": false
+            },
+            "display": false
+          },
+          {
+            "id": "c-grandContoh",
+            "type": "column",
+            "href": "https://contoh.invalid/c/c-grandContoh",
+            "name": "GRAND PERSEN",
+            "format": {
+              "type": "percent",
+              "isArray": false
+            },
+            "display": false,
+            "calculated": true,
+            "formula": "Average(thisRow.[TOTAL K1 PERSEN], thisRow.[TOTAL K2 PERSEN])"
+          }
+        ]
+      }
+    },
+    {
+      "path": "/docs/dokContohX/tables/grid-acuanSatu/columns",
+      "status": 200,
+      "badan": {
+        "items": [
+          {
+            "id": "c-kodeContoh",
+            "type": "column",
+            "href": "https://contoh.invalid/c/c-kodeContoh",
+            "name": "Kode",
+            "format": {
+              "type": "text",
+              "isArray": false
+            },
+            "display": false
+          },
+          {
+            "id": "c-nilaiContoh",
+            "type": "column",
+            "href": "https://contoh.invalid/c/c-nilaiContoh",
+            "name": "Nilai",
+            "format": {
+              "type": "number",
+              "isArray": false
+            },
+            "display": false
+          }
+        ]
+      }
+    },
+    {
+      "path": "/docs/dokContohX/tables/grid-siswaContoh/rows",
+      "status": 200,
+      "badan": {
+        "items": [
+          {
+            "id": "i-barisAlfa",
+            "type": "row",
+            "href": "https://contoh.invalid/r/i-barisAlfa",
+            "name": "baris",
+            "index": 1,
+            "browserLink": "https://contoh.invalid/r/i-barisAlfa",
+            "createdAt": "2026-07-01T01:00:00.000Z",
+            "updatedAt": "2026-11-30T01:00:00.000Z",
+            "values": {
+              "c-namaContoh": "CONTOH SISWA ALFA",
+              "c-kelasContoh": "Kelas X-1",
+              "c-grandContoh": 0.7857142857142857,
+              "c-totalK1Cnt": 0.8333333333333334,
+              "c-persenK1P1": "1,0",
+              "c-persenK1P2": 0.75,
+              "c-catatanAI1": "Catatan rekaan"
+            }
+          },
+          {
+            "id": "i-barisBeta",
+            "type": "row",
+            "href": "https://contoh.invalid/r/i-barisBeta",
+            "name": "baris",
+            "index": 2,
+            "browserLink": "https://contoh.invalid/r/i-barisBeta",
+            "createdAt": "2026-07-01T01:00:00.000Z",
+            "updatedAt": "2026-11-30T01:00:00.000Z",
+            "values": {
+              "c-namaContoh": "CONTOH SISWA BETA",
+              "c-kelasContoh": {
+                "@context": "http://schema.org/",
+                "@type": "StructuredValue",
+                "name": "Kelas X - 2",
+                "url": "https://contoh.invalid/k"
+              },
+              "c-grandContoh": 1,
+              "c-totalK1Cnt": 1,
+              "c-persenK1P1": "0,75",
+              "c-persenK1P2": "",
+              "c-catatanAI1": ""
+            }
+          }
+        ],
+        "nextPageToken": "barisHal2"
+      }
+    },
+    {
+      "path": "/docs/dokContohX/tables/grid-siswaContoh/rows",
+      "query": {
+        "pageToken": "barisHal2"
+      },
+      "status": 200,
+      "badan": {
+        "items": [
+          {
+            "id": "i-barisGama",
+            "type": "row",
+            "href": "https://contoh.invalid/r/i-barisGama",
+            "name": "baris",
+            "index": 3,
+            "browserLink": "https://contoh.invalid/r/i-barisGama",
+            "createdAt": "2026-07-01T01:00:00.000Z",
+            "updatedAt": "2026-11-30T01:00:00.000Z",
+            "values": {
+              "c-namaContoh": "  CONTOH SISWA GAMA ",
+              "c-kelasContoh": [
+                "Kelas X-1"
+              ],
+              "c-grandContoh": null,
+              "c-totalK1Cnt": 0,
+              "c-persenK1P1": [
+                "0,5",
+                null,
+                true
+              ],
+              "c-persenK1P2": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "path": "/docs/dokContohX/tables/grid-acuanSatu/rows",
+      "status": 200,
+      "badan": {
+        "items": [
+          {
+            "id": "i-acuan1",
+            "type": "row",
+            "href": "https://contoh.invalid/r/i-acuan1",
+            "name": "baris",
+            "index": 1,
+            "browserLink": "https://contoh.invalid/r/i-acuan1",
+            "createdAt": "2026-07-01T01:00:00.000Z",
+            "updatedAt": "2026-11-30T01:00:00.000Z",
+            "values": {
+              "c-kodeContoh": "BM",
+              "c-nilaiContoh": 0.25
+            }
+          },
+          {
+            "id": "i-acuan2",
+            "type": "row",
+            "href": "https://contoh.invalid/r/i-acuan2",
+            "name": "baris",
+            "index": 2,
+            "browserLink": "https://contoh.invalid/r/i-acuan2",
+            "createdAt": "2026-07-01T01:00:00.000Z",
+            "updatedAt": "2026-11-30T01:00:00.000Z",
+            "values": {
+              "c-kodeContoh": "KM",
+              "c-nilaiContoh": 1
+            }
+          },
+          {
+            "id": "i-acuan3",
+            "type": "row",
+            "href": "https://contoh.invalid/r/i-acuan3",
+            "name": "baris",
+            "index": 3,
+            "browserLink": "https://contoh.invalid/r/i-acuan3",
+            "createdAt": "2026-07-01T01:00:00.000Z",
+            "updatedAt": "2026-11-30T01:00:00.000Z",
+            "values": {
+              "c-kodeContoh": "NA",
+              "c-nilaiContoh": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "path": "/docs/dokHilang404",
+      "status": 404,
+      "badan": {
+        "statusCode": 404,
+        "statusMessage": "Not Found",
+        "message": "RAHASIA-JANGAN-BOCOR"
+      }
+    },
+    {
+      "path": "/docs/dokTolak401",
+      "status": 401,
+      "badan": {
+        "statusCode": 401,
+        "statusMessage": "Unauthorized",
+        "message": "RAHASIA-JANGAN-BOCOR"
+      }
+    },
+    {
+      "path": "/docs/dokSibuk429",
+      "urutan": [
+        {
+          "status": 429,
+          "header": {
+            "retry-after": "0"
+          },
+          "badan": {
+            "statusCode": 429,
+            "statusMessage": "Too Many Requests",
+            "message": "RAHASIA-JANGAN-BOCOR"
+          }
+        },
+        {
+          "status": 200,
+          "badan": {
+            "id": "dokSibuk429",
+            "type": "doc",
+            "href": "https://coda.io/apis/v1/docs/dokSibuk429",
+            "browserLink": "https://contoh.invalid/d/dokSibuk429",
+            "name": "Dokumen Sibuk (X)",
+            "owner": "pemilik@contoh.invalid",
+            "ownerName": "Pemilik Contoh",
+            "createdAt": "2026-07-01T01:00:00.000Z",
+            "updatedAt": "2026-11-30T08:00:00.000Z",
+            "workspace": {
+              "id": "ws-contoh01",
+              "type": "workspace",
+              "browserLink": "https://contoh.invalid/ws"
+            },
+            "folder": {
+              "id": "fl-rapor2026",
+              "type": "folder"
+            },
+            "workspaceId": "ws-contoh01",
+            "folderId": "fl-rapor2026",
+            "icon": {
+              "name": "x"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "path": "/docs/dokSibuk429/tables",
+      "status": 200,
+      "badan": {
+        "items": [
+          {
+            "id": "grid-sibukSatu",
+            "type": "table",
+            "tableType": "table",
+            "href": "https://contoh.invalid/t/grid-sibukSatu",
+            "browserLink": "https://contoh.invalid/t/grid-sibukSatu",
+            "name": "Tabel Sibuk Contoh",
+            "parent": {
+              "id": "canvas-sibuk1",
+              "type": "page",
+              "name": "Halaman Sibuk"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "path": "/docs/dokSibuk429/tables/grid-sibukSatu",
+      "status": 200,
+      "badan": {
+        "id": "grid-sibukSatu",
+        "type": "table",
+        "tableType": "table",
+        "href": "https://contoh.invalid/t/grid-sibukSatu",
+        "browserLink": "https://contoh.invalid/t/grid-sibukSatu",
+        "name": "Tabel Sibuk Contoh",
+        "parent": {
+          "id": "canvas-sibuk1",
+          "type": "page",
+          "name": "Halaman Sibuk"
+        },
+        "rowCount": 2,
+        "sorts": [],
+        "layout": "default",
+        "createdAt": "2026-07-01T01:00:00.000Z",
+        "updatedAt": "2026-11-30T01:00:00.000Z",
+        "viewId": null
+      }
+    },
+    {
+      "path": "/docs/dokSibuk429/tables/grid-sibukSatu/columns",
+      "urutan": [
+        {
+          "status": 503,
+          "badan": {
+            "statusCode": 503,
+            "statusMessage": "Service Unavailable",
+            "message": "RAHASIA-JANGAN-BOCOR"
+          }
+        },
+        {
+          "status": 200,
+          "badan": {
+            "items": [
+              {
+                "id": "c-sibukNama",
+                "type": "column",
+                "href": "https://contoh.invalid/c/c-sibukNama",
+                "name": "Nama Contoh",
+                "format": {
+                  "type": "text",
+                  "isArray": false
+                },
+                "display": true
+              },
+              {
+                "id": "c-sibukNilai",
+                "type": "column",
+                "href": "https://contoh.invalid/c/c-sibukNilai",
+                "name": "Nilai Contoh",
+                "format": {
+                  "type": "percent",
+                  "isArray": false
+                },
+                "calculated": true,
+                "formula": "thisRow.[Skor]/4",
+                "display": false
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "path": "/docs/dokSelalu429",
+      "status": 429,
+      "header": {
+        "retry-after": "0"
+      },
+      "badan": {
+        "statusCode": 429,
+        "message": "RAHASIA-JANGAN-BOCOR"
+      }
+    },
+    {
+      "path": "/docs/dokRusak500",
+      "status": 500,
+      "badan": "RAHASIA-JANGAN-BOCOR"
+    },
+    {
+      "path": "/docs/dokPindah302",
+      "status": 302,
+      "header": {
+        "location": "https://host-lain.invalid/apis/v1/docs/x"
+      },
+      "badan": ""
+    },
+    {
+      "path": "/docs/dokBukanJson",
+      "status": 200,
+      "badan": "<html>RAHASIA-JANGAN-BOCOR</html>",
+      "mentah": true
+    }
+  ]
+}

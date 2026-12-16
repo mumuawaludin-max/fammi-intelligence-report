@@ -1,0 +1,229 @@
+{
+  "catatan": "Keluaran Edge Function nir-superhuman untuk rekaman api-superhuman.json (sintetis). Ditulis ulang oleh index.test.ts dengan NIR_TULIS_REKAMAN=1; uji Deno memastikan isinya masih sama dengan keluaran fungsi.",
+  "daftar-folder": {
+    "ok": true,
+    "folder": [
+      {
+        "id": "fl-rapor2026",
+        "nama": "Rapor Karakter Contoh"
+      }
+    ]
+  },
+  "daftar-dokumen": {
+    "ok": true,
+    "dokumen": [
+      {
+        "id": "dokContohX",
+        "judul": "Penilaian Karakter Contoh (X)",
+        "diperbarui_pada": "2026-11-30T08:00:00.000Z"
+      },
+      {
+        "id": "dokContohXI",
+        "judul": "Penilaian Karakter Contoh (XI)",
+        "diperbarui_pada": "2026-11-29T08:00:00.000Z"
+      }
+    ]
+  },
+  "struktur-dokumen": {
+    "ok": true,
+    "dokumen": {
+      "id": "dokContohX",
+      "judul": "Penilaian Karakter Contoh (X)"
+    },
+    "tabel": [
+      {
+        "id": "grid-siswaContoh",
+        "nama": "Approval Individu",
+        "jenis": "tabel",
+        "induk_id": null,
+        "jumlah_baris": 3,
+        "kolom": [
+          {
+            "id": "c-namaContoh",
+            "nama": "Nama",
+            "format": "text",
+            "formula": null,
+            "teks_kaya": false
+          },
+          {
+            "id": "c-kelasContoh",
+            "nama": "Kelas",
+            "format": "text",
+            "formula": null,
+            "teks_kaya": false
+          },
+          {
+            "id": "c-grandContoh",
+            "nama": "GRAND PERSEN",
+            "format": "percent",
+            "formula": "Average(thisRow.[TOTAL K1 PERSEN], thisRow.[TOTAL K2 PERSEN])",
+            "teks_kaya": false
+          },
+          {
+            "id": "c-totalK1Cnt",
+            "nama": "TOTAL K1 PERSEN",
+            "format": "percent",
+            "formula": "If(thisRow.K1P1=0, 0.0, [Nilai Karakter].Nth(2).Nth(thisRow.K1P1))",
+            "teks_kaya": false
+          },
+          {
+            "id": "c-persenK1P1",
+            "nama": "PERSENK1P1",
+            "format": "number",
+            "formula": "Concatenate(\"Résiliensi\", \" · \", \"Inisiatif\")",
+            "teks_kaya": false
+          },
+          {
+            "id": "c-persenK1P2",
+            "nama": "PERSENK1P2",
+            "format": "number",
+            "formula": null,
+            "teks_kaya": false
+          },
+          {
+            "id": "c-catatanAI1",
+            "nama": "Catatan AI",
+            "format": "canvas",
+            "formula": null,
+            "teks_kaya": true
+          }
+        ]
+      },
+      {
+        "id": "table-viewContoh",
+        "nama": "Data Siswa untuk Guru",
+        "jenis": "view",
+        "induk_id": "grid-siswaContoh",
+        "jumlah_baris": 3,
+        "kolom": [
+          {
+            "id": "c-namaContoh",
+            "nama": "Nama",
+            "format": "text",
+            "formula": null,
+            "teks_kaya": false
+          },
+          {
+            "id": "c-kelasContoh",
+            "nama": "Kelas",
+            "format": "text",
+            "formula": null,
+            "teks_kaya": false
+          },
+          {
+            "id": "c-grandContoh",
+            "nama": "GRAND PERSEN",
+            "format": "percent",
+            "formula": "Average(thisRow.[TOTAL K1 PERSEN], thisRow.[TOTAL K2 PERSEN])",
+            "teks_kaya": false
+          }
+        ]
+      },
+      {
+        "id": "grid-acuanSatu",
+        "nama": "Nilai Contoh",
+        "jenis": "tabel",
+        "induk_id": null,
+        "jumlah_baris": 3,
+        "kolom": [
+          {
+            "id": "c-kodeContoh",
+            "nama": "Kode",
+            "format": "text",
+            "formula": null,
+            "teks_kaya": false
+          },
+          {
+            "id": "c-nilaiContoh",
+            "nama": "Nilai",
+            "format": "number",
+            "formula": null,
+            "teks_kaya": false
+          }
+        ]
+      }
+    ]
+  },
+  "tarik-baris": {
+    "ok": true,
+    "baris": [
+      {
+        "id": "i-barisAlfa",
+        "nilai": {
+          "c-namaContoh": "CONTOH SISWA ALFA",
+          "c-kelasContoh": "Kelas X-1",
+          "c-grandContoh": 0.7857142857142857,
+          "c-persenK1P1": "1,0",
+          "c-persenK1P2": 0.75
+        }
+      },
+      {
+        "id": "i-barisBeta",
+        "nilai": {
+          "c-namaContoh": "CONTOH SISWA BETA",
+          "c-kelasContoh": "Kelas X - 2",
+          "c-grandContoh": 1,
+          "c-persenK1P1": "0,75",
+          "c-persenK1P2": ""
+        }
+      }
+    ],
+    "token_halaman_berikut": "barisHal2"
+  },
+  "tarik-baris-hal2": {
+    "ok": true,
+    "baris": [
+      {
+        "id": "i-barisGama",
+        "nilai": {
+          "c-namaContoh": "  CONTOH SISWA GAMA ",
+          "c-kelasContoh": [
+            "Kelas X-1"
+          ],
+          "c-grandContoh": null,
+          "c-persenK1P1": [
+            "0,5",
+            "true"
+          ],
+          "c-persenK1P2": 0
+        }
+      }
+    ],
+    "token_halaman_berikut": null
+  },
+  "sidik-formula": {
+    "ok": true,
+    "algoritma": "sha256",
+    "normalisasi": "hapus_semua_spasi",
+    "kolom": {
+      "c-grandContoh": {
+        "sha256": "995e76a116c6d851831448a0c56d283a1b9aaca6143b9b8ee2b63d9ff6382dfd",
+        "ada_formula": true
+      },
+      "c-totalK1Cnt": {
+        "sha256": "9dcfd16e96f4b26b27af21b5a9d3df550a973ce93a6e740b9345a016db32db11",
+        "ada_formula": true
+      },
+      "c-persenK1P2": {
+        "sha256": null,
+        "ada_formula": false
+      },
+      "c-namaContoh": {
+        "sha256": null,
+        "ada_formula": false
+      }
+    },
+    "tabel_acuan": [
+      {
+        "tabel_id": "grid-acuanSatu",
+        "nama": "Nilai Contoh",
+        "sha256": "fa01d9ae684768f59c0617d2ff393c1d07b22b212dca65aa31adb3a0f56e91a9",
+        "jumlah_baris": 3,
+        "kolom_ids": [
+          "c-kodeContoh",
+          "c-nilaiContoh"
+        ]
+      }
+    ]
+  }
+}

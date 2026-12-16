@@ -1,0 +1,10 @@
+{
+  "keterangan": "Kelengkapan periode dalam bentuk tunggal (keputusan gerbang 1 butir C5): isian periode (label, tempat, tanggal, kepala sekolah) dan wali kelas per kelas. Untuk template Telkom bentuk ini adalah keluaran bacaKelengkapan dari sheet KELENGKAPAN PDF (lihat vektor-uji.json bagian kelengkapan_xlsx), sudah Title Case. Label periode diisi admin. Semua nama fiktif. Kelas X - 2 sengaja tidak punya siswa.",
+  "periode": { "label": "November 2026", "tempat": "Bandung", "tanggal": "23 Desember 2026", "kepala_sekolah": "Hj. Sri Contoh, M.Pd." },
+  "kelas": [
+    { "kunci": "X|1", "label": "Kelas X - 1", "wali_kelas": "Ratna Fiktif, S.Pd." },
+    { "kunci": "X|2", "label": "Kelas X - 2", "wali_kelas": "Dodi Karangan, S.Pd." },
+    { "kunci": "X|10", "label": "Kelas X - 10", "wali_kelas": "Budi Rekaan, s.pd." },
+    { "kunci": "XI|MIGEO|1", "label": "Kelas XI - MIGEO - 1", "wali_kelas": "Citra Karangan, S.Si." }
+  ]
+}

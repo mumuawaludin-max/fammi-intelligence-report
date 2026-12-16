@@ -1,0 +1,328 @@
+{
+  "catatan": "Vektor sintetis bersama untuk lib/superhuman/sidik.js dan Edge Function nir-superhuman. Jangan diubah tanpa mengubah kedua implementasi.",
+  "formula": [
+    {
+      "teks": "Average(thisRow.[TOTAL K1 PERSEN], thisRow.[TOTAL K2 PERSEN])",
+      "sha256": "995e76a116c6d851831448a0c56d283a1b9aaca6143b9b8ee2b63d9ff6382dfd"
+    },
+    {
+      "teks": "Average( thisRow.[TOTAL K1 PERSEN],\n  thisRow.[TOTAL K2 PERSEN] )",
+      "sha256": "995e76a116c6d851831448a0c56d283a1b9aaca6143b9b8ee2b63d9ff6382dfd"
+    },
+    {
+      "teks": "If(thisRow.K1P1=0, 0.0, [Nilai Karakter].Nth(2).Nth(thisRow.K1P1))",
+      "sha256": "9dcfd16e96f4b26b27af21b5a9d3df550a973ce93a6e740b9345a016db32db11"
+    },
+    {
+      "teks": "Concatenate(\"Résiliensi\", \" · \", \"Inisiatif\")",
+      "sha256": "9b4a0a632eaaf4c4d1d0c5b6bddb43ba5924f4b56e48a1f15b82f95d6b073dfc"
+    },
+    {
+      "teks": "",
+      "sha256": null
+    },
+    {
+      "teks": "   ",
+      "sha256": null
+    }
+  ],
+  "keTeks": [
+    {
+      "masukan": null,
+      "keluaran": ""
+    },
+    {
+      "masukan": "Kelas X-1",
+      "keluaran": "Kelas X-1"
+    },
+    {
+      "masukan": 0.75,
+      "keluaran": "0.75"
+    },
+    {
+      "masukan": 1,
+      "keluaran": "1"
+    },
+    {
+      "masukan": true,
+      "keluaran": "true"
+    },
+    {
+      "masukan": false,
+      "keluaran": "false"
+    },
+    {
+      "masukan": [
+        "a",
+        "b"
+      ],
+      "keluaran": "a, b"
+    },
+    {
+      "masukan": [
+        "a",
+        null,
+        2,
+        true
+      ],
+      "keluaran": "a, 2, true"
+    },
+    {
+      "masukan": [],
+      "keluaran": ""
+    },
+    {
+      "masukan": {
+        "@type": "WebPage",
+        "name": "Kelas X - 1",
+        "url": "https://contoh.invalid/x"
+      },
+      "keluaran": "Kelas X - 1"
+    },
+    {
+      "masukan": {
+        "@type": "Person",
+        "name": "Wali Contoh",
+        "email": "wali@contoh.invalid"
+      },
+      "keluaran": "Wali Contoh"
+    },
+    {
+      "masukan": {
+        "@type": "MonetaryAmount",
+        "currency": "IDR",
+        "amount": 5000
+      },
+      "keluaran": "IDR 5000"
+    },
+    {
+      "masukan": [
+        {
+          "@type": "StructuredValue",
+          "name": "XI MIGEO 2"
+        }
+      ],
+      "keluaran": "XI MIGEO 2"
+    },
+    {
+      "masukan": [
+        [
+          "x",
+          "y"
+        ],
+        "z"
+      ],
+      "keluaran": "x, y, z"
+    },
+    {
+      "masukan": "1,0",
+      "keluaran": "1,0"
+    },
+    {
+      "masukan": "78.5714%",
+      "keluaran": "78.5714%"
+    },
+    {
+      "masukan": "",
+      "keluaran": ""
+    }
+  ],
+  "nilaiSederhana": [
+    {
+      "masukan": null,
+      "keluaran": null
+    },
+    {
+      "masukan": "Kelas X-1",
+      "keluaran": "Kelas X-1"
+    },
+    {
+      "masukan": 0.75,
+      "keluaran": 0.75
+    },
+    {
+      "masukan": 1,
+      "keluaran": 1
+    },
+    {
+      "masukan": true,
+      "keluaran": true
+    },
+    {
+      "masukan": false,
+      "keluaran": false
+    },
+    {
+      "masukan": [
+        "a",
+        "b"
+      ],
+      "keluaran": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "masukan": [
+        "a",
+        null,
+        2,
+        true
+      ],
+      "keluaran": [
+        "a",
+        2,
+        "true"
+      ]
+    },
+    {
+      "masukan": [],
+      "keluaran": []
+    },
+    {
+      "masukan": {
+        "@type": "WebPage",
+        "name": "Kelas X - 1",
+        "url": "https://contoh.invalid/x"
+      },
+      "keluaran": "Kelas X - 1"
+    },
+    {
+      "masukan": {
+        "@type": "Person",
+        "name": "Wali Contoh",
+        "email": "wali@contoh.invalid"
+      },
+      "keluaran": "Wali Contoh"
+    },
+    {
+      "masukan": {
+        "@type": "MonetaryAmount",
+        "currency": "IDR",
+        "amount": 5000
+      },
+      "keluaran": "IDR 5000"
+    },
+    {
+      "masukan": [
+        {
+          "@type": "StructuredValue",
+          "name": "XI MIGEO 2"
+        }
+      ],
+      "keluaran": [
+        "XI MIGEO 2"
+      ]
+    },
+    {
+      "masukan": [
+        [
+          "x",
+          "y"
+        ],
+        "z"
+      ],
+      "keluaran": [
+        "x, y",
+        "z"
+      ]
+    },
+    {
+      "masukan": "1,0",
+      "keluaran": "1,0"
+    },
+    {
+      "masukan": "78.5714%",
+      "keluaran": "78.5714%"
+    },
+    {
+      "masukan": "",
+      "keluaran": ""
+    }
+  ],
+  "tabel_acuan": [
+    {
+      "tabel_id": "grid-acuanSatu",
+      "nama": "Nilai Contoh",
+      "kolom_ids": [
+        "c-kodeContoh",
+        "c-nilaiContoh"
+      ],
+      "baris": [
+        {
+          "c-kodeContoh": "BM",
+          "c-nilaiContoh": 0.25
+        },
+        {
+          "c-kodeContoh": "KM",
+          "c-nilaiContoh": 1
+        },
+        {
+          "c-kodeContoh": "NA",
+          "c-nilaiContoh": 0
+        }
+      ],
+      "hasil": {
+        "tabel_id": "grid-acuanSatu",
+        "nama": "Nilai Contoh",
+        "sha256": "fa01d9ae684768f59c0617d2ff393c1d07b22b212dca65aa31adb3a0f56e91a9",
+        "jumlah_baris": 3,
+        "kolom_ids": [
+          "c-kodeContoh",
+          "c-nilaiContoh"
+        ]
+      }
+    },
+    {
+      "tabel_id": "grid-acuanDua",
+      "nama": "Larik Contoh",
+      "kolom_ids": [
+        "c-larikContoh",
+        "c-hilangContoh"
+      ],
+      "baris": [
+        {
+          "c-larikContoh": [
+            0.25,
+            0.5,
+            0.75,
+            1
+          ]
+        },
+        {
+          "c-larikContoh": {
+            "@type": "StructuredValue",
+            "name": "Belum Muncul"
+          }
+        }
+      ],
+      "hasil": {
+        "tabel_id": "grid-acuanDua",
+        "nama": "Larik Contoh",
+        "sha256": "6175ec7348e632bbcecffcd8ab6ce3d73970313ffc2c5ce7a827efa6fe8563e3",
+        "jumlah_baris": 2,
+        "kolom_ids": [
+          "c-larikContoh",
+          "c-hilangContoh"
+        ]
+      }
+    },
+    {
+      "tabel_id": "grid-acuanKosong",
+      "nama": "Kosong",
+      "kolom_ids": [
+        "c-apaSajaX"
+      ],
+      "baris": [],
+      "hasil": {
+        "tabel_id": "grid-acuanKosong",
+        "nama": "Kosong",
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "jumlah_baris": 0,
+        "kolom_ids": [
+          "c-apaSajaX"
+        ]
+      }
+    }
+  ]
+}

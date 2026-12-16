@@ -1,0 +1,8 @@
+{
+  "keterangan": "Kelengkapan periode dalam bentuk tunggal (keputusan gerbang 1 butir C5), diisi admin di CMS saat memulai draf (jalur cms). Semua nama fiktif.",
+  "periode": { "label": "Semester Ganjil 2026/2027", "tempat": "Bogor", "tanggal": "20 Desember 2026", "kepala_sekolah": "Hj. Nani Rekaan, S.Pd." },
+  "kelas": [
+    { "kunci": "8|ABU|BAKAR", "label": "Kelas 8 Abu Bakar", "wali_kelas": "Yusuf Fiktif, S.Pd." },
+    { "kunci": "8|UMAR", "label": "Kelas 8 Umar", "wali_kelas": "Rina Contoh, S.Pd." }
+  ]
+}

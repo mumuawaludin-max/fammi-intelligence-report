@@ -1,0 +1,196 @@
+{
+  "skema": "nir-template/1",
+  "kode": "variasi-b-enam-karakter",
+  "nama": "Variasi B: 6 karakter, satu karakter berindikator 1, skala 3 tingkat, nilai dihitung mesin",
+  "versi": 1,
+  "catatan": "Template sintetis untuk uji. Sumber tidak punya kolom nilai akhir maupun nilai karakter, jadi keduanya dihitung mesin (rata_indikator lalu rata_karakter). Sel berisi kode tingkat, bukan angka.",
+  "sumber": {
+    "jalur": ["csv"],
+    "tabel_siswa": null,
+    "kolom": {
+      "nama": { "id": null, "judul": "Nama Lengkap" },
+      "kelas": { "id": null, "judul": "Kelas" },
+      "jenjang": { "id": null, "judul": "Jenjang" },
+      "nilai_akhir": null,
+      "karakter": {},
+      "indikator": {
+        "REL1": { "id": null, "judul": "REL1" },
+        "REL2": { "id": null, "judul": "REL2" },
+        "REL3": { "id": null, "judul": "REL3" },
+        "MAN1": { "id": null, "judul": "MAN1" },
+        "MAN2": { "id": null, "judul": "MAN2" },
+        "GR1": { "id": null, "judul": "GR1" },
+        "GR2": { "id": null, "judul": "GR2" },
+        "GR3": { "id": null, "judul": "GR3" },
+        "INT1": { "id": null, "judul": "INT1" },
+        "NK1": { "id": null, "judul": "NK1" },
+        "NK2": { "id": null, "judul": "NK2" },
+        "KR1": { "id": null, "judul": "KR1" },
+        "KR2": { "id": null, "judul": "KR2" }
+      }
+    },
+    "format_nilai": "kode_tingkat",
+    "jenjang": {
+      "cara": "kolom",
+      "pola": [],
+      "urutan": "alami"
+    },
+    "kelas": {
+      "buang_teks": [],
+      "pemisah": "[\\s\\-]+",
+      "sinonim": {},
+      "huruf_besar": true,
+      "token_pertama_wajib_jenjang": true
+    },
+    "nama_siswa": {
+      "kunci": ["trim", "spasi_tunggal", "huruf_besar", "apostrof_lurus"],
+      "tampil": "title_case"
+    },
+    "kelengkapan": { "jalur": "cms" },
+    "tindak_lanjut": { "jalur": "cms", "cocok_indikator": "kode" },
+    "tabel_setup": null
+  },
+  "instrumen": {
+    "karakter": [
+      {
+        "kode": "REL", "nama": "Religius", "nama_sumber": "Religius",
+        "indikator": [
+          { "kode": "REL1", "teks": "Berdoa sebelum dan sesudah belajar." },
+          { "kode": "REL2", "teks": "Mengikuti ibadah bersama dengan tertib." },
+          { "kode": "REL3", "teks": "Menghormati teman yang berbeda keyakinan." }
+        ]
+      },
+      {
+        "kode": "MAN", "nama": "Mandiri", "nama_sumber": "Mandiri",
+        "indikator": [
+          { "kode": "MAN1", "teks": "Menyiapkan perlengkapan belajar sendiri." },
+          { "kode": "MAN2", "teks": "Mencari jalan keluar sebelum meminta bantuan." }
+        ]
+      },
+      {
+        "kode": "GR", "nama": "Gotong Royong", "nama_sumber": "Gotong Royong",
+        "indikator": [
+          { "kode": "GR1", "teks": "Membantu teman membereskan kelas." },
+          { "kode": "GR2", "teks": "Berbagi tugas secara adil dalam kelompok." },
+          { "kode": "GR3", "teks": "Ikut serta dalam kegiatan kebersihan bersama." }
+        ]
+      },
+      {
+        "kode": "INT", "nama": "Integritas", "nama_sumber": "Integritas",
+        "indikator": [
+          { "kode": "INT1", "teks": "Mengerjakan ujian tanpa mencontek." }
+        ]
+      },
+      {
+        "kode": "NK", "nama": "Nalar Kritis", "nama_sumber": "Nalar Kritis",
+        "indikator": [
+          { "kode": "NK1", "teks": "Mengajukan pertanyaan saat belum paham." },
+          { "kode": "NK2", "teks": "Memeriksa kebenaran informasi sebelum menyebarkannya." }
+        ]
+      },
+      {
+        "kode": "KR", "nama": "Kreatif", "nama_sumber": "Kreatif",
+        "indikator": [
+          { "kode": "KR1", "teks": "Membuat karya dengan cara sendiri." },
+          { "kode": "KR2", "teks": "Menawarkan ide baru untuk kegiatan kelas." }
+        ]
+      }
+    ]
+  },
+  "skala": {
+    "jenis": "diskret",
+    "toleransi": 0.005,
+    "sel_kosong": "belum_dinilai",
+    "tingkat": [
+      { "kode": "membudaya", "nilai": 1, "kode_sel": "M", "label": "Membudaya", "label_sumber": null, "warna": "hijau", "tercapai": true, "perlu_perhatian": false, "belum_dinilai": false, "keterangan": "Muncul terus-menerus · tercapai" },
+      { "kode": "berkembang", "nilai": 0.6, "kode_sel": "B", "label": "Berkembang", "label_sumber": null, "warna": "ungu", "tercapai": false, "perlu_perhatian": false, "belum_dinilai": false, "keterangan": "Mulai sering muncul · belum tercapai" },
+      { "kode": "mulai_berkembang", "nilai": 0.2, "kode_sel": "MB", "label": "Mulai Berkembang", "label_sumber": null, "warna": "merah", "tercapai": false, "perlu_perhatian": true, "belum_dinilai": false, "keterangan": "Baru sesekali muncul · perlu perhatian" },
+      { "kode": "belum_dinilai", "nilai": null, "kode_sel": "", "label": "Belum Dinilai", "label_sumber": null, "warna": "abu", "tercapai": false, "perlu_perhatian": false, "belum_dinilai": true, "keterangan": null }
+    ]
+  },
+  "aturan": {
+    "nilai_akhir": { "cara": "rata_karakter" },
+    "nilai_karakter": { "cara": "rata_indikator" },
+    "belum_dinilai_dalam_rata": "abaikan",
+    "cek_silang": { "aktif": false, "toleransi": 0.0001 },
+    "ambang_tercapai_karakter": 0.8,
+    "badge": {
+      "perlu_perhatian_di_bawah_persen": 70,
+      "terbaik": "persen_tampil_tertinggi_kelas",
+      "belum_lengkap": "ada_indikator_belum_dinilai"
+    },
+    "ambang_warna_bar_dashboard": 70,
+    "top_n": 3,
+    "maks_perlu_perhatian_pdf": 3,
+    "berita_baik": { "cara": "indikator_tertinggi_karakter_teratas" },
+    "berita_baik_wajib_tercapai": false,
+    "pemecah_seri": "urutan_instrumen",
+    "urutan_perlu_perhatian": "nilai_naik",
+    "urutan_siswa": "nama_tampil_codepoint",
+    "pembulatan": { "cara": "half_up", "desimal_persen": 0, "desimal_rata_kelas": 2, "pemisah_desimal": "," },
+    "tahan_pdf": { "proporsi_dinilai_kurang_dari": 0.5, "tanpa_nilai_akhir": true, "manual": true },
+    "per_halaman_dashboard": 20
+  },
+  "tindak_lanjut": {
+    "aktif": true,
+    "kunci": ["indikator", "kategori"],
+    "untuk": "perlu_perhatian",
+    "jumlah_tahap": 1,
+    "wajib_disetujui": true
+  },
+  "tampilan": {
+    "judul_pdf": "Laporan Profil Pelajar",
+    "judul_web": "Rapor Profil Pelajar",
+    "sapaan": "Ananda",
+    "label": {
+      "pencapaian": "Pencapaian Profil",
+      "pencapaian_web_ket": "Pencapaian profil {sapaan}",
+      "tercapai": "Tercapai",
+      "belum_tercapai": "Belum Tercapai",
+      "sudah_tercapai": "Sudah Tercapai",
+      "perlu_perhatian": "Perlu Perhatian",
+      "x_dari_n_karakter": "{x} dari {n} Dimensi",
+      "x_dari_n_indikator": "{x} dari {n} Indikator",
+      "n_indikator": "{n} indikator",
+      "berita_baik": "Berita Baik",
+      "top_karakter": "Top {n} Dimensi Terbaik",
+      "perlu_perhatian_pdf": "Perilaku yang Paling Perlu Perhatian",
+      "perlu_perhatian_web": "Perilaku yang Perlu Perhatian",
+      "perlu_perhatian_kosong": "Belum ada indikator yang perlu perhatian.",
+      "pembuka_tindak_lanjut": "Lakukan tindak lanjut berikut di rumah.",
+      "ringkas_tindak_lanjut": "Tindak lanjut {n} tahap",
+      "tahap": "Tahap {n}",
+      "lihat_tindak_lanjut": "Lihat tindak lanjut",
+      "arti_penilaian": "Arti Penilaian",
+      "keterangan_periode": "Penilaian wali kelas periode {periode} · {tempat}, {tanggal}",
+      "scan_qr": "Scan QR",
+      "scan_qr_sub": "Untuk melihat rapor lebih lengkap",
+      "qr_menyusul": "QR menyusul",
+      "ttd_orang_tua": "Orang Tua / Wali",
+      "ttd_wali_kelas": "Wali Kelas",
+      "ttd_kepala_sekolah": "Kepala Sekolah",
+      "badge_terbaik": "Terbaik",
+      "badge_perlu_perhatian": "Perlu Perhatian",
+      "badge_belum_lengkap": "Belum Lengkap",
+      "pdf_ditahan": "PDF Ditahan",
+      "total_siswa": "Total Siswa",
+      "rata_rata": "Rata-Rata Nilai",
+      "nilai_belum_dinilai": "Belum Dinilai"
+    },
+    "berita_baik_kalimat": "Di periode ini perilaku {sapaan} yang perlu dipertahankan yaitu {indikator}.",
+    "berita_baik_olah_teks": ["huruf_pertama_kecil", "buang_titik_akhir"],
+    "berita_baik_belum_dinilai": "Penilaian {sapaan} pada periode ini belum lengkap.",
+    "berita_baik_tidak_ada": "Penilaian {sapaan} pada periode ini belum lengkap.",
+    "format_kelas": "{kelas} - {sekolah}",
+    "nama_berkas_pdf": "Laporan Profil {nama}.pdf",
+    "pesan_wa_bawaan": "Yth. orang tua ananda [NAMA_SISWA], rapor profil pelajar dapat dibuka di [LINK_LAPORAN]. Terima kasih.",
+    "placeholder_wa_wajib": ["[NAMA_SISWA]", "[LINK_LAPORAN]"]
+  },
+  "sidik_formula": {
+    "algoritma": "sha256",
+    "normalisasi": "hapus_semua_spasi",
+    "diambil_dari": null,
+    "kolom": {},
+    "tabel_acuan": []
+  }
+}

@@ -1,0 +1,484 @@
+{
+  "keterangan": "Vektor uji satuan untuk kasus tepi yang tidak tercakup fixture dataset (analisis.md bagian 4 dan 5.5). Semua nama fiktif. Kode isu memakai format kode:detail, cara membacanya di analisis.md bagian 5.2.",
+  "baca_nilai": {
+    "kasus": [15, 16],
+    "fungsi": "pembaca nilai sel (analisis.md 1.5); hasil pecahan 0..1, null untuk sel kosong, atau galat:<kode>",
+    "vektor": [
+      { "format": "otomatis", "teks": "1", "harapan": 1 },
+      { "format": "persen_0_100", "teks": "1", "harapan": 0.01 },
+      { "format": "otomatis", "teks": "75", "harapan": 0.75 },
+      { "format": "otomatis", "teks": "0,75", "harapan": 0.75 },
+      { "format": "otomatis", "teks": "75%", "harapan": 0.75 },
+      { "format": "otomatis", "teks": "0.75", "harapan": 0.75 },
+      { "format": "otomatis", "teks": "1,0", "harapan": 1 },
+      { "format": "otomatis", "teks": "1.0", "harapan": 1 },
+      { "format": "otomatis", "teks": "100%", "harapan": 1 },
+      { "format": "otomatis", "teks": "78.5714%", "harapan": 0.785714 },
+      { "format": "otomatis", "teks": " 0,50 ", "harapan": 0.5 },
+      { "format": "otomatis", "teks": "0", "harapan": 0 },
+      { "format": "otomatis", "teks": "", "harapan": null },
+      { "format": "otomatis", "teks": "   ", "harapan": null },
+      { "format": "otomatis", "teks": "abc", "harapan": "galat:nilai_tak_terbaca" },
+      { "format": "otomatis", "teks": "-0,25", "harapan": "galat:nilai_di_luar_skala" },
+      { "format": "otomatis", "teks": "150%", "harapan": "galat:nilai_di_luar_skala" },
+      { "format": "persen_0_100", "teks": "85", "harapan": 0.85 },
+      { "format": "persen_0_100", "teks": "28.5", "harapan": 0.285 },
+      { "format": "persen_0_100", "teks": "101", "harapan": "galat:nilai_di_luar_skala" },
+      { "format": "kode_tingkat", "template": "template-variasi-b.json", "teks": "M", "harapan": 1 },
+      { "format": "kode_tingkat", "template": "template-variasi-b.json", "teks": " mb ", "harapan": 0.2 },
+      { "format": "kode_tingkat", "template": "template-variasi-b.json", "teks": "", "harapan": null },
+      { "format": "kode_tingkat", "template": "template-variasi-b.json", "teks": "X", "harapan": "galat:nilai_tak_terbaca" }
+    ]
+  },
+  "tingkat_skala": {
+    "kasus": [6, 30],
+    "fungsi": "pemilihan tingkat skala dari nilai pecahan (analisis.md 2.4); harapan kode tingkat atau galat:<kode>",
+    "vektor": [
+      { "template": "template-telkom.json", "nilai": 1, "harapan": "konsisten" },
+      { "template": "template-telkom.json", "nilai": 0.75, "harapan": "sering" },
+      { "template": "template-telkom.json", "nilai": 0.7549, "harapan": "sering" },
+      { "template": "template-telkom.json", "nilai": 0.6, "harapan": "galat:nilai_di_luar_skala" },
+      { "template": "template-telkom.json", "nilai": 0.756, "harapan": "galat:nilai_di_luar_skala" },
+      { "template": "template-telkom.json", "nilai": 0.015, "harapan": "galat:nilai_di_luar_skala" },
+      { "template": "template-telkom.json", "nilai": 0, "harapan": "belum_dinilai" },
+      { "template": "template-variasi-a.json", "nilai": 1, "harapan": "sangat_baik" },
+      { "template": "template-variasi-a.json", "nilai": 0.85, "harapan": "sangat_baik" },
+      { "template": "template-variasi-a.json", "nilai": 0.8499, "harapan": "baik" },
+      { "template": "template-variasi-a.json", "nilai": 0.7, "harapan": "baik" },
+      { "template": "template-variasi-a.json", "nilai": 0.55, "harapan": "cukup" },
+      { "template": "template-variasi-a.json", "nilai": 0.4, "harapan": "kurang" },
+      { "template": "template-variasi-a.json", "nilai": 0.3999, "harapan": "sangat_kurang" },
+      { "template": "template-variasi-a.json", "nilai": 0, "harapan": "sangat_kurang" }
+    ]
+  },
+  "pembulatan": {
+    "kasus": [6, 7],
+    "fungsi": "persen tampil (desimal 0) dan rata-rata kelas (desimal 2), half-up dari nilai pecahan",
+    "vektor": [
+      { "nilai": 0.285, "desimal": 0, "harapan": 29 },
+      { "nilai": 0.575, "desimal": 0, "harapan": 58 },
+      { "nilai": 0.845, "desimal": 0, "harapan": 85 },
+      { "nilai": 0.875, "desimal": 0, "harapan": 88 },
+      { "nilai": 0.625, "desimal": 0, "harapan": 63 },
+      { "nilai": 0.797619, "desimal": 0, "harapan": 80 },
+      { "nilai": 0.995, "desimal": 0, "harapan": 100 },
+      { "nilai": 0.005, "desimal": 0, "harapan": 1 },
+      { "nilai": 0.0049, "desimal": 0, "harapan": 0 },
+      { "nilai": 0.81625, "desimal": 2, "harapan": 81.63, "catatan": "rata-rata 0,8; 0,81; 0,82; 0,835. round() Python memberi 81,62" },
+      { "nilai": 0.836212, "desimal": 2, "harapan": 83.62 },
+      { "nilai": 0.64881, "desimal": 2, "harapan": 64.88 }
+    ]
+  },
+  "kunci_kelas": {
+    "kasus": [9, 10, 11],
+    "fungsi": "kunciKelas(teks, template.sumber.kelas)",
+    "vektor": [
+      { "template": "template-telkom.json", "teks": "Kelas X-1", "harapan": "X|1" },
+      { "template": "template-telkom.json", "teks": "Kelas X-10", "harapan": "X|10" },
+      { "template": "template-telkom.json", "teks": "Kelas X - 10 - SMA Telkom Bandung", "harapan": "X|10" },
+      { "template": "template-telkom.json", "teks": "Kelas XI MIGO 1", "harapan": "XI|MIGEO|1" },
+      { "template": "template-telkom.json", "teks": "Kelas XI - MIGEO - 1 - SMA Telkom Bandung", "harapan": "XI|MIGEO|1" },
+      { "template": "template-telkom.json", "teks": "  Kelas  XII-MISOS 3 ", "harapan": "XII|MISOS|3" },
+      { "template": "template-variasi-a.json", "teks": " 7B ", "harapan": "7B" },
+      { "template": "template-variasi-b.json", "teks": "8  Umar", "harapan": "8|UMAR" },
+      { "template": "template-variasi-b.json", "teks": "8 Abu Bakar", "harapan": "8|ABU|BAKAR" }
+    ]
+  },
+  "kunci_nama": {
+    "kasus": [13, 23],
+    "fungsi": "kunciNama(teks)",
+    "vektor": [
+      { "teks": "Syifa Nur’aini", "harapan": "SYIFA NUR'AINI" },
+      { "teks": "SYIFA NUR‘AINI", "harapan": "SYIFA NUR'AINI" },
+      { "teks": "  budi   s. hartono ", "harapan": "BUDI S. HARTONO" },
+      { "teks": "BUDI S HARTONO", "harapan": "BUDI S HARTONO" }
+    ]
+  },
+  "nama_tampil": {
+    "kasus": [12, 13, 14],
+    "fungsi": "Title Case nama siswa (nama_siswa.tampil) dan nama orang kelengkapan (nama_orang)",
+    "vektor": [
+      { "jenis": "siswa", "teks": "AL FARIZ PRATAMA", "harapan": "Al Fariz Pratama" },
+      { "jenis": "siswa", "teks": "ADI-PUTRA WIRA", "harapan": "Adi-Putra Wira" },
+      { "jenis": "siswa", "teks": "MUHAMMAD RIF'AT", "harapan": "Muhammad Rif'at" },
+      { "jenis": "siswa", "teks": "SYIFA NUR’AINI", "harapan": "Syifa Nur’aini" },
+      { "jenis": "siswa", "teks": "BUDI S. HARTONO", "harapan": "Budi S. Hartono" },
+      { "jenis": "siswa", "teks": "  NAYARA  ", "harapan": "Nayara" },
+      { "jenis": "orang", "teks": "HJ. SRI CONTOH, M.Pd.", "harapan": "Hj. Sri Contoh, M.Pd." },
+      { "jenis": "orang", "teks": "budi rekaan, s.pd.", "harapan": "Budi Rekaan, s.pd." },
+      { "jenis": "orang", "teks": "RATNA FIKTIF", "harapan": "Ratna Fiktif" }
+    ]
+  },
+  "nama_berkas_pdf": {
+    "kasus": [37],
+    "keputusan": "C10",
+    "fungsi": "namaBerkasPdf(template, { nama }) dengan namaBerkasAman: daftar putih huruf A-Z a-z, angka, spasi, titik, garis bawah, tanda hubung; spasi dan titik di awal dibuang, spasi di akhir dibuang, ekstensi .pdf ditambahkan lagi",
+    "vektor": [
+      { "template": "template-telkom.json", "nama": "Muhammad Rif'at", "harapan": "Laporan Karakter Muhammad Rifat.pdf" },
+      { "template": "template-telkom.json", "nama": "Syifa Nur’aini", "harapan": "Laporan Karakter Syifa Nuraini.pdf" },
+      { "template": "template-telkom.json", "nama": "Adi-Putra Wira", "harapan": "Laporan Karakter Adi-Putra Wira.pdf" },
+      { "template": "template-telkom.json", "nama": "Budi S. Hartono", "harapan": "Laporan Karakter Budi S. Hartono.pdf" },
+      { "template": "template-telkom.json", "nama": "Nayara", "harapan": "Laporan Karakter Nayara.pdf" },
+      { "template": "template-telkom.json", "nama": "Rara/..\\Rekaan", "harapan": "Laporan Karakter Rara..Rekaan.pdf" },
+      { "template": "template-telkom.json", "nama": "Rara: Rekaan*?", "harapan": "Laporan Karakter Rara Rekaan.pdf" },
+      { "template": "template-telkom.json", "nama": "Rara\tRekaan", "harapan": "Laporan Karakter RaraRekaan.pdf" },
+      { "template": "template-variasi-a.json", "nama": "Ira", "harapan": "Laporan Sikap Ira.pdf" },
+      { "template_teks": "{nama}.pdf", "nama": "’’", "cadangan": "Laporan.pdf", "harapan": "Laporan.pdf" },
+      { "template_teks": "{nama}.pdf", "nama": "../Rekaan", "cadangan": "Laporan.pdf", "harapan": "Rekaan.pdf" }
+    ],
+    "zip_unik": {
+      "fungsi": "nama entri ZIP Download All dibuat unik bila kembar (K28)",
+      "masukan": ["Laporan Karakter Muhammad Rifat.pdf", "Laporan Karakter Muhammad Rifat.pdf", "Laporan Karakter Nayara.pdf"],
+      "harapan": ["Laporan Karakter Muhammad Rifat.pdf", "Laporan Karakter Muhammad Rifat (2).pdf", "Laporan Karakter Nayara.pdf"],
+      "catatan": "Kembar terjadi bila dua nama hanya beda tanda baca, mis. Muhammad Rif'at dan Muhammad Rifat di kelas yang sama"
+    }
+  },
+  "berita_baik_teks": {
+    "kasus": [34],
+    "fungsi": "olah teks indikator untuk kalimatBeritaBaik (tampilan.berita_baik_olah_teks); buang_titik_akhir membuang semua titik dan spasi di akhir",
+    "kalimat": "Di periode ini perilaku {sapaan} yang perlu dipertahankan yaitu {indikator}.",
+    "sapaan": "Ananda",
+    "vektor": [
+      {
+        "teks": "Al-Qur'an dibaca setiap pagi.",
+        "olah_teks": ["huruf_pertama_kecil", "buang_titik_akhir"],
+        "harapan": "al-Qur'an dibaca setiap pagi",
+        "harapan_kalimat": "Di periode ini perilaku Ananda yang perlu dipertahankan yaitu al-Qur'an dibaca setiap pagi.",
+        "catatan": "perilaku yang tidak diinginkan, bukti template perlu bisa mematikan huruf_pertama_kecil"
+      },
+      {
+        "teks": "Al-Qur'an dibaca setiap pagi.",
+        "olah_teks": ["buang_titik_akhir"],
+        "harapan": "Al-Qur'an dibaca setiap pagi",
+        "harapan_kalimat": "Di periode ini perilaku Ananda yang perlu dipertahankan yaitu Al-Qur'an dibaca setiap pagi."
+      },
+      {
+        "teks": "Memulai kegiatan pembelajaran pertama dengan kesiapan dan fokus.",
+        "olah_teks": ["huruf_pertama_kecil", "buang_titik_akhir"],
+        "harapan": "memulai kegiatan pembelajaran pertama dengan kesiapan dan fokus"
+      },
+      { "teks": "Berbagi bekal.. ", "olah_teks": ["huruf_pertama_kecil", "buang_titik_akhir"], "harapan": "berbagi bekal" },
+      { "teks": "Menyapa guru", "olah_teks": [], "harapan": "Menyapa guru" }
+    ]
+  },
+  "master_tindak_lanjut": {
+    "kasus": [31, 32],
+    "fungsi": "bacaMasterTindakLanjut(barisSheet, template-telkom.json)",
+    "template": "template-telkom.json",
+    "baris_sheet": [
+      {
+        "Kelas": "Kelas 10-12",
+        "Karakter": "Empati",
+        "Indikator": "Mendengarkan pendapat orang lain sampai selesai sebelum menanggapi.",
+        "Rubrik": "KADANG MUNCUL",
+        "Tindak Lanjut 1": "Tahap 1: Satu.",
+        "Tindak Lanjut 2": "Tahap 2:Dua.",
+        "Tindak Lanjut 3": "Tahap 3:  Tiga dengan dua spasi."
+      },
+      {
+        "Kelas": "Kelas 10-12",
+        "Karakter": "Empati",
+        "Indikator": "Mendengarkan pendapat orang lain sampai selesai sebelum menanggapi.",
+        "Rubrik": "BELUM MUNCUL",
+        "Tindak Lanjut 1": "Langkah tanpa awalan.",
+        "Tindak Lanjut 2": "Tahap 2: Dua.",
+        "Tindak Lanjut 3": "Tahap 3: Tiga."
+      },
+      {
+        "Kelas": "Kelas 10-12",
+        "Karakter": "Inisiatif",
+        "Indikator": "Memulai tugas atau proyek tanpa menunggu arahan berulang.",
+        "Rubrik": "KADANG MUNCUL",
+        "Tindak Lanjut 1": "Tahap 1: Satu.",
+        "Tindak Lanjut 2": "Tahap 3: Nomor tahap salah.",
+        "Tindak Lanjut 3": "Tahap 3: Tiga."
+      },
+      { "Kelas": "", "Karakter": "", "Indikator": "", "Rubrik": "", "Tindak Lanjut 1": "", "Tindak Lanjut 2": "", "Tindak Lanjut 3": "" },
+      {
+        "Kelas": "Kelas 10-12",
+        "Karakter": "Inisiatif",
+        "Indikator": "Indikator yang tidak ada di instrumen.",
+        "Rubrik": "KADANG MUNCUL",
+        "Tindak Lanjut 1": "Tahap 1: Satu.",
+        "Tindak Lanjut 2": "Tahap 2: Dua.",
+        "Tindak Lanjut 3": "Tahap 3: Tiga."
+      }
+    ],
+    "harapan": {
+      "baris": [{ "indikator": "K1P1", "kategori": "kadang", "tahap": ["Satu.", "Dua.", "Tiga dengan dua spasi."] }],
+      "galat_wajib_ada": ["tahap_tanpa_awalan:3", "tahap_tanpa_awalan:4", "indikator_master_tak_dikenal:6"],
+      "catatan": "Angka setelah titik dua adalah nomor baris sheet (baris 1 judul). Baris kosong dilewati tanpa galat. Baris bergalat tidak masuk baris."
+    }
+  },
+  "kelengkapan_xlsx": {
+    "kasus": [38],
+    "keputusan": "C5",
+    "fungsi": "bacaKelengkapan(barisSheet, template-telkom.json) -> { kelengkapan, galat }; periode.label dikosongkan (diisi admin)",
+    "template": "template-telkom.json",
+    "vektor": [
+      {
+        "judul": "sheet sintetis Telkom",
+        "baris_sheet": [
+          {
+            "Kelas": "Kelas X - 1 - SMA Telkom Bandung",
+            "Wali Kelas": "RATNA FIKTIF, S.Pd.",
+            "Kepala Sekolah": "HJ. SRI CONTOH, M.Pd.",
+            "Tempat": "Bandung",
+            "Tanggal": "23 Desember 2026",
+            "Logo": null
+          },
+          {
+            "Kelas": "Kelas X - 2 - SMA Telkom Bandung",
+            "Wali Kelas": "DODI KARANGAN, S.Pd.",
+            "Kepala Sekolah": "HJ. SRI CONTOH, M.Pd.",
+            "Tempat": "Bandung",
+            "Tanggal": "23 Desember 2026",
+            "Logo": null
+          },
+          {
+            "Kelas": "Kelas X - 10 - SMA Telkom Bandung",
+            "Wali Kelas": "budi rekaan, s.pd.",
+            "Kepala Sekolah": "HJ. SRI CONTOH, M.Pd.",
+            "Tempat": "Bandung",
+            "Tanggal": "23 Desember 2026",
+            "Logo": null
+          },
+          {
+            "Kelas": "Kelas XI - MIGEO - 1 - SMA Telkom Bandung",
+            "Wali Kelas": "CITRA KARANGAN, S.Si.",
+            "Kepala Sekolah": "HJ. SRI CONTOH, M.Pd.",
+            "Tempat": "Bandung",
+            "Tanggal": "23 Desember 2026",
+            "Logo": null
+          }
+        ],
+        "harapan": {
+          "periode": { "label": "", "tempat": "Bandung", "tanggal": "23 Desember 2026", "kepala_sekolah": "Hj. Sri Contoh, M.Pd." },
+          "kelas_dari_berkas": "telkom-sintetis.kelengkapan.json",
+          "galat": []
+        }
+      },
+      {
+        "judul": "tempat berbeda antarbaris",
+        "baris_sheet": [
+          { "Kelas": "Kelas X - 1 - SMA Telkom Bandung", "Wali Kelas": "RATNA FIKTIF, S.Pd.", "Kepala Sekolah": "HJ. SRI CONTOH, M.Pd.", "Tempat": "Bandung", "Tanggal": "23 Desember 2026" },
+          { "Kelas": "Kelas X - 10 - SMA Telkom Bandung", "Wali Kelas": "budi rekaan, s.pd.", "Kepala Sekolah": "HJ. SRI CONTOH, M.Pd.", "Tempat": "Cimahi", "Tanggal": "23 Desember 2026" }
+        ],
+        "harapan": {
+          "galat_wajib_ada": ["kelengkapan_tidak_seragam:Kelas X - 10"],
+          "catatan": "tempat, tanggal, dan kepala sekolah wajib seragam di semua baris; detail galat = label kelas baris yang berbeda dari baris pertama"
+        }
+      }
+    ]
+  },
+  "dataset_mini": {
+    "kasus": [26, 27, 29, 30, 35],
+    "fungsi": "bangunDataset(sumber, template, opsi). Sumber dibentuk dari csv lewat bacaCsv dengan kunci_kolom judul; template = berkas template dengan setiap jalur di ganti_template diganti utuh (bukan digabung).",
+    "vektor": [
+      {
+        "kasus": 26,
+        "judul": "nama sama dua kali dalam satu dokumen walau beda kelas",
+        "template": "template-telkom.json",
+        "dokumen": [
+          {
+            "petunjuk_jenjang": "X.csv",
+            "csv": "Nama,Kelas,GRAND PERSEN,TOTAL K1 PERSEN,TOTAL K2 PERSEN,TOTAL K3 PERSEN,TOTAL K4 PERSEN,PERSENK1P1,PERSENK1P2,PERSENK1P3,PERSENK2P1,PERSENK2P2,PERSENK2P3,PERSENK3P1,PERSENK3P2,PERSENK3P3,PERSENK4P1,PERSENK4P2,PERSENK4P3,PERSENK4P4,PERSENK4P5,PERSENK4P6,PERSENK4P7\nRARA REKAAN,Kelas X-1,100.0000%,100.0000%,100.0000%,100.0000%,100.0000%,\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\"\nRARA  REKAAN,Kelas X-10,100.0000%,100.0000%,100.0000%,100.0000%,100.0000%,\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\"\n"
+          }
+        ],
+        "kelengkapan": {
+          "periode": { "label": "Uji", "tempat": "Bandung", "tanggal": "1 Januari 2027", "kepala_sekolah": "Hj. Sri Contoh, M.Pd." },
+          "kelas": [
+            { "kunci": "X|1", "label": "Kelas X - 1", "wali_kelas": "Ratna Fiktif, S.Pd." },
+            { "kunci": "X|10", "label": "Kelas X - 10", "wali_kelas": "Budi Rekaan, s.pd." },
+            { "kunci": "XI|MIGEO|1", "label": "Kelas XI - MIGEO - 1", "wali_kelas": "Citra Karangan, S.Si." }
+          ]
+        },
+        "harapan": { "galat_wajib_ada": ["nama_ganda:RARA REKAAN"] }
+      },
+      {
+        "kasus": 26,
+        "judul": "nama sama di dua dokumen berbeda tidak bergalat",
+        "template": "template-telkom.json",
+        "dokumen": [
+          {
+            "petunjuk_jenjang": "X.csv",
+            "csv": "Nama,Kelas,GRAND PERSEN,TOTAL K1 PERSEN,TOTAL K2 PERSEN,TOTAL K3 PERSEN,TOTAL K4 PERSEN,PERSENK1P1,PERSENK1P2,PERSENK1P3,PERSENK2P1,PERSENK2P2,PERSENK2P3,PERSENK3P1,PERSENK3P2,PERSENK3P3,PERSENK4P1,PERSENK4P2,PERSENK4P3,PERSENK4P4,PERSENK4P5,PERSENK4P6,PERSENK4P7\nRARA REKAAN,Kelas X-1,100.0000%,100.0000%,100.0000%,100.0000%,100.0000%,\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\"\n"
+          },
+          {
+            "petunjuk_jenjang": "XI.csv",
+            "csv": "Nama,Kelas,GRAND PERSEN,TOTAL K1 PERSEN,TOTAL K2 PERSEN,TOTAL K3 PERSEN,TOTAL K4 PERSEN,PERSENK1P1,PERSENK1P2,PERSENK1P3,PERSENK2P1,PERSENK2P2,PERSENK2P3,PERSENK3P1,PERSENK3P2,PERSENK3P3,PERSENK4P1,PERSENK4P2,PERSENK4P3,PERSENK4P4,PERSENK4P5,PERSENK4P6,PERSENK4P7\nRARA REKAAN,Kelas XI MIGO 1,100.0000%,100.0000%,100.0000%,100.0000%,100.0000%,\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\"\n"
+          }
+        ],
+        "kelengkapan": {
+          "periode": { "label": "Uji", "tempat": "Bandung", "tanggal": "1 Januari 2027", "kepala_sekolah": "Hj. Sri Contoh, M.Pd." },
+          "kelas": [
+            { "kunci": "X|1", "label": "Kelas X - 1", "wali_kelas": "Ratna Fiktif, S.Pd." },
+            { "kunci": "X|10", "label": "Kelas X - 10", "wali_kelas": "Budi Rekaan, s.pd." },
+            { "kunci": "XI|MIGEO|1", "label": "Kelas XI - MIGEO - 1", "wali_kelas": "Citra Karangan, S.Si." }
+          ]
+        },
+        "harapan": { "galat": [], "siswa_kunci": ["X|1|RARA REKAAN", "XI|MIGEO|1|RARA REKAAN"] }
+      },
+      {
+        "kasus": 27,
+        "judul": "kelas tanpa baris kelengkapan",
+        "template": "template-telkom.json",
+        "dokumen": [
+          {
+            "petunjuk_jenjang": "X.csv",
+            "csv": "Nama,Kelas,GRAND PERSEN,TOTAL K1 PERSEN,TOTAL K2 PERSEN,TOTAL K3 PERSEN,TOTAL K4 PERSEN,PERSENK1P1,PERSENK1P2,PERSENK1P3,PERSENK2P1,PERSENK2P2,PERSENK2P3,PERSENK3P1,PERSENK3P2,PERSENK3P3,PERSENK4P1,PERSENK4P2,PERSENK4P3,PERSENK4P4,PERSENK4P5,PERSENK4P6,PERSENK4P7\nRARA REKAAN,Kelas X-1,100.0000%,100.0000%,100.0000%,100.0000%,100.0000%,\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\"\nLAKSMI REKAAN,Kelas X-3,100.0000%,100.0000%,100.0000%,100.0000%,100.0000%,\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\"\n"
+          }
+        ],
+        "kelengkapan": {
+          "periode": { "label": "Uji", "tempat": "Bandung", "tanggal": "1 Januari 2027", "kepala_sekolah": "Hj. Sri Contoh, M.Pd." },
+          "kelas": [
+            { "kunci": "X|1", "label": "Kelas X - 1", "wali_kelas": "Ratna Fiktif, S.Pd." },
+            { "kunci": "X|10", "label": "Kelas X - 10", "wali_kelas": "Budi Rekaan, s.pd." },
+            { "kunci": "XI|MIGEO|1", "label": "Kelas XI - MIGEO - 1", "wali_kelas": "Citra Karangan, S.Si." }
+          ]
+        },
+        "harapan": { "galat_wajib_ada": ["kelas_tanpa_kelengkapan:X|3"] }
+      },
+      {
+        "kasus": 29,
+        "judul": "kelas XI di dokumen X",
+        "template": "template-telkom.json",
+        "dokumen": [
+          {
+            "petunjuk_jenjang": "X.csv",
+            "csv": "Nama,Kelas,GRAND PERSEN,TOTAL K1 PERSEN,TOTAL K2 PERSEN,TOTAL K3 PERSEN,TOTAL K4 PERSEN,PERSENK1P1,PERSENK1P2,PERSENK1P3,PERSENK2P1,PERSENK2P2,PERSENK2P3,PERSENK3P1,PERSENK3P2,PERSENK3P3,PERSENK4P1,PERSENK4P2,PERSENK4P3,PERSENK4P4,PERSENK4P5,PERSENK4P6,PERSENK4P7\nRARA REKAAN,Kelas XI MIGO 1,100.0000%,100.0000%,100.0000%,100.0000%,100.0000%,\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\"\n"
+          }
+        ],
+        "kelengkapan": {
+          "periode": { "label": "Uji", "tempat": "Bandung", "tanggal": "1 Januari 2027", "kepala_sekolah": "Hj. Sri Contoh, M.Pd." },
+          "kelas": [
+            { "kunci": "X|1", "label": "Kelas X - 1", "wali_kelas": "Ratna Fiktif, S.Pd." },
+            { "kunci": "X|10", "label": "Kelas X - 10", "wali_kelas": "Budi Rekaan, s.pd." },
+            { "kunci": "XI|MIGEO|1", "label": "Kelas XI - MIGEO - 1", "wali_kelas": "Citra Karangan, S.Si." }
+          ]
+        },
+        "harapan": { "galat_wajib_ada": ["jenjang_kelas_tidak_cocok:XI|MIGEO|1"] }
+      },
+      {
+        "kasus": 29,
+        "judul": "jenjang tidak terbaca dari nama berkas",
+        "template": "template-telkom.json",
+        "dokumen": [
+          {
+            "petunjuk_jenjang": "ekspor.csv",
+            "csv": "Nama,Kelas,GRAND PERSEN,TOTAL K1 PERSEN,TOTAL K2 PERSEN,TOTAL K3 PERSEN,TOTAL K4 PERSEN,PERSENK1P1,PERSENK1P2,PERSENK1P3,PERSENK2P1,PERSENK2P2,PERSENK2P3,PERSENK3P1,PERSENK3P2,PERSENK3P3,PERSENK4P1,PERSENK4P2,PERSENK4P3,PERSENK4P4,PERSENK4P5,PERSENK4P6,PERSENK4P7\nRARA REKAAN,Kelas X-1,100.0000%,100.0000%,100.0000%,100.0000%,100.0000%,\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\"\n"
+          }
+        ],
+        "kelengkapan": {
+          "periode": { "label": "Uji", "tempat": "Bandung", "tanggal": "1 Januari 2027", "kepala_sekolah": "Hj. Sri Contoh, M.Pd." },
+          "kelas": [
+            { "kunci": "X|1", "label": "Kelas X - 1", "wali_kelas": "Ratna Fiktif, S.Pd." },
+            { "kunci": "X|10", "label": "Kelas X - 10", "wali_kelas": "Budi Rekaan, s.pd." },
+            { "kunci": "XI|MIGEO|1", "label": "Kelas XI - MIGEO - 1", "wali_kelas": "Citra Karangan, S.Si." }
+          ]
+        },
+        "harapan": { "galat_wajib_ada": ["jenjang_tak_terbaca:ekspor.csv"] }
+      },
+      {
+        "kasus": 30,
+        "judul": "nilai di luar skala diskret dan nilai tak terbaca",
+        "template": "template-telkom.json",
+        "dokumen": [
+          {
+            "petunjuk_jenjang": "X.csv",
+            "csv": "Nama,Kelas,GRAND PERSEN,TOTAL K1 PERSEN,TOTAL K2 PERSEN,TOTAL K3 PERSEN,TOTAL K4 PERSEN,PERSENK1P1,PERSENK1P2,PERSENK1P3,PERSENK2P1,PERSENK2P2,PERSENK2P3,PERSENK3P1,PERSENK3P2,PERSENK3P3,PERSENK4P1,PERSENK4P2,PERSENK4P3,PERSENK4P4,PERSENK4P5,PERSENK4P6,PERSENK4P7\nRARA REKAAN,Kelas X-1,100.0000%,100.0000%,100.0000%,100.0000%,100.0000%,\"0,6\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\"\nLAKSMI REKAAN,Kelas X-1,100.0000%,100.0000%,100.0000%,100.0000%,100.0000%,abc,\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\"\n"
+          }
+        ],
+        "kelengkapan": {
+          "periode": { "label": "Uji", "tempat": "Bandung", "tanggal": "1 Januari 2027", "kepala_sekolah": "Hj. Sri Contoh, M.Pd." },
+          "kelas": [
+            { "kunci": "X|1", "label": "Kelas X - 1", "wali_kelas": "Ratna Fiktif, S.Pd." },
+            { "kunci": "X|10", "label": "Kelas X - 10", "wali_kelas": "Budi Rekaan, s.pd." },
+            { "kunci": "XI|MIGEO|1", "label": "Kelas XI - MIGEO - 1", "wali_kelas": "Citra Karangan, S.Si." }
+          ]
+        },
+        "harapan": { "galat_wajib_ada": ["nilai_di_luar_skala:PERSENK1P1", "nilai_tak_terbaca:PERSENK1P1"], "catatan": "detail galat nilai = judul kolom; lokasi juga memuat dokumen dan nomor baris (2 dan 3)" }
+      },
+      {
+        "kasus": 30,
+        "judul": "nilai dalam toleransi diterima apa adanya",
+        "template": "template-telkom.json",
+        "dokumen": [
+          {
+            "petunjuk_jenjang": "X.csv",
+            "csv": "Nama,Kelas,GRAND PERSEN,TOTAL K1 PERSEN,TOTAL K2 PERSEN,TOTAL K3 PERSEN,TOTAL K4 PERSEN,PERSENK1P1,PERSENK1P2,PERSENK1P3,PERSENK2P1,PERSENK2P2,PERSENK2P3,PERSENK3P1,PERSENK3P2,PERSENK3P3,PERSENK4P1,PERSENK4P2,PERSENK4P3,PERSENK4P4,PERSENK4P5,PERSENK4P6,PERSENK4P7\nRARA REKAAN,Kelas X-1,97.9575%,91.8300%,100.0000%,100.0000%,100.0000%,\"0,7549\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\",\"1,0\"\n"
+          }
+        ],
+        "kelengkapan": {
+          "periode": { "label": "Uji", "tempat": "Bandung", "tanggal": "1 Januari 2027", "kepala_sekolah": "Hj. Sri Contoh, M.Pd." },
+          "kelas": [
+            { "kunci": "X|1", "label": "Kelas X - 1", "wali_kelas": "Ratna Fiktif, S.Pd." },
+            { "kunci": "X|10", "label": "Kelas X - 10", "wali_kelas": "Budi Rekaan, s.pd." },
+            { "kunci": "XI|MIGEO|1", "label": "Kelas XI - MIGEO - 1", "wali_kelas": "Citra Karangan, S.Si." }
+          ]
+        },
+        "harapan": { "galat": [], "siswa": [{ "kunci_sumber": "X|1|RARA REKAAN", "nilai_akhir_persen": 98, "indikator_pertama": { "kode": "K1P1", "persen": 75, "kategori": "sering", "tercapai": true } }] }
+      },
+      {
+        "kasus": 35,
+        "judul": "kode karakter dan indikator dua digit diurutkan menurut instrumen",
+        "template": "template-variasi-b.json",
+        "ganti_template": {
+          "instrumen.karakter": [
+            { "kode": "K8", "nama": "Karakter Delapan", "nama_sumber": "Karakter Delapan", "indikator": [{ "kode": "K8P1", "teks": "Contoh perilaku karakter delapan." }] },
+            { "kode": "K9", "nama": "Karakter Sembilan", "nama_sumber": "Karakter Sembilan", "indikator": [{ "kode": "K9P1", "teks": "Contoh perilaku karakter sembilan." }] },
+            {
+              "kode": "K10",
+              "nama": "Karakter Sepuluh",
+              "nama_sumber": "Karakter Sepuluh",
+              "indikator": [
+                { "kode": "K10P1", "teks": "Contoh perilaku ke-1 untuk karakter sepuluh." },
+                { "kode": "K10P2", "teks": "Contoh perilaku ke-2 untuk karakter sepuluh." },
+                { "kode": "K10P3", "teks": "Contoh perilaku ke-3 untuk karakter sepuluh." },
+                { "kode": "K10P4", "teks": "Contoh perilaku ke-4 untuk karakter sepuluh." },
+                { "kode": "K10P5", "teks": "Contoh perilaku ke-5 untuk karakter sepuluh." },
+                { "kode": "K10P6", "teks": "Contoh perilaku ke-6 untuk karakter sepuluh." },
+                { "kode": "K10P7", "teks": "Contoh perilaku ke-7 untuk karakter sepuluh." },
+                { "kode": "K10P8", "teks": "Contoh perilaku ke-8 untuk karakter sepuluh." },
+                { "kode": "K10P9", "teks": "Contoh perilaku ke-9 untuk karakter sepuluh." },
+                { "kode": "K10P10", "teks": "Contoh perilaku ke-10 untuk karakter sepuluh." }
+              ]
+            }
+          ],
+          "sumber.kolom.indikator": {
+            "K8P1": { "id": null, "judul": "K8P1" },
+            "K9P1": { "id": null, "judul": "K9P1" },
+            "K10P1": { "id": null, "judul": "K10P1" },
+            "K10P2": { "id": null, "judul": "K10P2" },
+            "K10P3": { "id": null, "judul": "K10P3" },
+            "K10P4": { "id": null, "judul": "K10P4" },
+            "K10P5": { "id": null, "judul": "K10P5" },
+            "K10P6": { "id": null, "judul": "K10P6" },
+            "K10P7": { "id": null, "judul": "K10P7" },
+            "K10P8": { "id": null, "judul": "K10P8" },
+            "K10P9": { "id": null, "judul": "K10P9" },
+            "K10P10": { "id": null, "judul": "K10P10" }
+          }
+        },
+        "dokumen": [
+          {
+            "petunjuk_jenjang": "mini.csv",
+            "csv": "Jenjang,Kelas,Nama Lengkap,K8P1,K9P1,K10P1,K10P2,K10P3,K10P4,K10P5,K10P6,K10P7,K10P8,K10P9,K10P10\n8,8 Umar,TIRTA BAYUAJI,MB,M,M,M,M,M,M,M,M,M,M,M\n8,8 Umar,BAGUS WIRANATA,M,M,M,MB,M,M,M,M,M,M,M,MB\n"
+          }
+        ],
+        "kelengkapan": {
+          "periode": { "label": "Uji", "tempat": "Bogor", "tanggal": "1 Januari 2027", "kepala_sekolah": "Hj. Nani Rekaan, S.Pd." },
+          "kelas": [{ "kunci": "8|UMAR", "label": "Kelas 8 Umar", "wali_kelas": "Rina Contoh, S.Pd." }]
+        },
+        "harapan": {
+          "galat": [],
+          "siswa": [
+            { "kunci_sumber": "8|UMAR|TIRTA BAYUAJI", "urutan_karakter": ["K9", "K10", "K8"], "top_karakter": ["K9", "K10", "K8"], "perlu_perhatian": ["K8P1"], "berita_baik": "K9P1" },
+            { "kunci_sumber": "8|UMAR|BAGUS WIRANATA", "urutan_karakter": ["K8", "K9", "K10"], "top_karakter": ["K8", "K9", "K10"], "perlu_perhatian": ["K10P2", "K10P10"], "berita_baik": "K8P1" }
+          ],
+          "catatan": "perbandingan teks akan memberi K10 sebelum K9 dan K10P10 sebelum K10P2"
+        }
+      }
+    ]
+  }
+}
