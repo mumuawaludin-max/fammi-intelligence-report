@@ -1,3 +1,4 @@
+import { Suspense, lazy } from 'react';
 import './admin.css';
 import { CmsProvider, useCms } from './store/CmsStore';
 import { ErrorBoundary } from './components/ErrorBoundary';
@@ -22,6 +23,8 @@ import { Pengguna } from './screens/Pengguna';
 import { SinkronYpt } from './screens/SinkronYpt';
 import { KodeDemo } from './screens/KodeDemo';
 import { KatalogBuku } from './screens/KatalogBuku';
+// Rapor Karakter (NIR) dimuat saat menunya dibuka, supaya layar CMS lain tidak ikut mengunduhnya.
+const NirCms = lazy(() => import('./screens/nir/NirCms.jsx'));
 
 function Screen({ name }) {
   switch (name) {
@@ -37,6 +40,7 @@ function Screen({ name }) {
     case 'sinkron-ypt': return <SinkronYpt />;
     case 'kode-demo': return <KodeDemo />;
     case 'katalog-buku': return <KatalogBuku />;
+    case 'nir': return <Suspense fallback={null}><NirCms /></Suspense>;
     default: return <Dashboard />;
   }
 }

@@ -1,5 +1,5 @@
 import { useCms } from '../store/CmsStore';
-import { IconDash, IconCheck, IconUpload, IconSpark, IconSchool, IconUser, IconLogOut, IconKey, IconBook } from './icons';
+import { IconDash, IconCheck, IconUpload, IconSpark, IconSchool, IconUser, IconLogOut, IconKey, IconBook, IconRapor } from './icons';
 
 const NAV = [
   { key: 'dashboard', label: 'Dashboard', Icon: IconDash, badge: null },
@@ -21,6 +21,8 @@ const NAV = [
   { key: 'kode-demo', label: 'Kode Demo', Icon: IconKey, badge: null },
   // Katalog publik Fammi Penerbit di /buku (tabel buku + bucket Storage buku, migration 20261210100000).
   { key: 'katalog-buku', label: 'Katalog Buku', Icon: IconBook, badge: null },
+  // Rapor karakter dari Superhuman untuk orang tua dan wali kelas (modul nir, migration 20261216*).
+  { key: 'nir', label: 'Rapor Karakter (NIR)', Icon: IconRapor, badge: null },
 ];
 
 export function Sidebar({ session, onLogout }) {
