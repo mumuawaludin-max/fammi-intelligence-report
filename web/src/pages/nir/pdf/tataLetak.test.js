@@ -141,7 +141,7 @@ test("isiPdf: karakter Top N tanpa indikator dinilai tampil Belum Dinilai, bukan
   periksaGambar(h.gambar, "telkom-sintetis");
 });
 
-test("isiPdf: indikator perlu perhatian yang belum dinilai tidak menulis 0%", () => {
+test("isiPdf: perilaku perlu perhatian di PDF tanpa persen dan tanpa batang", () => {
   const m = masukanFixture("telkom-sintetis");
   const asal = m.siswa.data;
   const ind = asal.indikator[0];
@@ -151,9 +151,22 @@ test("isiPdf: indikator perlu perhatian yang belum dinilai tidak menulis 0%", ()
     perlu_perhatian_pdf: [ind.kode],
   };
   const [d] = isiPdf({ ...m, siswa: { nama: m.siswa.nama, data } }).perluPerhatian.daftar;
-  assert.equal(d.angka, "");
-  assert.equal(d.persen, 0);
-  assert.ok(!("belum" in d));
+  assert.ok(!("angka" in d) && !("persen" in d) && !("belum" in d));
+  assert.ok(d.karakter && d.kategori && d.teks);
+});
+
+test("isiPdf dan susunHalaman: kolom tanda tangan mengikuti jumlah wali kelas", () => {
+  const m = masukanFixture("telkom-sintetis");
+  const satu = isiPdf(m).ttd;
+  assert.deepEqual(satu.map((c) => c.slot), [null, "wali_kelas", "kepala_sekolah"]);
+  const dua = isiPdf({ ...m, kelas: { ...m.kelas, wali_kelas_nama: "Wali Pertama, S.Pd; Wali Kedua, S.Pd" } });
+  assert.deepEqual(dua.ttd.map((c) => c.nama), ["", "Wali Pertama, S.Pd", "Wali Kedua, S.Pd", m.periode.kepala_sekolah]);
+  const h = susunHalaman(dua, ukurPalsu, {});
+  assert.deepEqual(h.luber, []);
+  assert.ok(h.gambar.some((g) => g.jenis === "teks" && g.teks === "Wali Kedua, S.Pd"));
+  // Lebih dari dua nama tetap dua kolom wali kelas.
+  const tiga = isiPdf({ ...m, kelas: { ...m.kelas, wali_kelas_nama: "A; B; C" } });
+  assert.equal(tiga.ttd.length, 4);
 });
 
 test("isiPdf tidak memuat tindak lanjut walau tindakLanjut diberikan", () => {

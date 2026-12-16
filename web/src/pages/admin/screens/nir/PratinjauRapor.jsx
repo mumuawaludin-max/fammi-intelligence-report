@@ -5,7 +5,6 @@ import { FilePdf } from "@phosphor-icons/react";
 import { formatPersen } from "../../../nir/lib/tampil.js";
 import RaporIsi from "../../../nir/rapor/RaporIsi.jsx";
 import tokens from "../../../nir/nirTokens.module.css";
-import "../../../nir/bersama/font.js";
 import { Chip } from "./ui.jsx";
 import c from "./nirCms.module.css";
 

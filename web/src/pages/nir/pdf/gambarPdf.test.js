@@ -1,4 +1,4 @@
-// Uji penggambar PDF dengan pdf-lib dan font Archivo WOFF sungguhan dari paket (RA6: fontkit
+// Uji penggambar PDF dengan pdf-lib dan font Google Sans Flex WOFF sungguhan dari paket (RA6: fontkit
 // membaca WOFF dan melakukan subset). Dilewati bila paket font belum terpasang.
 
 import test from "node:test";
@@ -8,7 +8,7 @@ import { susunPdf } from "./gambarPdf.js";
 import { FIXTURE, bacaJson, fontPaket, masukanEkstrem, masukanFixture } from "./__uji__/bantuPdf.js";
 
 const font = fontPaket();
-const lewati = font ? false : "paket @fontsource/archivo belum terpasang";
+const lewati = font ? false : "paket @fontsource/google-sans-flex belum terpasang";
 
 // PNG 1x1 ungu, cukup untuk menguji jalur logo.
 const PNG_KECIL = Uint8Array.from(atob("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGNQUPkPAAGfAU6pZ5YzAAAAAElFTkSuQmCC"), (c) => c.charCodeAt(0));

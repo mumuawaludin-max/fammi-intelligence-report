@@ -4,7 +4,6 @@
 // Rapor dimuat lewat nir_rapor_publik di Supabase tiruan yang diisi alur CMS yang sama dengan produksi.
 
 import { useEffect, useMemo, useState } from "react";
-import "../bersama/font.js";
 import BilahPreview from "../bersama/BilahPreview.jsx";
 import { SUMBER_PRATINJAU, siapkanPratinjau } from "../bersama/SemaiPreview.js";
 import { buatSupabaseTiruan } from "../bersama/supabaseTiruan.js";

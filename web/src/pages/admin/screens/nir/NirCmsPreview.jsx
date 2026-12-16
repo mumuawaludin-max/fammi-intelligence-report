@@ -11,7 +11,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { buatSupabaseTiruan } from "../../../nir/bersama/supabaseTiruan.js";
-import { ADMIN_TIRUAN } from "../../../nir/bersama/semaiTiruan.js";
+import { ADMIN_TIRUAN, LOGO_TIRUAN } from "../../../nir/bersama/semaiTiruan.js";
 import { buatTiruanSuperhuman, ruangDariCsv } from "../../../nir/lib/superhuman/tiruan.js";
 import { permintaanSidik, pilihTabelSiswa, semuaPeranKolom } from "../../../nir/lib/superhuman/bentukSumber.js";
 import { sidikFormulaDokumen, strukturDokumen } from "../../../nir/lib/superhuman/klien.js";
@@ -155,8 +155,9 @@ async function siapkan(data, mulai) {
     if (body?.action === "edit-school") {
       const s = t.db.schools.find((x) => x.id === body.schoolId);
       if (!s) return { status: 404, badan: { error: "Sekolah tidak ditemukan." } };
-      // Tiruan tidak punya Storage: logo dicatat sebagai URL rekaan, yang ditolak penyaring logo (K26).
-      if (body.logoBase64) s.logo_url = `https://pratinjau.invalid/logo/${s.id}.png`;
+      // Tiruan tidak punya Storage: logo dicatat sebagai URL berbentuk bucket school-logos proyek
+      // (lolos K26, jadi syarat logo wajib terpenuhi), tetapi berkasnya tidak ada.
+      if (body.logoBase64) s.logo_url = LOGO_TIRUAN.replace("contoh-nir.png", `pratinjau-${s.id}.png`);
       if (body.removeLogo) s.logo_url = null;
       return { ok: true, logo_url: s.logo_url };
     }
@@ -167,7 +168,7 @@ async function siapkan(data, mulai) {
     fungsi: { "nir-superhuman": buatTiruanSuperhuman(ruang), "admin-actions": adminActions },
   });
   const t = klien.tiruan;
-  t.tanam("schools", [{ id: SEKOLAH, nama: r.nama, logo_url: null }, { id: "SD-PRATINJAU-LAIN", nama: "SD Pratinjau Lain", logo_url: null }]);
+  t.tanam("schools", [{ id: SEKOLAH, nama: r.nama, logo_url: LOGO_TIRUAN }, { id: "SD-PRATINJAU-LAIN", nama: "SD Pratinjau Lain", logo_url: null }]);
 
   // Template: pada mode siap sidik formula direkam dari Superhuman tiruan lalu diaktifkan.
   let isi = template;

@@ -1,14 +1,15 @@
-// Byte font Archivo untuk PDF (arsitektur bagian 11). Satu sumber dengan font web: berkas WOFF
-// subset latin dari paket @fontsource/archivo (OFL-1.1), diambil lewat `?url` sehingga Vite
-// menyalinnya sebagai aset situs sendiri. Tidak ada font dari CDN (K11).
+// Byte font Google Sans Flex untuk PDF (arsitektur bagian 11). Keluarga yang sama dengan font web
+// (token global, varian variabel), tetapi PDF memakai instans statis per berat dari paket
+// @fontsource/google-sans-flex (OFL-1.1, subset latin), karena pdf-lib menyematkan font statis.
+// Diambil lewat `?url` sehingga Vite menyalinnya sebagai aset situs sendiri. Tidak ada font dari CDN (K11).
 //
-// Berkas ini TIDAK memasang @font-face (itu tugas bersama/font.js); ia hanya mengambil byte font
+// Berkas ini TIDAK memasang @font-face; ia hanya mengambil byte font
 // untuk disematkan ke PDF lewat fontkit, yang membaca WOFF dan melakukan subset (RA6, diuji di
 // gambarPdf.test.js). Dimuat lazy bersama gambarPdf.js.
 
-import url400 from "@fontsource/archivo/files/archivo-latin-400-normal.woff?url";
-import url500 from "@fontsource/archivo/files/archivo-latin-500-normal.woff?url";
-import url600 from "@fontsource/archivo/files/archivo-latin-600-normal.woff?url";
+import url400 from "@fontsource/google-sans-flex/files/google-sans-flex-latin-400-normal.woff?url";
+import url500 from "@fontsource/google-sans-flex/files/google-sans-flex-latin-500-normal.woff?url";
+import url600 from "@fontsource/google-sans-flex/files/google-sans-flex-latin-600-normal.woff?url";
 
 const URL_FONT = { 400: url400, 500: url500, 600: url600 };
 

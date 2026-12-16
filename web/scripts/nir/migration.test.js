@@ -1076,3 +1076,11 @@ test("lib/kontrak.js (bila sudah ada) terbaca dan sejalan dengan migration", (t)
   }
   assert.equal(kontrakAsli.POLA_TOKEN.source, CADANGAN_KONTRAK.POLA_TOKEN.source);
 });
+
+test("nir_mulai_draf: logo sekolah wajib sesudah saringan K26", () => {
+  const sql = readFileSync(join(DIR_MIGRATION, "20261216120000_nir_fungsi.sql"), "utf8");
+  const badan = sql.slice(sql.indexOf("function public.nir_mulai_draf"));
+  const saring = badan.indexOf("v_logo := null;");
+  const wajib = badan.indexOf("raise exception 'nir:logo_wajib'");
+  assert.ok(saring > 0 && wajib > saring);
+});

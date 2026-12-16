@@ -235,6 +235,13 @@ export function EditorSumberLain({ t, ubah, petunjuk }) {
         {kel.jalur === "xlsx" && ["kelas", "wali_kelas", "kepala_sekolah", "tempat", "tanggal"].map((k) => (
           <Isian key={k} label={`Judul kolom ${k.replace("_", " ")}`} nilai={kel.kolom?.[k] ?? ""} onUbah={(v) => ubah(`sumber.kelengkapan.kolom.${k}`, v)} />
         ))}
+        {kel.jalur === "xlsx" && (
+          <Isian
+            label="Judul kolom wali kelas kedua (opsional)"
+            nilai={kel.kolom?.wali_kelas_2 ?? ""}
+            onUbah={(v) => ubah("sumber.kelengkapan.kolom.wali_kelas_2", v || undefined)}
+          />
+        )}
       </div>
 
       <h3 className={c.kartuJudul}>Tindak lanjut</h3>

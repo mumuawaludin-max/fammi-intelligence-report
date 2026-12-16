@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { daftarWaliKelas, gabungWaliKelas, teksWaliKelas, waliKelasUtama } from "./teks.js";
 import { bandingCodePoint, jarakEdit, kunciNama, namaOrang, namaTampil, namaTanpaGelar, namaUntukMirip, olahTeks, titleCase } from "./teks.js";
 import { bacaJson } from "./__uji__/bantu.js";
 
@@ -50,4 +51,15 @@ test("jarak edit dan normalisasi kemiripan", () => {
   assert.equal(jarakEdit("", "ABC"), 3);
   assert.equal(namaUntukMirip("Budi S. Hartono"), "BUDI S HARTONO");
   assert.equal(namaUntukMirip("Syifa Nur’aini"), "SYIFA NUR AINI");
+});
+
+test("wali kelas: satu atau dua nama, koma gelar bukan pemisah", () => {
+  assert.deepEqual(daftarWaliKelas("Elvira, S.Pd"), ["Elvira, S.Pd"]);
+  assert.deepEqual(daftarWaliKelas("Elvira, S.Pd;  Iftitah Warrizqi, S.Pd\n"), ["Elvira, S.Pd", "Iftitah Warrizqi, S.Pd"]);
+  assert.deepEqual(daftarWaliKelas("A, S.Pd\r\nB, S.Pd"), ["A, S.Pd", "B, S.Pd"]);
+  assert.deepEqual(daftarWaliKelas("A & B"), ["A", "B"]);
+  assert.deepEqual(daftarWaliKelas(""), []);
+  assert.equal(gabungWaliKelas([" A ", "", "B"]), "A; B");
+  assert.equal(waliKelasUtama("A, S.Pd; B, S.Pd"), "A, S.Pd");
+  assert.equal(teksWaliKelas("A; B"), "A dan B");
 });

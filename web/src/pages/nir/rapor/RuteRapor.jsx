@@ -2,7 +2,6 @@
 // dari path; bentuk yang salah langsung menampilkan "Tautan Tidak Berlaku" tanpa memanggil RPC.
 // Klien Supabase anon yang sudah ada dipakai; halaman ini tidak memuat pustaka PDF, QR, atau ZIP.
 
-import "../bersama/font.js";
 import { supabase } from "../../../lib/supabase.js";
 import { tokenDariPath } from "../bersama/tautan.js";
 import RaporWeb from "./RaporWeb.jsx";

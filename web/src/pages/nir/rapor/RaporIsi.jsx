@@ -7,6 +7,7 @@ import { BarPersen, IkonKotak, Kartu, LabelKategori, LabelStatus } from "../bers
 import Ikon from "../bersama/Ikon.jsx";
 import { varNir, warnaKategori } from "../bersama/warna.js";
 import { formatPersen, isiLabel, kalimatBeritaBaik } from "../lib/tampil.js";
+import { daftarWaliKelas } from "../lib/teks.js";
 import {
   daftarPerluPerhatian,
   karakterBelumDinilai,
@@ -294,15 +295,16 @@ function ArtiPenilaian({ periode }) {
 
 function TandaTangan({ periode }) {
   const l = periode.template.tampilan?.label ?? {};
+  // Satu atau dua wali kelas (dipisah "; " di data), sama dengan kolom tanda tangan PDF.
   const isi = [
-    { judul: l.ttd_wali_kelas, nama: periode.kelas?.wali_kelas },
+    ...daftarWaliKelas(periode.kelas?.wali_kelas).map((nama) => ({ judul: l.ttd_wali_kelas, nama })),
     { judul: l.ttd_kepala_sekolah, nama: periode.kepala_sekolah },
   ].filter((x) => x.nama);
   if (!isi.length) return null;
   return (
     <div className={css.ttd}>
       {isi.map((x) => (
-        <Kartu key={x.judul} className={css.ttdKartu}>
+        <Kartu key={`${x.judul}|${x.nama}`} className={css.ttdKartu}>
           <span className={css.ttdJudul}>{x.judul}</span>
           <b className={css.ttdNama}>{x.nama}</b>
         </Kartu>

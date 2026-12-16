@@ -12,7 +12,7 @@ Ringkasan API untuk agen nir-ui-rapor, nir-pdf-qr, dan nir-cms. Pemilik folder: 
 | `Ikon.jsx` | komponen SVG inline dari `ikonMaterial.js` |
 | `warna.js` | palet `--nir-*` dalam hex dan pemetaan kode warna kategori |
 | `../nirTokens.module.css` | class `.scope` dengan custom property `--nir-*` |
-| `font.js` | memuat Archivo 400, 500, 600 (subset latin) lewat glob eager |
+| `font.js` | dihapus 2026-12-17: font modul ikut token global Google Sans Flex |
 | `supabaseTiruan.js` | Supabase tiruan di memori untuk pratinjau dev dan uji |
 | `semaiTiruan.js` | mengisi tiruan lewat alur CMS yang sama dengan produksi |
 | `Ui.jsx` | komponen dasar rapor dan dashboard: `Kartu`, `IkonKotak`, `BarPersen`, `LabelKategori`, `LabelStatus`, `Lencana`, `Pemilih`, `KeadaanPesan`, `Kerangka`, `Tombol` (rincian di bawah) |

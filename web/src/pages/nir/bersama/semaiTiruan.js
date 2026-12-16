@@ -8,7 +8,7 @@
 import { templateTampil } from "../lib/template.js";
 import { cocokkanIdentitas, terapkanKeputusan } from "../lib/identitas.js";
 import { siapkanTulis } from "../lib/tulis.js";
-import { namaTanpaGelar } from "../lib/teks.js";
+import { namaTanpaGelar, waliKelasUtama } from "../lib/teks.js";
 
 /** Akun Admin Fammi tiruan yang dipakai selama semai. */
 export const ADMIN_TIRUAN = Object.freeze({
@@ -84,6 +84,13 @@ function registriDari(t, school_id) {
  *   walas: Array<{ kelas_id: string, label: string, username: string, profile_id: string, pin: string|null }>,
  *   periksa: object|null }>}
  */
+/**
+ * Logo bawaan sekolah tiruan. Logo wajib sebelum draf (nir:logo_wajib), jadi semai memberi URL
+ * berbentuk bucket school-logos proyek; berkasnya tidak ada, gambar gagal dimuat dan tampilan
+ * jatuh ke ikon cadangan. Uji yang memeriksa galat logo mengirim `logo_url: null`.
+ */
+export const LOGO_TIRUAN = "https://hypzmczwpigkyomzgjdb.supabase.co/storage/v1/object/public/school-logos/contoh-nir.png";
+
 export async function semaiTiruan(klien, masukan) {
   const t = klien.tiruan;
   const { school_id, template, dataset, kelengkapan, kode, tanggal_acuan } = masukan;
@@ -97,7 +104,7 @@ export async function semaiTiruan(klien, masukan) {
     // Data yang di produksi sudah ada sebelum alur periode: sekolah, modul, template aktif,
     // pengaturan sekolah, dan master tindak lanjut.
     const namaSekolah = sekolah.nama ?? dataset.periode?.sekolah_nama ?? school_id;
-    if (!t.baca("schools").some((s) => s.id === school_id)) t.tanam("schools", { id: school_id, nama: namaSekolah, logo_url: sekolah.logo_url ?? null });
+    if (!t.baca("schools").some((s) => s.id === school_id)) t.tanam("schools", { id: school_id, nama: namaSekolah, logo_url: sekolah.logo_url === undefined ? LOGO_TIRUAN : sekolah.logo_url });
     if (!t.baca("school_modules").some((m) => m.school_id === school_id && m.modul === "nir")) t.tanam("school_modules", { school_id, modul: "nir", aktif: true });
     if (!t.baca("nir_template").some((x) => x.kode === template.kode && Number(x.versi) === Number(template.versi))) {
       t.tanam("nir_template", { kode: template.kode, versi: template.versi, nama: template.nama, status: "aktif", isi: template, diaktifkan_pada: new Date().toISOString() });
@@ -155,7 +162,7 @@ export async function semaiTiruan(klien, masukan) {
       const ikat = [];
       for (const w of periksa.walas) {
         if (!w.perlu_akun) {
-          ikat.push({ walas_kunci: w.walas_kunci, nama: w.wali_kelas_nama, username: w.username, profile_id: w.profile_id });
+          ikat.push({ walas_kunci: w.walas_kunci, nama: waliKelasUtama(w.wali_kelas_nama), username: w.username, profile_id: w.profile_id });
           walas.push({ kelas_id: w.kelas_id, label: w.label, username: w.username, profile_id: w.profile_id, pin: null });
           continue;
         }
@@ -163,12 +170,12 @@ export async function semaiTiruan(klien, masukan) {
           perluAkun.get(w.walas_kunci).kelas.push(w);
           continue;
         }
-        const dasar = `${kodeAkun}.${slugUsername(namaTanpaGelar(w.wali_kelas_nama))}`;
+        const dasar = `${kodeAkun}.${slugUsername(namaTanpaGelar(waliKelasUtama(w.wali_kelas_nama)))}`;
         const lama = profil.find((p) => p.username === dasar && p.peran === "WaliKelas" && p.school_id === school_id);
         let username = dasar;
         for (let n = 2; !lama && dipakai.has(username); n++) username = `${dasar}${n}`;
         dipakai.add(username);
-        perluAkun.set(w.walas_kunci, { username, lama, nama: w.wali_kelas_nama, kelas: [w] });
+        perluAkun.set(w.walas_kunci, { username, lama, nama: waliKelasUtama(w.wali_kelas_nama), kelas: [w] });
       }
       const baru = [...perluAkun.values()].filter((x) => !x.lama);
       let hasilAkun = [];

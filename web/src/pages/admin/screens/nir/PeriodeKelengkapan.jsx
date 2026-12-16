@@ -103,7 +103,7 @@ export default function PeriodeKelengkapan({ template, sekolah, alur, daftarPeri
               <tr key={k.kunci || i}>
                 <td className={c.mono}>{k.kunci}</td>
                 <td><input className={`${c.isian} ${c.isianKecil}`} aria-label={`Label ${k.kunci}`} value={k.label} onChange={(e) => setK(i, "label", e.target.value)} /></td>
-                <td><input className={`${c.isian} ${c.isianKecil}`} aria-label={`Wali kelas ${k.kunci}`} value={k.wali_kelas} onChange={(e) => setK(i, "wali_kelas", e.target.value)} /></td>
+                <td><input className={`${c.isian} ${c.isianKecil}`} aria-label={`Wali kelas ${k.kunci}`} placeholder="Nama, gelar; nama kedua bila dua wali kelas" value={k.wali_kelas} onChange={(e) => setK(i, "wali_kelas", e.target.value)} /></td>
                 <td>{k.tanpaSiswa ? <Chip>tanpa siswa, diabaikan</Chip> : !k.wali_kelas.trim() ? <Chip nada="bahaya">wali kosong</Chip> : null}</td>
               </tr>
             ))}

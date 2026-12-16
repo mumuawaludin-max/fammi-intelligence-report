@@ -11,7 +11,7 @@ import { MM_PER_PT } from "../tataLetak.js";
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
 export const DIR_FIXTURE = path.resolve(DIR, "..", "..", "lib", "__fixtures__");
-export const DIR_FONT = path.resolve(DIR, "..", "..", "..", "..", "..", "node_modules", "@fontsource", "archivo", "files");
+export const DIR_FONT = path.resolve(DIR, "..", "..", "..", "..", "..", "node_modules", "@fontsource", "google-sans-flex", "files");
 
 export const FIXTURE = Object.freeze([
   { nama: "telkom-sintetis", template: "template-telkom.json" },
@@ -75,9 +75,9 @@ export function masukanEkstrem(template) {
   };
 }
 
-/** Byte font Archivo dari paket, atau null bila paket belum terpasang (uji dilewati). */
+/** Byte font Google Sans Flex statis dari paket, atau null bila paket belum terpasang (uji dilewati). */
 export function fontPaket() {
-  const berkas = [400, 500, 600].map((b) => path.join(DIR_FONT, `archivo-latin-${b}-normal.woff`));
+  const berkas = [400, 500, 600].map((b) => path.join(DIR_FONT, `google-sans-flex-latin-${b}-normal.woff`));
   if (!berkas.every((b) => fs.existsSync(b))) return null;
   return { 400: fs.readFileSync(berkas[0]), 500: fs.readFileSync(berkas[1]), 600: fs.readFileSync(berkas[2]) };
 }

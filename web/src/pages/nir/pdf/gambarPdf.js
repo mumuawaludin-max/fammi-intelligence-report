@@ -1,4 +1,4 @@
-// Penggambar PDF: menyalin daftar gambar dari tataLetak.js ke pdf-lib (MIT) dengan font Archivo
+// Penggambar PDF: menyalin daftar gambar dari tataLetak.js ke pdf-lib (MIT) dengan font Google Sans Flex
 // WOFF lewat @pdf-lib/fontkit (MIT) dan subset glif. Keluaran vektor satu halaman A4.
 //
 // Berkas ini dimuat lazy (lewat pdf/index.js) supaya pdf-lib dan fontkit tidak masuk bundle awal.

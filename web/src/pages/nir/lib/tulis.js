@@ -2,7 +2,7 @@
 // Tiap kunci keluaran = p_baris untuk p_jenis bernama sama. Baris tidak membawa periode_id,
 // school_id, atau muat_id; fungsi database mengisinya dari muat_id.
 
-import { kunciNama, namaTanpaGelar } from "./teks.js";
+import { kunciNama, namaTanpaGelar, waliKelasUtama } from "./teks.js";
 
 const KUNCI_RINGKASAN_KELAS = [
   "total_siswa", "jumlah_bernilai", "rata_rata", "rata_rata_persen", "persen_tertinggi", "jumlah_terbaik",
@@ -15,7 +15,8 @@ const KUNCI_KOLOM_SISWA = ["murid_id", "kunci_sumber", "pdf_ditahan", "alasan_ta
 
 /** walas_kunci = kunciNama(nama tanpa gelar). */
 export function walasKunci(nama) {
-  return kunciNama(namaTanpaGelar(nama));
+  // Kelas dengan dua wali kelas: akun dan kuncinya milik wali kelas pertama.
+  return kunciNama(namaTanpaGelar(waliKelasUtama(nama)));
 }
 
 /**

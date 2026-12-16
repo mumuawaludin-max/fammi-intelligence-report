@@ -265,3 +265,10 @@ test("sinonim kelas: teks isian bolak-balik, baris rusak dilewati", () => {
   assert.deepEqual(teksKeSinonim(sinonimKeTeks({ "XI IPA": "XI MIPA" })), { "XI IPA": "XI MIPA" });
   assert.deepEqual(teksKeSinonim(""), {});
 });
+
+test("akun wali kelas: kelas dengan dua wali kelas memakai nama pertama", () => {
+  assert.equal(usernameDasar("telkombdg", "Elvira, S.Pd; Iftitah Warrizqi, S.Pd"), usernameDasar("telkombdg", "Elvira, S.Pd"));
+  const [r] = rencanaAkunWalas([{ kelas_id: "k1", label: "X 1", wali_kelas_nama: "Elvira, S.Pd; Iftitah Warrizqi, S.Pd", walas_kunci: "elvira", perlu_akun: true }], { kodeAkun: "telkombdg", schoolId: "s1" });
+  assert.equal(r.nama, "Elvira, S.Pd");
+  assert.equal(r.username, usernameDasar("telkombdg", "Elvira, S.Pd"));
+});

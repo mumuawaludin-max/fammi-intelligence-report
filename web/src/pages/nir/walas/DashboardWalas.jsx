@@ -7,6 +7,7 @@ import Ikon from "../bersama/Ikon.jsx";
 import { BarPersen, IkonKotak, KeadaanPesan, Kerangka, Lencana, Pemilih, Tombol } from "../bersama/Ui.jsx";
 import tokens from "../nirTokens.module.css";
 import { logoAman, tautanRapor } from "../bersama/tautan.js";
+import { teksWaliKelas } from "../lib/teks.js";
 import { varNir } from "../bersama/warna.js";
 import { formatPersen } from "../lib/tampil.js";
 import { useNirWalas } from "./useNirWalas.js";
@@ -291,7 +292,7 @@ export default function DashboardWalas({ klien, session, onKeluar }) {
                     nilai={d.kelasAktif ?? ""}
                     onGanti={gantiKelas}
                     pilihan={d.kelas.map((k) => ({ nilai: k.id, label: k.label }))}
-                    keterangan={d.kelasObj?.wali_kelas_nama ? `${l.ttd_wali_kelas ?? "Wali Kelas"}: ${d.kelasObj.wali_kelas_nama}` : undefined}
+                    keterangan={d.kelasObj?.wali_kelas_nama ? `${l.ttd_wali_kelas ?? "Wali Kelas"}: ${teksWaliKelas(d.kelasObj.wali_kelas_nama)}` : undefined}
                   />
                 </div>
               )}

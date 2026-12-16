@@ -7,13 +7,20 @@
 // dan pemotongan bisa diuji `node --test`.
 //
 // Ukuran mengikuti template HTML bundle (pdf_template.py): halaman 210 x 297 mm, tepi 13/13/12,
-// celah 4,2 mm, kartu bersudut 4 mm bergaris 1px, huruf Archivo 400/500/600. Angka dan teks
+// celah 4,2 mm, kartu bersudut 4 mm bergaris 1px, huruf Google Sans Flex 400/500/600. Angka dan teks
 // dibaca dari dataset dan template; tidak ada yang dihitung ulang di sini selain memotong daftar
 // yang sudah urut (Top N, perlu perhatian) sesuai batas template.
 
 import { formatPersen, isiLabel, kalimatBeritaBaik } from "../lib/tampil.js";
-import { heksKategori, heksNir } from "../bersama/warna.js";
+import { heksKategori, heksNir, tokenKategori } from "../bersama/warna.js";
 import { karakterBelumDinilai } from "../rapor/raporAlat.js";
+import { daftarWaliKelas } from "../lib/teks.js";
+
+/** Nama wali kelas untuk kolom tanda tangan: paling banyak dua, minimal satu kolom (boleh kosong). */
+function daftarWaliKelasPdf(teks) {
+  const daftar = daftarWaliKelas(teks).slice(0, MAKS_WALI_KELAS);
+  return daftar.length ? daftar : [""];
+}
 
 /** Milimeter per poin dan per piksel CSS. */
 export const MM_PER_PT = 25.4 / 72;
@@ -23,10 +30,16 @@ export const HALAMAN = Object.freeze({ lebar: 210, tinggi: 297 });
 export const TEPI = Object.freeze({ atas: 13, kanan: 13, bawah: 12, kiri: 13 });
 const LEBAR_ISI = HALAMAN.lebar - TEPI.kiri - TEPI.kanan;
 
-/** Metrik vertikal Archivo (useTypoMetrics): naik 878, turun 210 per 1000. */
-const NAIK = 0.878;
-const TURUN = 0.21;
+/** Metrik vertikal Google Sans Flex statis (useTypoMetrics): naik 1932, turun 572 per 2000. */
+const NAIK = 0.966;
+const TURUN = 0.286;
 const TINGGI_NORMAL = NAIK + TURUN;
+/**
+ * Tinggi baris bawaan. Tinggi "normal" Google Sans Flex (1,252) terlalu renggang untuk satu
+ * halaman A4, jadi baris tanpa lh eksplisit memakai 1,15 seperti line-height CSS; garis dasar
+ * tetap di tengah kotak baris menurut metrik font.
+ */
+const LH_BAWAAN = 1.15;
 
 const GARIS = MM_PER_PX; // 1px
 const RADIUS_KARTU = 4;
@@ -47,12 +60,12 @@ const ELIPSIS = "\u2026";
  * batas baris teks data diperketat.
  */
 const KERAPATAN = Object.freeze([
-  { celah: 4.2, ttd: 38, ruang: 10, ketat: false },
-  { celah: 3.6, ttd: 34, ruang: 8, ketat: false },
-  { celah: 3.0, ttd: 31, ruang: 7, ketat: false },
-  { celah: 2.4, ttd: 28, ruang: 6, ketat: false },
-  { celah: 2.0, ttd: 26, ruang: 5, ketat: false },
-  { celah: 2.0, ttd: 26, ruang: 5, ketat: true },
+  { celah: 4.2, ttd: 38, ruang: 10, pp: 3.4, ketat: false },
+  { celah: 3.6, ttd: 34, ruang: 8, pp: 3.0, ketat: false },
+  { celah: 3.0, ttd: 31, ruang: 7, pp: 2.6, ketat: false },
+  { celah: 2.4, ttd: 28, ruang: 6, pp: 2.2, ketat: false },
+  { celah: 2.0, ttd: 26, ruang: 5, pp: 1.8, ketat: false },
+  { celah: 2.0, ttd: 26, ruang: 5, pp: 1.6, ketat: true },
 ]);
 
 /**
@@ -61,9 +74,9 @@ const KERAPATAN = Object.freeze([
  * yang dihitung luber hanya teks yang tetap tidak muat pada ukuran minimum lalu dipotong.
  */
 export const SLOT = Object.freeze({
-  judul: { ukuran: 11, min: 8, baris: 1, berat: 500 },
+  judul: { ukuran: 11, min: 8, baris: 1, berat: 600 },
   sekolah: { ukuran: 9.5, min: 6, baris: 5, nyaman: 2, barisKetat: 2, berat: 400 },
-  tempat: { ukuran: 9.5, min: 6, baris: 3, nyaman: 1, berat: 400 },
+  tempat: { ukuran: 9.5, min: 6, baris: 3, nyaman: 1, berat: 600 },
   tanggal: { ukuran: 9.5, min: 6, baris: 2, nyaman: 1, berat: 400 },
   nama: { ukuran: 11, min: 7, baris: 2, berat: 600 },
   kelas: { ukuran: 9.5, min: 6, baris: 6, nyaman: 2, barisKetat: 2, berat: 400 },
@@ -77,13 +90,20 @@ export const SLOT = Object.freeze({
   berita_baik: { ukuran: 9.8, min: 7.5, baris: 10, barisKetat: 6, berat: 400 },
   top_nama: { ukuran: 9.5, min: 7.5, baris: 1, berat: 500 },
   top_ket: { ukuran: 8.5, min: 7, baris: 1, berat: 400 },
-  pp_karakter: { ukuran: 9.5, min: 7.5, baris: 1, berat: 500 },
+  pp_karakter: { ukuran: 8.5, min: 7, baris: 1, berat: 500 },
   pp_kategori: { ukuran: 8.5, min: 7, baris: 1, berat: 500 },
-  pp_teks: { ukuran: 8.5, min: 7, baris: 2, berat: 400 },
+  pp_teks: { ukuran: 9, min: 7, baris: 2, nyaman: 1, berat: 400 },
   kosong: { ukuran: 9.5, min: 7, baris: 2, berat: 400 },
   ttd_label: { ukuran: 9.5, min: 7, baris: 1, berat: 400 },
   ttd_nama: { ukuran: 9, min: 6, baris: 4, nyaman: 2, barisKetat: 2, berat: 600 },
 });
+
+/**
+ * Pecah isian wali kelas jadi daftar nama. Satu kelas boleh punya dua wali kelas; disimpan dalam
+ * satu teks dengan pemisah titik koma (lihat gabungWaliKelas di lib/teks.js). Lebih dari dua
+ * tidak pernah lolos validasi kelengkapan, tetapi tetap dipotong di sini sebagai penjaga.
+ */
+export const MAKS_WALI_KELAS = 2;
 
 // ---------------------------------------------------------------------------------------------
 // Teks
@@ -99,12 +119,12 @@ export function bersihkanTeks(teks) {
 
 /** Tinggi satu baris (mm) untuk ukuran pt dan tinggi baris relatif (null = normal font). */
 export function tinggiBaris(ukuran, lh = null) {
-  return (lh ?? TINGGI_NORMAL) * ukuran * MM_PER_PT;
+  return (lh ?? LH_BAWAAN) * ukuran * MM_PER_PT;
 }
 
 /** Jarak dari atas kotak baris ke garis dasar (mm), seperti kotak baris CSS. */
 export function garisDasar(ukuran, lh = null) {
-  const tinggi = lh ?? TINGGI_NORMAL;
+  const tinggi = lh ?? LH_BAWAAN;
   return ((tinggi - TINGGI_NORMAL) / 2 + NAIK) * ukuran * MM_PER_PT;
 }
 
@@ -331,17 +351,16 @@ export function isiPdf({ template, periode, kelas, siswa, tautan }) {
     perluPerhatian: {
       judul: label.perlu_perhatian_pdf ?? "",
       kosong: label.perlu_perhatian_kosong ?? "",
-      // Indikator belum dinilai: label kategorinya sudah menyebut keadaannya, angka 0% tidak ditulis.
-      daftar: pilihPerluPerhatian(data, tt).map(({ belum, ...p }) => ({
-        ...p,
-        angka: belum ? "" : persen(p.persen),
-        persen: belum ? 0 : lebarPersen(p.persen),
-      })),
+      // Tanpa persen dan tanpa batang (keputusan pemilik produk 2026-12-17): cukup karakter,
+      // kategori, dan teks indikatornya.
+      daftar: pilihPerluPerhatian(data, tt).map(({ kode, karakter, teks, kategori, warna }) => ({ kode, karakter, teks, kategori, warna })),
     },
+    // Kolom tanda tangan mengikuti jumlah wali kelas: satu wali kelas tiga kolom, dua wali kelas
+    // empat kolom (keputusan pemilik produk 2026-12-17).
     ttd: [
-      { label: label.ttd_orang_tua ?? "", nama: "", slot: null },
-      { label: label.ttd_wali_kelas ?? "", nama: kelas?.wali_kelas_nama ?? kelas?.wali_kelas ?? "", slot: "wali_kelas" },
-      { label: label.ttd_kepala_sekolah ?? "", nama: periode?.kepala_sekolah ?? "", slot: "kepala_sekolah" },
+      { label: label.ttd_orang_tua ?? "", nama: "", slot: null, idLabel: "label.ttd_orang_tua" },
+      ...daftarWaliKelasPdf(kelas?.wali_kelas_nama ?? kelas?.wali_kelas).map((nama) => ({ label: label.ttd_wali_kelas ?? "", nama, slot: "wali_kelas", idLabel: "label.ttd_wali_kelas" })),
+      { label: label.ttd_kepala_sekolah ?? "", nama: periode?.kepala_sekolah ?? "", slot: "kepala_sekolah", idLabel: "label.ttd_kepala_sekolah" },
     ],
   };
 }
@@ -448,11 +467,11 @@ function susunDengan(isi, ukur, opsi, rapat) {
   }
   let yk = y + (tKepala - tKiri) / 2;
   yk += tulisBlok(hJudul, xTeks, yk, H("tinta"));
-  if (hSekolah.baris.length) tulisBlok(hSekolah, xTeks, yk + 1, H("tinta-2"));
+  if (hSekolah.baris.length) tulisBlok(hSekolah, xTeks, yk + 1, H("tinta"));
   let yd = y + (tKepala - tKanan) / 2;
   const xKanan = HALAMAN.lebar - TEPI.kanan - lebarKanan;
-  yd += tulisBlok(hTempat, xKanan, yd, H("tinta-2"), { lh: LH_TANGGAL, rata: "kanan", lebar: lebarKanan });
-  tulisBlok(hTanggal, xKanan, yd, H("tinta-2"), { lh: LH_TANGGAL, rata: "kanan", lebar: lebarKanan });
+  yd += tulisBlok(hTempat, xKanan, yd, H("tinta"), { lh: LH_TANGGAL, rata: "kanan", lebar: lebarKanan });
+  tulisBlok(hTanggal, xKanan, yd, H("tinta"), { lh: LH_TANGGAL, rata: "kanan", lebar: lebarKanan });
   y += tKepala + 1.5 + celah;
 
   // ---- Baris 1: identitas siswa | QR
@@ -468,7 +487,8 @@ function susunDengan(isi, ukur, opsi, rapat) {
   // Lebar teks QR dibuat sempit supaya "Untuk melihat / Rapor Karakter / lebih lengkap" pecah
   // tiga baris seperti contoh hasil; sisanya jadi zona sepi di kiri kode QR.
   const lebarTeksQr = LEBAR_QR_KARTU - 9 - SISI_QR - 7;
-  const hQrJudul = pas(isi.qr.judul, "qr_judul", lebarTeksQr, "label.scan_qr");
+  const IKON_QR = 4.2;
+  const hQrJudul = pas(isi.qr.judul, "qr_judul", lebarTeksQr - IKON_QR - 1.5, "label.scan_qr");
   const hQrSub = pas(isi.qr.sub, "qr_sub", lebarTeksQr, "label.scan_qr_sub");
   const tQrTeks = tinggiBlok(hQrJudul) + 2.5 + tinggiBlok(hQrSub, 1.35);
   const tQr = GARIS + 4 + Math.max(SISI_QR, tQrTeks) + 4 + GARIS;
@@ -483,7 +503,13 @@ function susunDengan(isi, ukur, opsi, rapat) {
 
   gambar.push(kotak(xQr, y, LEBAR_QR_KARTU, tBaris1, { isi: H("putih"), garis: H("abu"), r: RADIUS_KARTU }));
   let yq = y + (tBaris1 - tQrTeks) / 2;
-  yq += tulisBlok(hQrJudul, xQr + 4.5, yq, H("ungu"));
+  {
+    const tJudulQr = tinggiBlok(hQrJudul);
+    const yIkonQr = yq + (tinggiBaris(hQrJudul.ukuran) - IKON_QR) / 2;
+    if (hQrJudul.baris.length) gambar.push({ jenis: "ikon", nama: "info", x: xQr + 4.5, y: yIkonQr, ukuran: IKON_QR, warna: H("ungu") });
+    tulisBlok(hQrJudul, xQr + 4.5 + IKON_QR + 1.5, yq, H("ungu"));
+    yq += tJudulQr;
+  }
   tulisBlok(hQrSub, xQr + 4.5, yq + 2.5, H("tinta"), { lh: 1.35 });
   const xKodeQr = xQr + LEBAR_QR_KARTU - 4.5 - SISI_QR;
   const yKodeQr = y + (tBaris1 - SISI_QR) / 2;
@@ -599,49 +625,64 @@ function susunDengan(isi, ukur, opsi, rapat) {
   y += tBaris3 + celah;
 
   // ---- Perilaku yang paling perlu perhatian
+  // Tiap butir: label karakter (abu, ikon hati) dan label kategori (warna kategori, ikon bendera)
+  // berdampingan, teks indikator di bawahnya, garis putus-putus di antara butir. Tanpa persen.
   const pp = isi.perluPerhatian;
-  const LH_PP = 1.35;
+  const LH_PP = 1.3;
+  const IKON_LABEL = 4;
+  const PAD_LABEL = 2.6;
+  const RADIUS_LABEL = 1.6;
+  const tLabel = tinggiBaris(SLOT.pp_karakter.ukuran) + Math.min(3.6, rapat.pp);
+  const lebarLabelMaks = (lebarDalam - 3) / 2;
+  const JARAK_TEKS_PP = Math.min(2.6, rapat.pp * 0.8);
   const butirPp = pp.daftar.map((d, n) => {
-    const warna = heksKategori(d.warna).isi;
-    const hKat = pas(d.kategori, "pp_kategori", lebarDalam / 3, `perlu_perhatian.${n}`);
-    const hAngka = pas(d.angka, "pp_karakter", lebarDalam / 4, null, { berat: 600 });
-    const wKat = hKat.baris[0] ? ukur(hKat.baris[0], hKat.berat, hKat.ukuran) : 0;
-    const wAngka = hAngka.baris[0] ? ukur(hAngka.baris[0], 600, hAngka.ukuran) : 0;
-    const wKanan = wKat + (wKat ? 1.5 : 0) + wAngka;
-    const hKar = pas(d.karakter, "pp_karakter", lebarDalam - wKanan - 3, `perlu_perhatian.${n}`);
-    const hTeks = pas(d.teks, "pp_teks", lebarDalam - 6 - LEBAR_BATANG_MINI, `perlu_perhatian.${n}`);
-    const t1 = tinggiBaris(SLOT.pp_karakter.ukuran);
-    const t2 = Math.max(tinggiBlok(hTeks, LH_PP), TINGGI_BATANG_MINI);
-    return { d, warna, hKat, hAngka, wKat, wAngka, hKar, hTeks, t1, t2, tinggi: t1 + 1 + t2 };
+    const peran = tokenKategori(d.warna);
+    const lebarTeksLabel = lebarLabelMaks - 2 * PAD_LABEL - IKON_LABEL - 1.6;
+    const hKar = pas(d.karakter, "pp_karakter", lebarTeksLabel, `perlu_perhatian.${n}`);
+    const hKat = pas(d.kategori, "pp_kategori", lebarTeksLabel, `perlu_perhatian.${n}`);
+    const lebarLabel = (h) => 2 * PAD_LABEL + IKON_LABEL + 1.6 + (h.baris[0] ? ukur(h.baris[0], h.berat, h.ukuran) : 0);
+    const hTeks = pas(d.teks, "pp_teks", lebarDalam, `perlu_perhatian.${n}`);
+    const tinggi = tLabel + JARAK_TEKS_PP + tinggiBlok(hTeks, LH_PP);
+    return { d, peran, hKar, hKat, wKar: lebarLabel(hKar), wKat: lebarLabel(hKat), hTeks, tinggi };
   });
+  const JARAK_PP = rapat.pp;
   const hPpKosong = pp.daftar.length ? null : pas(pp.kosong, "kosong", lebarDalam, "label.perlu_perhatian_kosong");
   const tDaftarPp = pp.daftar.length
-    ? 3.5 + butirPp.reduce((j, b) => j + b.tinggi, 0) + 3.2 * (butirPp.length - 1)
+    ? 4 + butirPp.reduce((j, b) => j + b.tinggi, 0) + (2 * JARAK_PP + GARIS) * (butirPp.length - 1)
     : 3 + tinggiBlok(hPpKosong);
   const tPp = GARIS + 4.5 + KOTAK_IKON + tDaftarPp + 4.5 + GARIS;
   gambar.push(kotak(X0, y, LEBAR_ISI, tPp, { isi: H("putih"), garis: H("abu"), r: RADIUS_KARTU }));
-  judulKartu(X0 + 4.5, y + GARIS + 4.5, lebarDalam, "flag", H("merah-muda"), H("merah"), pp.judul, "label.perlu_perhatian_pdf");
+  judulKartu(X0 + 4.5, y + GARIS + 4.5, lebarDalam, "thumb_down", H("merah-muda"), H("merah"), pp.judul, "label.perlu_perhatian_pdf");
   let yp = y + GARIS + 4.5 + KOTAK_IKON;
   if (!pp.daftar.length) tulisBlok(hPpKosong, X0 + 4.5, yp + 3, H("tinta-2"));
-  else yp += 3.5;
-  for (const b of butirPp) {
-    tulisBlok(b.hKar, X0 + 4.5, yp, H("ungu"));
-    // Kategori (lebih kecil) dan persen berbagi garis dasar persen.
-    const dasar = yp + garisDasar(SLOT.pp_karakter.ukuran);
-    const xAngka = X0 + 4.5 + lebarDalam - b.wAngka;
-    if (b.hAngka.baris[0]) gambar.push(teks(xAngka, dasar, b.hAngka.baris[0], b.hAngka.ukuran, 600, b.warna));
-    if (b.hKat.baris[0]) gambar.push(teks(xAngka - 1.5 - b.wKat, dasar, b.hKat.baris[0], b.hKat.ukuran, b.hKat.berat, b.warna));
-    const y2 = yp + b.t1 + 1;
-    tulisBlok(b.hTeks, X0 + 4.5, y2 + (b.t2 - tinggiBlok(b.hTeks, LH_PP)) / 2, H("tinta-2"), { lh: LH_PP });
-    gambar.push(...batang(X0 + 4.5 + lebarDalam - LEBAR_BATANG_MINI, y2 + (b.t2 - TINGGI_BATANG_MINI) / 2, LEBAR_BATANG_MINI, TINGGI_BATANG_MINI, b.d.persen, b.warna));
-    yp += b.tinggi + 3.2;
-  }
+  else yp += 4;
+  const labelPdf = (x0, y0, w, h, ikon, latar, warnaIkon, warnaTeks) => {
+    gambar.push(kotak(x0, y0, w, tLabel, { isi: latar, r: RADIUS_LABEL }));
+    gambar.push({ jenis: "ikon", nama: ikon, x: x0 + PAD_LABEL, y: y0 + (tLabel - IKON_LABEL) / 2, ukuran: IKON_LABEL, warna: warnaIkon });
+    tulisBlok(h, x0 + PAD_LABEL + IKON_LABEL + 1.6, y0 + (tLabel - tinggiBlok(h)) / 2, warnaTeks);
+  };
+  butirPp.forEach((b, n) => {
+    if (n > 0) {
+      yp += JARAK_PP;
+      // Garis putus-putus: deret ruas 1,2 mm berjarak 0,9 mm.
+      for (let xr = X0 + 4.5; xr < X0 + 4.5 + lebarDalam - 0.01; xr += 2.1) {
+        gambar.push(kotak(xr, yp, Math.min(1.2, X0 + 4.5 + lebarDalam - xr), GARIS * 1.2, { isi: H("abu") }));
+      }
+      yp += GARIS + JARAK_PP;
+    }
+    const x1 = X0 + 4.5;
+    labelPdf(x1, yp, b.wKar, b.hKar, "favorite", H("abu-lembut"), H("abu-teks"), H("tinta"));
+    labelPdf(x1 + b.wKar + 3, yp, b.wKat, b.hKat, "flag", H(b.peran.latar), H(b.peran.isi === "abu" ? "abu-teks" : b.peran.isi), H(b.peran.isi === "abu" ? "tinta-2" : b.peran.isi));
+    tulisBlok(b.hTeks, x1, yp + tLabel + JARAK_TEKS_PP, H("tinta"), { lh: LH_PP });
+    yp += b.tinggi;
+  });
   y += tPp;
 
   // ---- Tanda tangan, menempel di bawah halaman
-  const wTtd = (LEBAR_ISI - 2 * celah) / 3;
-  const ttd = isi.ttd.map((c, n) => {
-    const hLabel = pas(c.label, "ttd_label", wTtd - 6, n === 0 ? "label.ttd_orang_tua" : n === 1 ? "label.ttd_wali_kelas" : "label.ttd_kepala_sekolah");
+  const kolomTtd = isi.ttd.length;
+  const wTtd = (LEBAR_ISI - (kolomTtd - 1) * celah) / kolomTtd;
+  const ttd = isi.ttd.map((c) => {
+    const hLabel = pas(c.label, "ttd_label", wTtd - 6, c.idLabel);
     const hNm = pas(c.nama, "ttd_nama", wTtd - 6, c.slot);
     return { hLabel, hNm };
   });

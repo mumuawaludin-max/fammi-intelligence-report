@@ -14,7 +14,7 @@ Modul dianggap selesai bila semua butir ini terpenuhi:
 4. `npm test`, `npm run lint`, dan `npm run build` hijau.
 5. Tinjauan keamanan tidak menyisakan temuan berat atau sedang yang belum ditutup.
 6. Migration, Edge Function, secret, dan rute publik punya runbook pemasangan.
-7. CLAUDE.md memuat pengecualian modul ini (palet, font Archivo, rute publik tanpa login).
+7. CLAUDE.md memuat pengecualian modul ini (palet, rute publik tanpa login).
 8. Branch `feat/nir-new-intelligence-report` siap digabung, dan demo end-to-end sudah ditunjukkan ke pemilik produk. Push ke `master` hanya setelah pemilik produk menyetujui.
 
 ### Status definisi selesai (17 Desember 2026, fase 6)
@@ -45,7 +45,7 @@ Diperbarui setiap putaran fase 5 dan sekali di fase 6. "Terpenuhi" hanya dipakai
 | QR | dibuat otomatis dari tautan tetap siswa | 16 Des 2026 |
 | Identitas siswa | disimpan di FIR, dicocokkan lewat nama per sekolah dengan antrian konfirmasi (Superhuman tidak punya NIS) | 16 Des 2026 |
 | Akun wali kelas | dibuat saat terbit, PIN 6 angka acak (`create-user`) | 16 Des 2026 |
-| Font | Archivo (pengecualian dari Google Sans Flex) | 16 Des 2026 |
+| Font | Google Sans Flex, web dan PDF (Archivo dicabut) | 17 Des 2026 |
 | Ikon | Material Design Icons varian Filled | 16 Des 2026 |
 | Tindak lanjut | master per (indikator, kategori), jumlah tahap bebas, wajib disetujui sebelum tayang | 16 Des 2026 |
 | Master dari Excel sekolah | baris dari Excel database tindak lanjut sekolah langsung disetujui saat diunggah (A4a); baris yang diketik atau disunting di CMS tetap menunggu persetujuan | 17 Des 2026 |

@@ -6,7 +6,7 @@ import { keTeks } from "./angka.js";
 import { buatIsu } from "./isu.js";
 import { kunciKelas } from "./kelas.js";
 import { daftarIndikator, normalisasiTemplate } from "./template.js";
-import { namaOrang, spasiTunggal } from "./teks.js";
+import { daftarWaliKelas, gabungWaliKelas, namaOrang, spasiTunggal } from "./teks.js";
 
 function selTeks(baris, judul) {
   if (!judul) return "";
@@ -64,7 +64,15 @@ export function bacaKelengkapan(barisSheet, template) {
         label_kelas: label,
       }));
     }
-    kelas.push({ kunci, label, wali_kelas: namaOrang(selTeks(baris, kolom.wali_kelas), caraNama) });
+    // Satu kelas boleh dua wali kelas: dua nama di satu sel (dipisah titik koma, baris baru, atau
+    // " & "), atau kolom kedua opsional `kolom.wali_kelas_2`. Disimpan sebagai satu teks baku.
+    const sel = (judul) => (judul ? keTeks(baris?.[judul]) : "");
+    const wali = [...daftarWaliKelas(sel(kolom.wali_kelas)), ...daftarWaliKelas(sel(kolom.wali_kelas_2))].map((n) => namaOrang(n, caraNama));
+    if (wali.length > 2) {
+      galat.push(buatIsu("kelengkapan_wali_kelas_lebih_dari_dua", `Kelas ${label} punya lebih dari dua wali kelas; rapor hanya memuat dua.`, { baris: nomor, kelas: kunci, label_kelas: label }));
+      return;
+    }
+    kelas.push({ kunci, label, wali_kelas: gabungWaliKelas(wali) });
   });
 
   return {
