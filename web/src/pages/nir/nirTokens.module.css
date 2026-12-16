@@ -1,0 +1,87 @@
+/*
+ * Token tampilan modul New Intelligence Report (nir).
+ *
+ * Pengecualian yang disengaja (disetujui pemilik produk, dicatat di CLAUDE.md oleh orkestrator):
+ * palet dan font Archivo modul ini berbeda dari token FIR. Semuanya di-scope di class .scope
+ * supaya tidak menjalar ke modul lain. Komponen menulis var(--nir-*), tidak pernah hex.
+ *
+ * Nilai warna di sini wajib sama persis dengan PALET_NIR di bersama/warna.js (dipakai PDF);
+ * uji bersama.test.js membandingkan keduanya.
+ *
+ * Font Archivo dimuat lewat bersama/font.js (@fontsource/archivo, subset latin), diimpor oleh
+ * titik masuk halaman nir saja. Tanpa font itu, tumpukan cadangan di bawah yang dipakai.
+ */
+
+.scope {
+  --nir-ungu: #521FAC;
+  --nir-ungu-sedang: #7A4FCB;
+  --nir-ungu-pudar: #A386DD;
+  --nir-ungu-muda: #EEEAFF;
+  --nir-ungu-tinta: #2B1B55;
+  --nir-ungu-gelap: #1F1433;
+  --nir-latar: #F5F3FB;
+  --nir-latar-lembut: #FCFBFF;
+  --nir-putih: #FFFFFF;
+  --nir-hijau: #4EB826;
+  --nir-hijau-tua: #2F7A12;
+  --nir-hijau-muda: #DCF4CA;
+  --nir-merah: #CB494B;
+  --nir-merah-tua: #B0393B;
+  --nir-merah-muda: #FDE8E8;
+  --nir-oranye: #E08A00;
+  --nir-oranye-tua: #9A5E00;
+  --nir-abu: #EAEAEA;
+  --nir-abu-lembut: #F2F2F2;
+  /* abu-teks di atas putih hanya 2,85:1: khusus unsur non-teks (garis putus, ikon hias).
+     Teks abu, termasuk "Belum Dinilai", "–", dan placeholder, memakai --nir-tinta-2 (5,74:1). */
+  --nir-abu-teks: #999999;
+  --nir-tinta: #1A1A1A;
+  --nir-tinta-2: #666666;
+
+  --nir-font: "Archivo", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --nir-radius-kecil: 8px;
+  --nir-radius: 12px;
+  --nir-radius-besar: 16px;
+  --nir-radius-pil: 999px;
+  --nir-bayangan: 0 1px 2px rgb(60 30 120 / 0.06), 0 4px 16px rgb(60 30 120 / 0.06);
+  --nir-fokus: 0 0 0 3px var(--nir-ungu-muda), 0 0 0 5px var(--nir-ungu);
+
+  color-scheme: light;
+  font-family: var(--nir-font);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--nir-tinta);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.scope *,
+.scope *::before,
+.scope *::after {
+  box-sizing: border-box;
+}
+
+/* Judul tidak tebal (arahan desain); ditulis Title Case di teks, bukan lewat CSS. */
+.scope :where(h1, h2, h3, h4, h5, h6) {
+  font-weight: 500;
+  margin: 0;
+}
+
+.scope :where(button, input, select, textarea) {
+  font: inherit;
+  color: inherit;
+}
+
+.scope :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: none;
+  box-shadow: var(--nir-fokus);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scope *,
+  .scope *::before,
+  .scope *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

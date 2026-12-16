@@ -1,0 +1,146 @@
+// Alat murni rapor web orang tua (arsitektur 9.2). Tanpa React dan tanpa DOM supaya bisa diuji
+// `node --test`. Tidak menghitung nilai: hanya memilih, mengurutkan menurut urutan dari data,
+// dan menyusun teks dari label template.
+
+import { isiLabel } from "../lib/tampil.js";
+import { KODE_GALAT_PUBLIK, VERSI_RAPOR_PUBLIK } from "../lib/kontrak.js";
+
+/** Judul tab generik (K12): tidak pernah memuat nama siswa atau nama sekolah. */
+export const JUDUL_HALAMAN = "Rapor · Fammi";
+
+/** Meta wajib halaman /r/ (K09, K10). */
+export const META_RAPOR = Object.freeze([
+  Object.freeze({ name: "robots", content: "noindex, nofollow" }),
+  Object.freeze({ name: "referrer", content: "no-referrer" }),
+]);
+
+/**
+ * Keadaan tampilan dari jawaban nir_rapor_publik. Semua jawaban gagal selain batas laju jadi
+ * 'tidak_berlaku' (K06), termasuk versi tidak dikenal dan rapor tanpa periode.
+ * @param {{ data?: any, error?: any }} jawaban hasil supabase.rpc
+ * @returns {'siap'|'tidak_berlaku'|'batas_laju'|'gagal'}
+ */
+export function keadaanDariJawaban({ data, error } = {}) {
+  if (error) return "gagal";
+  if (!data || typeof data !== "object") return "tidak_berlaku";
+  if (data.ok === false) return data.kode === "batas_laju" && KODE_GALAT_PUBLIK.includes("batas_laju") ? "batas_laju" : "tidak_berlaku";
+  if (data.ok !== true || data.versi !== VERSI_RAPOR_PUBLIK) return "tidak_berlaku";
+  if (!Array.isArray(data.periode) || data.periode.length === 0) return "tidak_berlaku";
+  return "siap";
+}
+
+/** Periode terpilih: id yang diminta bila ada, selain itu periode terbaru (urutan pertama). */
+export function pilihPeriode(daftar, id) {
+  return (daftar ?? []).find((p) => p.id === id) ?? daftar?.[0] ?? null;
+}
+
+/** Pilihan saringan periode. */
+export function opsiPeriode(daftar) {
+  return (daftar ?? []).map((p) => ({ nilai: p.id, label: p.label || p.kode || "" }));
+}
+
+/** Kode karakter -> { nama, indikator: [{kode, teks}] } dari template periode. */
+export function petaKarakter(tt) {
+  const peta = new Map();
+  for (const k of tt?.instrumen?.karakter ?? []) peta.set(k.kode, { nama: k.nama, indikator: k.indikator ?? [] });
+  return peta;
+}
+
+/** Kode indikator -> { teks, karakter } dari template periode. */
+export function petaIndikator(tt) {
+  const peta = new Map();
+  for (const k of tt?.instrumen?.karakter ?? []) {
+    for (const i of k.indikator ?? []) peta.set(i.kode, { teks: i.teks, karakter: k.kode });
+  }
+  return peta;
+}
+
+/** Tingkat skala menurut kode kategori; tidak dikenal = null. */
+export function tingkatKategori(skala, kode) {
+  return (skala?.tingkat ?? []).find((t) => t.kode === kode) ?? null;
+}
+
+/** Tingkat yang dijelaskan di Arti Penilaian: semua selain belum dinilai, urutan template. */
+export function tingkatArti(skala) {
+  return (skala?.tingkat ?? []).filter((t) => !t.belum_dinilai);
+}
+
+/**
+ * Kartu karakter berurutan menurut `urutan_karakter` (C2). Karakter yang tidak tercantum di
+ * urutan (data lama) menyusul dalam urutan data.
+ */
+export function urutanKartu(siswa) {
+  const karakter = siswa?.karakter ?? [];
+  const urutan = siswa?.urutan_karakter ?? [];
+  const hasil = [];
+  const sudah = new Set();
+  for (const kode of urutan) {
+    const k = karakter.find((x) => x.kode === kode);
+    if (k && !sudah.has(kode)) {
+      hasil.push(k);
+      sudah.add(kode);
+    }
+  }
+  for (const k of karakter) if (!sudah.has(k.kode)) hasil.push(k);
+  return hasil;
+}
+
+/** Karakter belum dinilai bila tidak ada indikator yang dinilai atau persennya kosong. */
+export function karakterBelumDinilai(k) {
+  return k?.persen == null || k?.jumlah_dinilai === 0;
+}
+
+/** Kode warna status karakter dari bendera `tercapai` di data. */
+export function warnaKarakter(k) {
+  if (karakterBelumDinilai(k)) return "abu";
+  return k.tercapai ? "hijau" : "merah";
+}
+
+/**
+ * Pecah label jumlah seperti "{x} dari {n} Karakter" menjadi angka utama ("3 dari 4") dan
+ * sisanya ("Karakter"), supaya kartu ringkas bisa menebalkan angkanya saja.
+ */
+export function pecahLabelJumlah(label, nilai) {
+  const teks = String(label ?? "");
+  const i = teks.indexOf("{n}");
+  if (i < 0) return { utama: isiLabel(teks, nilai), sisa: "" };
+  return { utama: isiLabel(teks.slice(0, i + 3), nilai).trim(), sisa: isiLabel(teks.slice(i + 3), nilai).trim() };
+}
+
+/** Kunci peta tindak lanjut periode: 'indikator|kategori'. */
+export function kunciTindakLanjut(indikator, kategori) {
+  return `${indikator}|${kategori}`;
+}
+
+/**
+ * Daftar perilaku perlu perhatian untuk web: urutan `perlu_perhatian` dari data (semua, bukan
+ * batas PDF), dengan tahap tindak lanjut dari peta periode. Tahap hanya terisi bila template
+ * mengaktifkan tindak lanjut, siswa punya kunci itu, dan peta periode memuatnya (hanya master
+ * berstatus disetujui yang sampai ke peta ini).
+ * @returns {Array<{ kode: string, karakter: string, persen: number|null, kategori: string, tahap: string[]|null }>}
+ */
+export function daftarPerluPerhatian(periode) {
+  const s = periode?.siswa ?? {};
+  const aktif = !!periode?.template?.tindak_lanjut?.aktif;
+  const peta = periode?.tindak_lanjut ?? {};
+  const indikator = new Map((s.indikator ?? []).map((i) => [i.kode, i]));
+  const kunciSiswa = new Map((s.tindak_lanjut ?? []).map((t) => [t.indikator, kunciTindakLanjut(t.indikator, t.kategori)]));
+  return (s.perlu_perhatian ?? []).map((kode) => {
+    const i = indikator.get(kode) ?? {};
+    const kunci = kunciSiswa.get(kode);
+    const tahap = aktif && kunci && Array.isArray(peta[kunci]) && peta[kunci].length ? peta[kunci] : null;
+    return { kode, karakter: i.karakter ?? "", persen: i.persen ?? null, kategori: i.kategori ?? "", tahap };
+  });
+}
+
+/** Isi label periode dengan nilai dari periode terpilih. */
+export function nilaiLabelPeriode(periode) {
+  return {
+    periode: periode?.label ?? "",
+    tempat: periode?.tempat ?? "",
+    tanggal: periode?.tanggal ?? "",
+    sekolah: periode?.sekolah?.nama ?? "",
+    kelas: periode?.kelas?.label ?? "",
+    sapaan: periode?.template?.tampilan?.sapaan ?? "",
+  };
+}

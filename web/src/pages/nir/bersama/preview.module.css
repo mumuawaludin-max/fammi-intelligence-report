@@ -1,0 +1,60 @@
+/* Bilah kontrol pratinjau dev nir. Hanya var(--nir-*). */
+
+.bilah {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 8px 16px;
+  background: var(--nir-ungu-gelap);
+  color: var(--nir-putih);
+  font-size: 12px;
+}
+
+.judul {
+  font-weight: 500;
+}
+
+/* Penanda sumber data: Data contoh (oranye) atau Data asli lokal (hijau). */
+.penanda {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: var(--nir-radius-pil);
+  background: var(--nir-oranye);
+  color: var(--nir-ungu-gelap);
+  font-weight: 500;
+}
+
+.penandaAsli {
+  background: var(--nir-hijau-muda);
+  color: var(--nir-hijau-tua);
+}
+
+.pilih {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.pilih select {
+  font-size: 12px;
+  max-width: 220px;
+  border-radius: 6px;
+  border: 0;
+  padding: 2px 4px;
+  background: var(--nir-putih);
+  color: var(--nir-tinta);
+}
+
+.catatan {
+  flex-basis: 100%;
+  color: var(--nir-ungu-muda);
+}
+
+.memuat {
+  padding: 24px 16px;
+  font-size: 14px;
+  color: var(--nir-tinta-2);
+}

@@ -30,6 +30,9 @@ import styles from "./App.module.css";
 
 // Shell Rapor Yayasan (Assa'adah) dimuat lazy: hanya akun yayasan bertampilan 'rapor-yayasan' memakainya.
 const RaporYayasanApp = lazy(() => import("./pages/assaadah/RaporYayasanApp"));
+// Dashboard wali kelas New Intelligence Report (arsitektur 8.2), dimuat hanya untuk akun yang
+// terikat ke kelas nir supaya pustaka PDF/QR tidak ikut ke shell lain.
+const NirWalasApp = lazy(() => import("./pages/nir/walas/NirWalasApp.jsx"));
 
 function periodeLabel(periodeId) {
   if (!periodeId) return "";
@@ -277,6 +280,17 @@ export default function App() {
   // dibalik.
   if (session.peran === "Pegawai") {
     return tampil(<WaPegawaiPage session={session} onLogout={handleLogout} />);
+  }
+
+  // Wali kelas yang diikat ke kelas New Intelligence Report masuk shell dashboard nir secara
+  // eksklusif (session.nir dari nir_saya(), lib/auth.js). Wali kelas modul lain di sekolah yang
+  // sama tidak terikat, jadi tetap di shell lamanya.
+  if (session.peran === "WaliKelas" && session.nir?.walas) {
+    return tampil(
+      <Suspense fallback={null}>
+        <NirWalasApp session={session} onLogout={handleLogout} />
+      </Suspense>,
+    );
   }
 
   if (session.peran === "AdminFammi") {

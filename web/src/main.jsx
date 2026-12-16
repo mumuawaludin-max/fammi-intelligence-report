@@ -85,6 +85,31 @@ if (import.meta.env.DEV) {
       </Suspense>
     );
   };
+  // New Intelligence Report (?preview=nir-rapor|nir-walas|nir-pdf|nir-cms). Lewat glob supaya
+  // pratinjau yang berkasnya belum ada tidak memecahkan dev server.
+  const PRATINJAU_NIR = {
+    "nir-rapor": "./pages/nir/rapor/RaporPreview.jsx",
+    "nir-walas": "./pages/nir/walas/WalasPreview.jsx",
+    "nir-pdf": "./pages/nir/pdf/PdfPreview.jsx",
+    "nir-cms": "./pages/admin/screens/nir/NirCmsPreview.jsx",
+  };
+  const berkasNir = import.meta.glob([
+    "./pages/nir/rapor/RaporPreview.jsx",
+    "./pages/nir/walas/WalasPreview.jsx",
+    "./pages/nir/pdf/PdfPreview.jsx",
+    "./pages/admin/screens/nir/NirCmsPreview.jsx",
+  ]);
+  for (const [kunci, berkas] of Object.entries(PRATINJAU_NIR)) {
+    if (!berkasNir[berkas]) continue;
+    const Pratinjau = lazy(berkasNir[berkas]);
+    PREVIEWS[kunci] = function PratinjauNir() {
+      return (
+        <Suspense fallback={null}>
+          <Pratinjau />
+        </Suspense>
+      );
+    };
+  }
 }
 const previewParam = new URLSearchParams(window.location.search).get("preview");
 
@@ -97,10 +122,22 @@ const pathBersih = window.location.pathname.replace(/\/+$/, "") || "/";
 // Katalog Fammi Penerbit (fammi.id/buku, /buku/<slug>, /buku/<slug>/baca) juga publik tanpa
 // login, rewrite-nya di vercel.json.
 const diBuku = pathBersih === "/buku" || pathBersih.startsWith("/buku/");
-const RootComponent = PATH_PUBLIK[pathBersih] || (diBuku ? RuteBuku : null) || PREVIEWS[previewParam] || App;
 
+// Rapor karakter New Intelligence Report untuk orang tua (fammi.id/r/<token>): publik tanpa
+// login, token di path adalah satu-satunya kunci. Dimuat lazy supaya kunjungan rapor tidak
+// mengunduh shell App, dan shell App tidak mengunduh halaman rapor. Header noindex,
+// no-referrer, dan larangan bingkai dipasang di vercel.json dan public/.htaccess.
+const diRapor = /^\/r\/[^/]+$/.test(pathBersih);
+const RuteRapor = diRapor ? lazy(() => import("./pages/nir/rapor/RuteRapor.jsx")) : null;
+
+const RootComponent =
+  PATH_PUBLIK[pathBersih] || (diBuku ? RuteBuku : null) || RuteRapor || PREVIEWS[previewParam] || App;
+
+// Suspense untuk komponen akar yang dimuat lazy (rapor /r/); komponen lain dirender langsung.
 createRoot(document.getElementById("root")).render(
   <StrictMode>
-    <RootComponent />
+    <Suspense fallback={null}>
+      <RootComponent />
+    </Suspense>
   </StrictMode>
 );

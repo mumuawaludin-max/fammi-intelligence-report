@@ -106,8 +106,9 @@ test("hosting: rute publik di .htaccess (Hostinger, fammi.id) sama dengan vercel
   const vercel = JSON.parse(readFileSync(new URL("../../../vercel.json", import.meta.url), "utf8"));
   const htaccess = readFileSync(new URL("../../../public/.htaccess", import.meta.url), "utf8");
   // Akar rute yang di-rewrite ke index.html di Vercel, mis. "/buku/:path*" -> "buku".
+  // Rapor /r/:token punya aturan satu segmen sendiri, dijaga scripts/nir/rute.test.js.
   const akarVercel = [...new Set(vercel.rewrites
-    .filter((r) => r.destination === "/index.html")
+    .filter((r) => r.destination === "/index.html" && !r.source.startsWith("/r/"))
     .map((r) => r.source.split("/")[1]))].sort();
   const aturan = htaccess.match(/^\s*RewriteRule \^\(([^)]+)\)\(\/\.\*\)\?\$ \/index\.html/m);
   assert.ok(aturan, ".htaccess wajib punya RewriteRule rute publik ke /index.html");

@@ -1,0 +1,628 @@
+/*
+ * Dashboard wali kelas modul nir, responsif penuh dari ponsel sampai laptop.
+ * Acuan: contoh hasil dashboard_wali_kelas di bundle. Hanya var(--nir-*).
+ */
+
+.halaman {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--nir-latar);
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-x: clip;
+}
+
+.bungkus {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.atas {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.kotak {
+  background: var(--nir-putih);
+  border-radius: var(--nir-radius);
+  box-shadow: var(--nir-bayangan);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 16px;
+  min-height: 52px;
+  min-width: 0;
+}
+
+.merek {
+  position: relative;
+}
+
+.logo {
+  height: 26px;
+  width: auto;
+  max-width: 110px;
+  object-fit: contain;
+}
+
+.sekolah {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.tombolMenu {
+  all: unset;
+  cursor: pointer;
+  display: inline-flex;
+  padding: 6px;
+  margin: -6px;
+  border-radius: var(--nir-radius-kecil);
+}
+
+.tombolMenu:focus-visible {
+  box-shadow: var(--nir-fokus);
+}
+
+.menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 5;
+  background: var(--nir-putih);
+  border-radius: var(--nir-radius);
+  box-shadow: var(--nir-bayangan);
+  border: 1px solid var(--nir-abu);
+  padding: 12px;
+  min-width: 220px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.menuNama {
+  font-weight: 600;
+}
+
+.menuKet {
+  font-size: 12px;
+  color: var(--nir-tinta-2);
+}
+
+.pemilihGrup {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.pemilihGrup .kotak {
+  min-width: 220px;
+  max-width: 360px;
+}
+
+.panel {
+  background: var(--nir-putih);
+  border-radius: var(--nir-radius-besar);
+  box-shadow: var(--nir-bayangan);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.panelKepala {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.panelJudul {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.alat {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.cari {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--nir-abu);
+  border-radius: var(--nir-radius-kecil);
+  padding: 0 6px 0 12px;
+  height: 40px;
+  width: 240px;
+  max-width: 100%;
+  color: var(--nir-tinta);
+  background: var(--nir-putih);
+}
+
+.cari:focus-within {
+  box-shadow: var(--nir-fokus);
+}
+
+.cari input {
+  border: 0;
+  outline: 0;
+  flex: 1;
+  min-width: 0;
+  font-size: 16px;
+  background: transparent;
+}
+
+.cari input::placeholder {
+  color: var(--nir-tinta-2);
+}
+
+.cari input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.hapusCari {
+  all: unset;
+  cursor: pointer;
+  display: inline-flex;
+  padding: 6px;
+  border-radius: 6px;
+  color: var(--nir-ungu-tinta);
+}
+
+.hapusCari:focus-visible {
+  box-shadow: var(--nir-fokus);
+}
+
+.statistik {
+  border: 1px solid var(--nir-abu);
+  border-radius: var(--nir-radius);
+  padding: 14px 16px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+
+.stat {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.stat dt {
+  font-size: 12.5px;
+}
+
+.stat dd {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--nir-ungu);
+  overflow-wrap: anywhere;
+}
+
+.tabel {
+  border: 1px solid var(--nir-abu);
+  border-radius: var(--nir-radius);
+  overflow: hidden;
+}
+
+.baris {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 2fr) minmax(0, 1.1fr) minmax(0, 1.1fr) 424px;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--nir-abu);
+}
+
+.barisKepala {
+  background: var(--nir-abu-lembut);
+  border-top: 0;
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.barisKepala > :last-child {
+  text-align: right;
+}
+
+.nama {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--nir-abu);
+  border-radius: var(--nir-radius-kecil);
+  padding: 9px 12px;
+  min-width: 0;
+  width: 100%;
+  background: var(--nir-putih);
+  text-align: left;
+  font-size: 14px;
+  color: var(--nir-tinta);
+}
+
+button.nama {
+  cursor: pointer;
+}
+
+button.nama:hover {
+  border-color: var(--nir-ungu-pudar);
+}
+
+.namaTeks {
+  overflow-wrap: anywhere;
+}
+
+.nilaiTeks {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.nilaiBar {
+  max-width: 150px;
+  margin-top: 6px;
+  display: flex;
+}
+
+.ket {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-start;
+}
+
+.aksi {
+  display: grid;
+  grid-template-columns: auto auto auto 136px;
+  gap: 8px;
+  justify-content: end;
+}
+
+.aksi > :last-child {
+  justify-content: center;
+}
+
+.catatanBaris {
+  font-size: 12px;
+  color: var(--nir-tinta-2);
+  text-align: right;
+}
+
+/* Pembungkus aksi plus alasan PDF ditahan di bawahnya. */
+.aksiKolom {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.alasanTahan {
+  margin: 0;
+  max-width: 280px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--nir-tinta-2);
+  text-align: right;
+}
+
+.kosong {
+  padding: 32px;
+  text-align: center;
+  color: var(--nir-tinta-2);
+}
+
+.unduhSemua {
+  min-width: 150px;
+}
+
+.kemajuan {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Dialog. Dialog modal sendiri mengisi layar dan menjadi lapisan gelap, karena custom property
+   belum tentu terbaca di ::backdrop pada browser lama. */
+.dialog {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  border: 0;
+  padding: 16px;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  place-items: center;
+  background: color-mix(in srgb, var(--nir-ungu-gelap) 55%, transparent);
+  color: var(--nir-tinta);
+  overflow: auto;
+}
+
+.dialog[open] {
+  display: grid;
+}
+
+.dialog::backdrop {
+  background: transparent;
+}
+
+.dialogKotak {
+  background: var(--nir-putih);
+  border-radius: var(--nir-radius-besar);
+  box-shadow: var(--nir-bayangan);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  max-width: 560px;
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+}
+
+.dialogKepala {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.dialogJudul {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 17px;
+  color: var(--nir-ungu);
+  min-width: 0;
+}
+
+.pesan {
+  border: 1px solid var(--nir-abu);
+  border-radius: var(--nir-radius);
+  overflow: hidden;
+}
+
+.pesan textarea {
+  display: block;
+  width: 100%;
+  min-height: 250px;
+  border: 0;
+  outline: 0;
+  padding: 12px;
+  resize: vertical;
+  font-size: 16px;
+  line-height: 1.45;
+  background: var(--nir-putih);
+}
+
+.pesan:focus-within {
+  box-shadow: var(--nir-fokus);
+}
+
+.peringatan {
+  border-top: 1px solid var(--nir-abu);
+  padding: 10px 12px;
+  color: var(--nir-oranye-tua);
+  font-size: 13px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.peringatan[data-galat="ya"] {
+  color: var(--nir-merah-tua);
+}
+
+.peringatan > svg {
+  color: var(--nir-oranye);
+}
+
+.peringatan[data-galat="ya"] > svg {
+  color: var(--nir-merah);
+}
+
+.dialogKaki {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.catatan {
+  font-size: 12px;
+  color: var(--nir-tinta-2);
+  margin: 0;
+}
+
+.tautanBaris {
+  display: flex;
+  gap: 8px;
+}
+
+.tautanBaris input {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  border: 1px solid var(--nir-abu);
+  border-radius: var(--nir-radius-kecil);
+  padding: 0 10px;
+  font-size: 14px;
+  background: var(--nir-latar-lembut);
+  color: var(--nir-tinta);
+}
+
+.bagianBahaya {
+  border-top: 1px solid var(--nir-abu);
+  padding-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.bagianJudul {
+  font-size: 15px;
+}
+
+.konfirmasi {
+  background: var(--nir-merah-muda);
+  border-radius: var(--nir-radius);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: var(--nir-merah-tua);
+  font-size: 13px;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  background: var(--nir-ungu-gelap);
+  color: var(--nir-putih);
+  padding: 12px 16px;
+  border-radius: 10px;
+  font-size: 13px;
+  max-width: calc(100% - 32px);
+  z-index: 20;
+  box-shadow: var(--nir-bayangan);
+}
+
+.toast:empty {
+  display: none;
+}
+
+.kerangkaBaris {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+}
+
+/* Tablet dan ponsel (sampai 1080 px): tabel menjadi daftar kartu */
+@media (max-width: 1080px) {
+  .barisKepala {
+    display: none;
+  }
+
+  .baris {
+    grid-template-columns: 32px minmax(0, 1fr);
+    grid-template-areas:
+      "no nm"
+      ". val"
+      ". ket"
+      ". aksi";
+    row-gap: 10px;
+    padding: 14px 12px;
+  }
+
+  .baris:first-of-type {
+    border-top: 0;
+  }
+
+  .kNo { grid-area: no; }
+  .kNama { grid-area: nm; }
+  .kNilai { grid-area: val; }
+  .kKet { grid-area: ket; }
+  .kKetKosong { display: none; }
+  .kAksi { grid-area: aksi; }
+
+  .aksi {
+    justify-content: start;
+  }
+
+  .catatanBaris {
+    text-align: left;
+  }
+
+  /* Kolom selebar baris tombol supaya alasan rata kanan tepat di bawah PDF Ditahan. */
+  .aksiKolom {
+    align-items: stretch;
+    width: fit-content;
+  }
+
+  .alasanTahan {
+    max-width: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .bungkus {
+    padding: 16px 12px 40px;
+    gap: 16px;
+  }
+
+  .atas,
+  .pemilihGrup {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .pemilihGrup .kotak {
+    max-width: none;
+    min-width: 0;
+  }
+
+  .statistik {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .alat {
+    width: 100%;
+  }
+
+  .cari {
+    width: 100%;
+  }
+
+  .unduhSemua {
+    flex: 1;
+  }
+
+  /* Urutan tampil sama dengan urutan DOM (WhatsApp, Salin, Kelola, PDF) supaya fokus Tab
+     mengikuti yang terlihat; jangan memindah tombol lewat grid-row atau order. PDF mengisi sisa
+     baris kedua di kanan, dekat jempol. */
+  .aksi {
+    grid-template-columns: auto auto minmax(0, 1fr);
+    width: 100%;
+  }
+
+  .aksi > :first-child {
+    grid-column: 1 / -1;
+  }
+
+  .aksi > * {
+    min-height: 44px;
+  }
+
+  .aksiKolom {
+    width: auto;
+  }
+
+  .dialogKotak {
+    padding: 16px;
+  }
+
+  .pesan textarea {
+    min-height: 200px;
+  }
+}
