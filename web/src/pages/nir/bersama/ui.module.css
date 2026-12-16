@@ -80,10 +80,46 @@
 .lencana[data-jenis="belum_lengkap"] { color: var(--nir-oranye-tua); border-color: var(--nir-oranye); }
 
 .pemilih {
+  position: relative;
+  min-width: 0;
+}
+
+.pemilihPemicu {
+  all: unset;
+  box-sizing: border-box;
+  width: 100%;
   display: flex;
   align-items: center;
   gap: 12px;
-  min-width: 0;
+  cursor: pointer;
+  border-radius: var(--nir-radius);
+  padding: 4px;
+  margin: -4px;
+  transition: background-color 0.15s ease;
+}
+
+.pemilihPemicu:hover:not([aria-disabled="true"]) {
+  background: var(--nir-latar-lembut);
+}
+
+.pemilihPemicu[aria-disabled="true"] {
+  cursor: default;
+}
+
+.pemilihPemicu:focus-visible {
+  box-shadow: var(--nir-fokus);
+}
+
+.pemilihIkon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--nir-ungu-muda);
+  color: var(--nir-ungu);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
 }
 
 .pemilihTeks {
@@ -94,42 +130,131 @@
 }
 
 .pemilihJudul {
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--nir-tinta-2);
+  line-height: 1.3;
 }
 
-.pemilihSelect {
-  appearance: none;
-  -webkit-appearance: none;
-  border: 0;
-  background: transparent;
-  color: var(--nir-ungu);
+.pemilihNilai {
   font-size: 15px;
-  padding: 2px 26px 2px 0;
-  width: 100%;
-  min-width: 0;
-  cursor: pointer;
-  border-radius: var(--nir-radius-kecil);
+  font-weight: 600;
+  color: var(--nir-ungu);
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.pemilihBungkus {
-  position: relative;
-  display: flex;
+.pemilihPanah {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--nir-ungu-muda);
+  color: var(--nir-ungu);
+  display: inline-flex;
   align-items: center;
-  min-width: 0;
+  justify-content: center;
+  flex: none;
+  transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease;
 }
 
-.pemilihPanah {
-  position: absolute;
-  right: 0;
-  pointer-events: none;
-  color: var(--nir-ungu);
+.pemilih[data-buka="ya"] .pemilihPanah {
+  transform: rotate(180deg);
+  background: var(--nir-ungu);
+  color: var(--nir-putih);
 }
 
 .pemilihKet {
   font-size: 12px;
   color: var(--nir-tinta-2);
+  overflow-wrap: anywhere;
+}
+
+/* Gaya pil: pemicu ringkas berlatar ungu muda, dipakai di kepala rapor. */
+.pemilih[data-gaya="pil"] .pemilihPemicu {
+  background: var(--nir-ungu-muda);
+  border-radius: var(--nir-radius-pil);
+  padding: 6px 6px 6px 14px;
+  margin: 0;
+  gap: 8px;
+}
+
+.pemilih[data-gaya="pil"] .pemilihPemicu:hover:not([aria-disabled="true"]) {
+  background: var(--nir-ungu-muda);
+  box-shadow: inset 0 0 0 1px var(--nir-ungu-pudar);
+}
+
+.pemilih[data-gaya="pil"] .pemilihIkon {
+  width: auto;
+  height: auto;
+  background: none;
+}
+
+.pemilih[data-gaya="pil"] .pemilihTeks {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.pemilih[data-gaya="pil"] .pemilihPanah {
+  background: var(--nir-putih);
+}
+
+.pemilihDaftar {
+  position: absolute;
+  z-index: 30;
+  left: 0;
+  right: 0;
+  top: calc(100% + 8px);
+  min-width: 220px;
+  max-height: min(320px, 60vh);
+  overflow-y: auto;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: var(--nir-putih);
+  border-radius: var(--nir-radius-besar);
+  box-shadow: var(--nir-bayangan-angkat);
+  transform-origin: top center;
+  animation: daftarMuncul 0.16s ease-out both;
+}
+
+.pemilihDaftar:focus-visible {
+  outline: none;
+  box-shadow: var(--nir-bayangan-angkat), var(--nir-fokus);
+}
+
+@keyframes daftarMuncul {
+  from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+.pemilihOpsi {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: var(--nir-radius);
+  font-size: 14px;
+  color: var(--nir-tinta);
+  cursor: pointer;
+}
+
+.pemilihOpsi[data-aktif="ya"] {
+  background: var(--nir-latar);
+}
+
+.pemilihOpsi[aria-selected="true"] {
+  background: var(--nir-ungu-muda);
+  color: var(--nir-ungu);
+  font-weight: 600;
+}
+
+.pemilihOpsiTeks {
+  flex: 1;
+  min-width: 0;
   overflow-wrap: anywhere;
 }
 
@@ -213,4 +338,9 @@
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
+}
+
+.pemilih[data-gaya="pil"][data-buka="ya"] .pemilihPanah {
+  background: var(--nir-ungu);
+  color: var(--nir-putih);
 }

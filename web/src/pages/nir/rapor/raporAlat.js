@@ -144,3 +144,33 @@ export function nilaiLabelPeriode(periode) {
     sapaan: periode?.template?.tampilan?.sapaan ?? "",
   };
 }
+
+/**
+ * Karakter Top N untuk rapor web: awalan `top_karakter` dari data (sudah urut di mesin), dipotong
+ * `aturan.top_n` template, sama dengan kartu Top N di PDF. Tidak mengurutkan ulang.
+ * @returns {Array<{ kode: string, nama: string, persen: number|null, warna: string, belum: boolean, jumlah_indikator: number }>}
+ */
+export function daftarTop(periode) {
+  const tt = periode?.template;
+  const s = periode?.siswa ?? {};
+  const n = tt?.aturan?.top_n ?? 3;
+  const peta = petaKarakter(tt);
+  const karakter = new Map((s.karakter ?? []).map((k) => [k.kode, k]));
+  return (s.top_karakter ?? []).slice(0, n).filter((kode) => karakter.has(kode)).map((kode) => {
+    const k = karakter.get(kode);
+    return {
+      kode,
+      nama: peta.get(kode)?.nama ?? kode,
+      persen: k.persen ?? null,
+      warna: warnaKarakter(k),
+      belum: karakterBelumDinilai(k),
+      jumlah_indikator: k.jumlah_indikator ?? 0,
+    };
+  });
+}
+
+/** Inisial untuk avatar: huruf pertama dua kata pertama nama, tanpa gelar dan tanda baca. */
+export function inisialNama(nama) {
+  const kata = String(nama ?? "").split(/[\s,]+/).map((k) => k.replace(/[^\p{L}]/gu, "")).filter(Boolean);
+  return kata.slice(0, 2).map((k) => k[0].toUpperCase()).join("");
+}

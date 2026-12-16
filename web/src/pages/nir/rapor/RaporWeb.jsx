@@ -2,7 +2,7 @@
 // (bawaan periode terbit terbaru), dan keadaan memuat, tidak berlaku, batas laju, serta gagal
 // jaringan. Tidak ada formulir dan tidak ada penyimpanan di perangkat (K11, K12).
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import tokens from "../nirTokens.module.css";
 import { IkonKotak, Kartu, KeadaanPesan, Kerangka, Pemilih } from "../bersama/Ui.jsx";
 import { logoAman } from "../bersama/tautan.js";
@@ -119,6 +119,17 @@ export default function RaporWeb({ token, klien }) {
   const daftar = rapor?.periode ?? [];
   const periode = keadaan === "siap" ? pilihPeriode(daftar, idPeriode) : null;
   const l = periode?.template?.tampilan?.label ?? {};
+  // Isi rapor dipasang ulang per periode, jadi fokus dikembalikan ke pemilih sesudah ganti.
+  const fokusUlang = useRef(false);
+  useEffect(() => {
+    if (!fokusUlang.current) return;
+    fokusUlang.current = false;
+    document.getElementById("nir-pilih-periode")?.focus({ preventScroll: true });
+  }, [periode?.id]);
+  const gantiPeriode = (id) => {
+    fokusUlang.current = true;
+    setIdPeriode(id);
+  };
 
   return (
     <div className={`${tokens.scope} ${css.halaman}`}>
@@ -128,17 +139,21 @@ export default function RaporWeb({ token, klien }) {
         {keadaan !== "memuat" && keadaan !== "siap" && <Pesan keadaan={keadaan} onCoba={muatUlang} />}
         {periode && (
           <>
-            <Kartu className={css.periode}>
-              <Pemilih
-                id="nir-pilih-periode"
-                judul="Periode"
-                ikon="description"
-                pilihan={opsiPeriode(daftar)}
-                nilai={periode.id}
-                onGanti={setIdPeriode}
-              />
-            </Kartu>
-            <RaporIsi key={periode.id} periode={periode} />
+            <RaporIsi
+              key={periode.id}
+              periode={periode}
+              pemilihPeriode={
+                <Pemilih
+                  id="nir-pilih-periode"
+                  judul="Periode"
+                  ikon="description"
+                  gaya="pil"
+                  pilihan={opsiPeriode(daftar)}
+                  nilai={periode.id}
+                  onGanti={gantiPeriode}
+                />
+              }
+            />
             <p className={css.catatan}>
               {l.catatan_tautan ?? "Tautan ini khusus untuk orang tua atau wali. Mohon tidak dibagikan ke orang lain."}
             </p>

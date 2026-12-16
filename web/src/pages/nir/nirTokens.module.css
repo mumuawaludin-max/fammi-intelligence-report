@@ -44,6 +44,7 @@
   --nir-radius-besar: 16px;
   --nir-radius-pil: 999px;
   --nir-bayangan: 0 1px 2px rgb(60 30 120 / 0.06), 0 4px 16px rgb(60 30 120 / 0.06);
+  --nir-bayangan-angkat: 0 2px 6px color-mix(in srgb, var(--nir-ungu-gelap) 10%, transparent), 0 16px 40px color-mix(in srgb, var(--nir-ungu-gelap) 16%, transparent);
   --nir-fokus: 0 0 0 3px var(--nir-ungu-muda), 0 0 0 5px var(--nir-ungu);
 
   color-scheme: light;
