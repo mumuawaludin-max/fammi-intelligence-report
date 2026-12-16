@@ -1,6 +1,7 @@
 // Komponen dasar bersama rapor web orang tua dan dashboard wali kelas. Tidak menghitung angka:
 // persen, warna kategori, dan label datang dari dataset atau salinan template periode.
 
+import { useEffect, useRef, useState } from "react";
 import Ikon from "./Ikon.jsx";
 import { warnaKategori } from "./warna.js";
 import css from "./ui.module.css";
@@ -80,37 +81,145 @@ export function Lencana({ jenis, children }) {
 }
 
 /**
- * Pemilih bertajuk (periode atau kelas) dengan select bawaan, supaya pembaca layar dan papan
- * ketik ponsel bekerja tanpa komponen tambahan.
+ * Pemilih bertajuk (periode atau kelas). Daftar pilihan memakai listbox sendiri, bukan select
+ * bawaan browser, supaya senada dengan palet modul (keputusan pemilik produk 2026-12-17).
+ * Pola ARIA combobox select-only: tombol pemicu, listbox dengan aria-activedescendant, papan
+ * ketik penuh (panah, Home, End, Enter, Spasi, Escape, Tab, huruf awal).
  * @param {{ id: string, judul: string, ikon?: string, pilihan: Array<{nilai: string, label: string}>,
- *   nilai: string, onGanti: (v: string) => void, keterangan?: string }} props
+ *   nilai: string, onGanti: (v: string) => void, keterangan?: string, gaya?: 'kartu'|'pil' }} props
  */
-export function Pemilih({ id, judul, ikon, pilihan, nilai, onGanti, keterangan, className }) {
+export function Pemilih({ id, judul, ikon, pilihan, nilai, onGanti, keterangan, className, gaya = "kartu" }) {
+  const [buka, setBuka] = useState(false);
+  const [aktif, setAktif] = useState(0);
+  const akar = useRef(null);
+  const pemicu = useRef(null);
+  const daftar = useRef(null);
+  const cari = useRef({ teks: "", waktu: 0 });
+  const indeksTerpilih = Math.max(0, pilihan.findIndex((p) => p.nilai === nilai));
+  const terpilih = pilihan[indeksTerpilih];
+  const bisa = pilihan.length > 1;
+  const idJudul = `${id}-judul`;
+  const idDaftar = `${id}-daftar`;
+  const idOpsi = (i) => `${id}-opsi-${i}`;
+
+  const tutup = (kembalikanFokus = true) => {
+    setBuka(false);
+    if (kembalikanFokus) pemicu.current?.focus();
+  };
+  const bukaDaftar = (mulai = indeksTerpilih) => {
+    if (!bisa) return;
+    setAktif(mulai);
+    setBuka(true);
+  };
+  const pilih = (i) => {
+    const p = pilihan[i];
+    if (p && p.nilai !== nilai) onGanti(p.nilai);
+    tutup();
+  };
+
+  useEffect(() => {
+    if (!buka) return undefined;
+    daftar.current?.focus({ preventScroll: true });
+    const luar = (e) => {
+      if (akar.current && !akar.current.contains(e.target)) setBuka(false);
+    };
+    document.addEventListener("pointerdown", luar);
+    return () => document.removeEventListener("pointerdown", luar);
+  }, [buka]);
+
+  useEffect(() => {
+    if (buka) document.getElementById(idOpsi(aktif))?.scrollIntoView({ block: "nearest" });
+    // idOpsi stabil selama id sama.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [buka, aktif]);
+
+  const lompatHuruf = (huruf, kini) => {
+    const c = cari.current;
+    c.teks = kini - c.waktu > 700 ? huruf : c.teks + huruf;
+    c.waktu = kini;
+    const kecil = c.teks.toLowerCase();
+    const i = pilihan.findIndex((p) => String(p.label).toLowerCase().startsWith(kecil));
+    if (i >= 0) setAktif(i);
+  };
+
+  const tombolPemicu = (e) => {
+    if (["ArrowDown", "ArrowUp", "Enter", " "].includes(e.key)) {
+      e.preventDefault();
+      bukaDaftar(e.key === "ArrowUp" ? Math.max(0, indeksTerpilih - 1) : indeksTerpilih);
+    }
+  };
+
+  const tombolDaftar = (e) => {
+    const akhir = pilihan.length - 1;
+    if (e.key === "ArrowDown") { e.preventDefault(); setAktif((i) => Math.min(akhir, i + 1)); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); setAktif((i) => Math.max(0, i - 1)); }
+    else if (e.key === "Home") { e.preventDefault(); setAktif(0); }
+    else if (e.key === "End") { e.preventDefault(); setAktif(akhir); }
+    else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pilih(aktif); }
+    else if (e.key === "Escape") { e.preventDefault(); tutup(); }
+    else if (e.key === "Tab") { setBuka(false); }
+    else if (e.key.length === 1 && /\S/.test(e.key)) lompatHuruf(e.key, e.timeStamp);
+  };
+
   return (
-    <div className={kelas(css.pemilih, className)}>
-      {ikon && <Ikon nama={ikon} ukuran={20} />}
-      <div className={css.pemilihTeks}>
-        <label htmlFor={id} className={css.pemilihJudul}>{judul}</label>
-        <div className={css.pemilihBungkus}>
-          <select
-            id={id}
-            className={css.pemilihSelect}
-            value={nilai}
-            onChange={(e) => onGanti(e.target.value)}
-            disabled={pilihan.length < 2}
-          >
-            {pilihan.map((p) => (
-              <option key={p.nilai} value={p.nilai}>{p.label}</option>
-            ))}
-          </select>
-          {pilihan.length > 1 && (
-            <span className={css.pemilihPanah}>
-              <Ikon nama="expand_more" ukuran={20} />
-            </span>
-          )}
-        </div>
-        {keterangan && <span className={css.pemilihKet}>{keterangan}</span>}
-      </div>
+    <div ref={akar} className={kelas(css.pemilih, className)} data-gaya={gaya} data-buka={buka ? "ya" : undefined}>
+      <button
+        ref={pemicu}
+        type="button"
+        id={id}
+        className={css.pemilihPemicu}
+        aria-haspopup="listbox"
+        aria-expanded={buka}
+        aria-controls={buka ? idDaftar : undefined}
+        aria-labelledby={`${idJudul} ${id}`}
+        aria-disabled={bisa ? undefined : true}
+        onClick={() => (buka ? tutup() : bukaDaftar())}
+        onKeyDown={tombolPemicu}
+      >
+        {ikon && (
+          <span className={css.pemilihIkon} aria-hidden="true">
+            <Ikon nama={ikon} ukuran={20} />
+          </span>
+        )}
+        <span className={css.pemilihTeks}>
+          <span id={idJudul} className={css.pemilihJudul}>{judul}</span>
+          <span className={css.pemilihNilai}>{terpilih?.label ?? ""}</span>
+          {keterangan && <span className={css.pemilihKet}>{keterangan}</span>}
+        </span>
+        {bisa && (
+          <span className={css.pemilihPanah} aria-hidden="true">
+            <Ikon nama="expand_more" ukuran={20} />
+          </span>
+        )}
+      </button>
+      {buka && (
+        <ul
+          ref={daftar}
+          id={idDaftar}
+          role="listbox"
+          tabIndex={-1}
+          className={css.pemilihDaftar}
+          aria-labelledby={idJudul}
+          aria-activedescendant={idOpsi(aktif)}
+          onKeyDown={tombolDaftar}
+        >
+          {pilihan.map((p, i) => (
+            <li
+              key={p.nilai}
+              id={idOpsi(i)}
+              role="option"
+              aria-selected={p.nilai === nilai}
+              className={css.pemilihOpsi}
+              data-aktif={i === aktif ? "ya" : undefined}
+              onPointerMove={() => setAktif(i)}
+              onClick={() => pilih(i)}
+            >
+              <span className={css.pemilihOpsiTeks}>{p.label}</span>
+              {p.nilai === nilai && <Ikon nama="check" ukuran={18} />}
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

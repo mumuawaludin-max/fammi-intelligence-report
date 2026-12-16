@@ -103,8 +103,13 @@
 }
 
 .pemilihGrup .kotak {
-  min-width: 220px;
+  min-width: 240px;
   max-width: 360px;
+}
+
+.pemilihGrup .kotak > * {
+  flex: 1;
+  min-width: 0;
 }
 
 .panel {
