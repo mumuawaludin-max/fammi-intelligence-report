@@ -205,7 +205,8 @@ create table if not exists public.nir_kelas (
   jenjang           text not null check (length(jenjang) between 1 and 20),
   label             text not null check (length(label) between 1 and 80),
   urutan            int  not null,
-  wali_kelas_nama   text not null check (length(wali_kelas_nama) between 1 and 80),
+  -- Satu atau dua nama dipisah "; " (dua wali kelas per kelas, keputusan 2026-12-17).
+  wali_kelas_nama   text not null check (length(wali_kelas_nama) between 1 and 170),
   walas_kunci       text not null,
   walas_profile_id  uuid references public.profiles(id) on delete set null,
   -- Ringkasan kelas (analisis 1.2). jumlah_pdf dan jumlah_pdf_ditahan hanya potret saat simpan;

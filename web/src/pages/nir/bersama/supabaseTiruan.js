@@ -121,7 +121,7 @@ const CEK = {
     ["nir_kelas_kelas_kunci_check", (b) => panjangAntara(b.kelas_kunci, 1, 80)],
     ["nir_kelas_jenjang_check", (b) => panjangAntara(b.jenjang, 1, 20)],
     ["nir_kelas_label_check", (b) => panjangAntara(b.label, 1, 80)],
-    ["nir_kelas_wali_kelas_nama_check", (b) => panjangAntara(b.wali_kelas_nama, 1, 80)],
+    ["nir_kelas_wali_kelas_nama_check", (b) => panjangAntara(b.wali_kelas_nama, 1, 170)],
     ["nir_kelas_ringkasan_check", (b) => objek(b.ringkasan)],
   ],
   nir_murid: [
@@ -1116,6 +1116,7 @@ export function buatSupabaseTiruan(opsi = {}) {
           sekolah_nama: (sek.identitas?.nama_tampil ?? "").trim() || sch?.nama || null,
           logo_url: logoAman(sch?.logo_url, "https://hypzmczwpigkyomzgjdb.supabase.co"),
         };
+        if (!identitas.logo_url) angkat("nir:logo_wajib");
         const muat = buatId();
         const isi = {
           label, tanggal_acuan: a.p_tanggal_acuan, template_kode: a.p_template_kode, template_versi: a.p_template_versi,

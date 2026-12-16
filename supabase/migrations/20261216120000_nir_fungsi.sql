@@ -510,6 +510,11 @@ begin
      or strpos(v_logo, '..') > 0 then
     v_logo := null;
   end if;
+  -- Logo sekolah wajib (keputusan pemilik produk 2026-12-17): kepala rapor web dan PDF selalu
+  -- memuat logo. Logo yang tidak lolos K26 dihitung tidak ada.
+  if v_logo is null then
+    raise exception 'nir:logo_wajib';
+  end if;
   v_identitas := jsonb_build_object(
     'sekolah_nama', coalesce(nullif(trim(v_sek.identitas ->> 'nama_tampil'), ''), v_nama),
     'logo_url', v_logo

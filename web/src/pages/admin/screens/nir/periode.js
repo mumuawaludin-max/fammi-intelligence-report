@@ -5,6 +5,7 @@ import { aturTahanManual, bangunDataset } from "../../../nir/lib/dataset.js";
 import { templateTampil } from "../../../nir/lib/template.js";
 import { kunciKelas } from "../../../nir/lib/kelas.js";
 import { siapkanTulis } from "../../../nir/lib/tulis.js";
+import { daftarWaliKelas, gabungWaliKelas } from "../../../nir/lib/teks.js";
 import { potong } from "./alat.js";
 
 /** Urutan tulis draf (7.2 langkah 2 sampai 6). */
@@ -68,7 +69,7 @@ export function rapikanKelengkapan(k, template) {
     },
     kelas: k.kelas
       .filter((x) => String(x.label ?? "").trim() || x.kunci)
-      .map((x) => ({ kunci: x.kunci || kunciKelas(x.label, template?.sumber?.kelas), label: String(x.label ?? "").trim(), wali_kelas: String(x.wali_kelas ?? "").trim() })),
+      .map((x) => ({ kunci: x.kunci || kunciKelas(x.label, template?.sumber?.kelas), label: String(x.label ?? "").trim(), wali_kelas: gabungWaliKelas(daftarWaliKelas(x.wali_kelas)) })),
   };
 }
 
@@ -82,6 +83,11 @@ export function galatKelengkapan(k) {
   if (!p.kepala_sekolah || p.kepala_sekolah.length > 80) g.push("Nama kepala sekolah wajib diisi.");
   const tanpaWali = k.kelas.filter((x) => !x.wali_kelas);
   if (tanpaWali.length) g.push(`Wali kelas kosong: ${tanpaWali.map((x) => x.label || x.kunci).join(", ")}.`);
+  const salahWali = k.kelas.filter((x) => {
+    const d = daftarWaliKelas(x.wali_kelas);
+    return d.length > 2 || d.some((n) => n.length > 80);
+  });
+  if (salahWali.length) g.push(`Wali kelas paling banyak dua nama (pisahkan dengan titik koma), tiap nama paling banyak 80 karakter: ${salahWali.map((x) => x.label || x.kunci).join(", ")}.`);
   return g;
 }
 

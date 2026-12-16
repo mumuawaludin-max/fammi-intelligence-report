@@ -216,7 +216,7 @@ export default function LayarSekolah() {
                         <tr key={i}>
                           <td data-label="Kelas" data-sel="utama"><input className={`${c.isian} ${c.isianKecil}`} aria-label={`Label kelas ${k.kunci || `baris ${i + 1}`}`} value={k.label} onChange={(e) => ubahKelas(i, "label", e.target.value)} /></td>
                           <td className={c.mono} data-label="Kunci">{k.kunci || <span className={c.redup}>dibentuk dari label</span>}</td>
-                          <td data-label="Wali kelas"><input className={`${c.isian} ${c.isianKecil}`} aria-label={`Wali kelas ${k.kunci || `baris ${i + 1}`}`} value={k.wali_kelas} onChange={(e) => ubahKelas(i, "wali_kelas", e.target.value)} /></td>
+                          <td data-label="Wali kelas"><input className={`${c.isian} ${c.isianKecil}`} aria-label={`Wali kelas ${k.kunci || `baris ${i + 1}`}`} placeholder="Nama, gelar; nama kedua bila dua wali kelas" value={k.wali_kelas} onChange={(e) => ubahKelas(i, "wali_kelas", e.target.value)} /></td>
                           <td data-sel="aksi"><button type="button" className={`${c.tombolAbu} ${c.kecilTombol}`} aria-label={`Hapus kelas ${k.label || i + 1}`} onClick={() => setForm((f) => ({ ...f, kelas: f.kelas.filter((_, j) => j !== i) }))}><Trash size={14} aria-hidden="true" /></button></td>
                         </tr>
                       ))}
@@ -240,7 +240,7 @@ export default function LayarSekolah() {
             </Kartu>
             <Kartu judul="Logo">
               <div className={c.tumpukRapat}>
-                {logo ? <img src={logo} alt={`Logo ${kini.nama}`} style={{ width: 72, height: 72, objectFit: "contain" }} /> : <p className={c.redup}>Belum ada logo.</p>}
+                {logo ? <img src={logo} alt={`Logo ${kini.nama}`} style={{ width: 72, height: 72, objectFit: "contain" }} /> : <Chip nada="bahaya">Belum ada logo. Wajib sebelum simpan draf periode.</Chip>}
                 <Unggah judul={sibuk === "logo" ? "Mengunggah..." : "Ganti logo (PNG)"} terima="image/png" onBerkas={unggahLogo} />
               </div>
             </Kartu>

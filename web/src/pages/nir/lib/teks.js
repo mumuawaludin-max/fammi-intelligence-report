@@ -131,3 +131,35 @@ export function olahTeks(teks, langkah = []) {
   }
   return t;
 }
+
+/** Pemisah baku dua nama wali kelas dalam satu isian (kolom nir_kelas.wali_kelas_nama). */
+export const PEMISAH_WALI_KELAS = "; ";
+
+/**
+ * Daftar nama wali kelas dari satu isian. Satu kelas boleh punya dua wali kelas (keputusan pemilik
+ * produk 2026-12-17). Di sel Excel atau isian CMS keduanya dipisah titik koma, baris baru, atau
+ * " & "; koma TIDAK dipakai sebagai pemisah karena gelar ditulis sesudah koma ("Nama, S.Pd.").
+ * @param {string} teks
+ * @returns {string[]}
+ */
+export function daftarWaliKelas(teks) {
+  return String(teks ?? "")
+    .split(/\r?\n|;|\s&\s/)
+    .map(spasiTunggal)
+    .filter(Boolean);
+}
+
+/** Gabungkan daftar nama wali kelas jadi satu isian baku. */
+export function gabungWaliKelas(daftar) {
+  return (daftar ?? []).map(spasiTunggal).filter(Boolean).join(PEMISAH_WALI_KELAS);
+}
+
+/** Wali kelas pertama: dasar kunci dan username akun wali kelas kelas itu. */
+export function waliKelasUtama(teks) {
+  return daftarWaliKelas(teks)[0] ?? "";
+}
+
+/** Teks tampilan: "A" atau "A dan B". */
+export function teksWaliKelas(teks) {
+  return daftarWaliKelas(teks).join(" dan ");
+}

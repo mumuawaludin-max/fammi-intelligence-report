@@ -9,7 +9,6 @@
 // dicatat ke konsol.
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import "../bersama/font.js";
 import BilahPreview from "../bersama/BilahPreview.jsx";
 import { SUMBER_PRATINJAU, siapkanPratinjau } from "../bersama/SemaiPreview.js";
 import { tautanRapor } from "../bersama/tautan.js";

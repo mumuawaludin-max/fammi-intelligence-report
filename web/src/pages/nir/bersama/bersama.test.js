@@ -64,7 +64,8 @@ test("ikon Material: data path sah, beku, dan sama dengan SVG bundle bila ada", 
 
   if (!fs.existsSync(DIR_IKON_BUNDLE)) return;
   const svg = fs.readdirSync(DIR_IKON_BUNDLE).filter((f) => f.endsWith(".svg")).map((f) => f.slice(0, -4)).sort();
-  assert.deepEqual([...NAMA_IKON].sort(), svg);
+  // Semua ikon bundle wajib ada; tambahan sesudah bundle (thumb_down) boleh.
+  for (const n of svg) assert.ok(NAMA_IKON.includes(n), n);
   for (const n of svg) {
     const teks = fs.readFileSync(path.join(DIR_IKON_BUNDLE, `${n}.svg`), "utf8");
     const d = [...teks.matchAll(/<path[^>]*\sd="([^"]+)"/g)].map((m) => m[1]).join("");
@@ -94,15 +95,15 @@ test("komponen nir tidak memakai dangerouslySetInnerHTML dan tidak menulis local
   }
 });
 
-test("font Archivo hanya dipasang lewat bersama/font.js", () => {
-  const font = fs.readFileSync(path.join(DIR, "font.js"), "utf8");
-  assert.match(font, /@fontsource\/archivo/);
+test("font modul ikut token global Google Sans Flex; Archivo tidak dipakai lagi", () => {
+  const token = fs.readFileSync(path.join(DIR_NIR, "nirTokens.module.css"), "utf8");
+  assert.match(token, /--nir-font: var\(--font-body/);
   for (const f of berkasDi(DIR_NIR, /\.(jsx?|css)$/)) {
-    if (f === path.join(DIR, "font.js") || /\.test\.js$/.test(f)) continue;
-    const tanpaKomentar = fs.readFileSync(f, "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
-    // Berkas woff lewat `?url` untuk PDF (pdf/fontPdf.js) bukan CSS @font-face, jadi boleh.
-    assert.ok(!/(import|@import)[^;\n]*@fontsource\/archivo(?!\/files\/[^"'\n]*\?url)/.test(tanpaKomentar), path.relative(DIR_NIR, f));
+    if (/\.test\.js$/.test(f)) continue;
+    assert.ok(!/archivo/i.test(fs.readFileSync(f, "utf8")), path.relative(DIR_NIR, f));
   }
+  // PDF memakai instans statis keluarga yang sama.
+  assert.match(fs.readFileSync(path.join(DIR_NIR, "pdf", "fontPdf.js"), "utf8"), /@fontsource\/google-sans-flex\/files\/google-sans-flex-latin-400-normal\.woff\?url/);
 });
 
 test("pemuat bundle dev (RA12): tanpa nama berkas bundle tertulis, satu-satunya pemanggil /__nir-bundle/ di pages/nir", () => {

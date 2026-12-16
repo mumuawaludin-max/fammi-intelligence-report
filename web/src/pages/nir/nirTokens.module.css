@@ -2,14 +2,14 @@
  * Token tampilan modul New Intelligence Report (nir).
  *
  * Pengecualian yang disengaja (disetujui pemilik produk, dicatat di CLAUDE.md oleh orkestrator):
- * palet dan font Archivo modul ini berbeda dari token FIR. Semuanya di-scope di class .scope
+ * palet modul ini berbeda dari token FIR. Semuanya di-scope di class .scope
  * supaya tidak menjalar ke modul lain. Komponen menulis var(--nir-*), tidak pernah hex.
  *
  * Nilai warna di sini wajib sama persis dengan PALET_NIR di bersama/warna.js (dipakai PDF);
  * uji bersama.test.js membandingkan keduanya.
  *
- * Font Archivo dimuat lewat bersama/font.js (@fontsource/archivo, subset latin), diimpor oleh
- * titik masuk halaman nir saja. Tanpa font itu, tumpukan cadangan di bawah yang dipakai.
+ * Font mengikuti token global (Google Sans Flex, dimuat index.css untuk seluruh aplikasi);
+ * keputusan pemilik produk 2026-12-17 mencabut pengecualian font modul ini.
  */
 
 .scope {
@@ -38,7 +38,7 @@
   --nir-tinta: #1A1A1A;
   --nir-tinta-2: #666666;
 
-  --nir-font: "Archivo", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --nir-font: var(--font-body, "Google Sans Flex Variable", system-ui, sans-serif);
   --nir-radius-kecil: 8px;
   --nir-radius: 12px;
   --nir-radius-besar: 16px;

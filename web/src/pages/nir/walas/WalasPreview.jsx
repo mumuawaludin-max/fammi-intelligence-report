@@ -4,7 +4,6 @@
 // tiruan yang sama dengan database. Hanya didaftarkan main.jsx di dev server.
 
 import { useEffect, useMemo, useState } from "react";
-import "../bersama/font.js";
 import BilahPreview from "../bersama/BilahPreview.jsx";
 import { SUMBER_PRATINJAU, siapkanPratinjau } from "../bersama/SemaiPreview.js";
 import DashboardWalas from "./DashboardWalas.jsx";

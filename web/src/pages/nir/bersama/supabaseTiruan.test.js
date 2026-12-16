@@ -423,3 +423,18 @@ test("supabaseTiruan dan semaiTiruan tidak mengimpor fixture atau bundle data as
     assert.ok(!/__fixtures__|nir-data-lokal|__uji__/.test(teks), f);
   }
 });
+
+test("logo sekolah wajib sebelum draf: tanpa logo atau logo di luar bucket proyek ditolak", async () => {
+  for (const logo_url of [null, "https://contoh.invalid/logo.png"]) {
+    const b = bahan("telkom-sintetis");
+    const klien = buatSupabaseTiruan({ sekarang: jam });
+    await assert.rejects(
+      semaiTiruan(klien, {
+        school_id: SEKOLAH, sekolah: { kode_akun: "smat", logo_url },
+        template: b.template, dataset: b.dataset, kelengkapan: b.kelengkapan, master: b.master,
+        kode: "2026-11", tanggal_acuan: "2026-11-30",
+      }),
+      /logo_wajib/,
+    );
+  }
+});

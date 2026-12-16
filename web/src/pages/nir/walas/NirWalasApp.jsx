@@ -1,7 +1,6 @@
 // Shell dashboard wali kelas modul nir untuk App.jsx (arsitektur 8.3). Memakai klien Supabase
 // produksi; kelas yang tampil ditentukan RLS (walas_profile_id), bukan session.cakupan (A3).
 
-import "../bersama/font.js";
 import { supabase } from "../../../lib/supabase.js";
 import DashboardWalas from "./DashboardWalas.jsx";
 

@@ -46,6 +46,20 @@ test("kelengkapan_xlsx: bentuk tunggal dan galat tidak seragam (kasus 14, 38)", 
   }
 });
 
+test("kelengkapan_xlsx: dua wali kelas lewat satu sel atau kolom kedua, lebih dari dua ditolak", () => {
+  const template = bacaJson(vektor.kelengkapan_xlsx.template);
+  const kol = template.sumber.kelengkapan.kolom;
+  const dasar = vektor.kelengkapan_xlsx.vektor.find((v) => v.harapan.kelas_dari_berkas).baris_sheet;
+  const satuSel = dasar.map((b, i) => (i === 0 ? { ...b, [kol.wali_kelas]: "WALI PERTAMA, S.Pd\nwali kedua, S.Pd." } : b));
+  const h1 = bacaKelengkapan(satuSel, template);
+  assert.equal(h1.kelengkapan.kelas[0].wali_kelas, "Wali Pertama, S.Pd; Wali Kedua, S.Pd.");
+  const t2 = { ...template, sumber: { ...template.sumber, kelengkapan: { ...template.sumber.kelengkapan, kolom: { ...kol, wali_kelas_2: "Wali Kelas 2" } } } };
+  const duaKolom = dasar.map((b, i) => (i === 0 ? { ...b, "Wali Kelas 2": "Wali Kedua, S.Pd" } : b));
+  assert.equal(bacaKelengkapan(duaKolom, t2).kelengkapan.kelas[0].wali_kelas.split("; ").length, 2);
+  const tiga = dasar.map((b, i) => (i === 0 ? { ...b, [kol.wali_kelas]: "A; B; C" } : b));
+  assert.ok(adaIsu(bacaKelengkapan(tiga, template).galat, "kelengkapan_wali_kelas_lebih_dari_dua"));
+});
+
 for (const nama of ["telkom-sintetis", "variasi-a", "variasi-b"]) {
   test(`teks tindak lanjut dan penghalang terbit: ${nama} (kasus 33, A4, A5)`, () => {
     const h = bacaJson(`${nama}.hasil.json`);

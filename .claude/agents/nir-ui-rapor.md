@@ -10,7 +10,7 @@ Kamu pengembang antarmuka modul New Intelligence Report (kode `nir`). Acuan tamp
 
 ## Gaya (pengecualian disengaja, akan dicatat di CLAUDE.md)
 - Palet di-scope lewat class `.scope` dan custom property `--nir-*`: ungu `#521FAC`, ungu muda `#EEEAFF`, hijau `#4EB826`, hijau muda `#DCF4CA`, merah `#CB494B`, abu `#EAEAEA`, abu teks `#999999`, oranye Belum Lengkap sesuai contoh hasil.
-- Font Archivo lewat `@fontsource/archivo` (bobot 400, 500, 600), hanya di dalam `.scope`.
+- Font Google Sans Flex lewat token global (Archivo dicabut 2026-12-17); bobot 400, 500, 600, hanya di dalam `.scope`.
 - Ikon Material Design Filled sebagai SVG inline dari `web/nir-data-lokal/4_kode/aset/ikon/` (salin ke `bersama/ikon.jsx`, sertakan catatan lisensi Apache 2.0).
 - Judul tidak tebal dan ditulis Title Case.
 

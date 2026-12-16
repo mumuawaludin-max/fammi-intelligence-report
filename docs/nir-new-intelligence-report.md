@@ -51,7 +51,7 @@ Modul tidak menambah peran. Orang tua tidak punya akun.
 
 **PDF ditahan** otomatis bila proporsi indikator yang dinilai kurang dari `aturan.tahan_pdf.proporsi_dinilai_kurang_dari` (bawaan dan Telkom 0,5) atau nilai akhir kosong. Admin bisa menahan atau melepas per siswa, juga sesudah terbit.
 
-**Tampilan**: palet Figma pemilik produk lewat `--nir-*` di `pages/nir/nirTokens.module.css`, font Archivo, ikon Material Filled. Layar CMS tetap memakai token FIR dan pola Katalog Buku. Rinciannya di CLAUDE.md, "Pengecualian yang disengaja (11)".
+**Tampilan**: palet Figma pemilik produk lewat `--nir-*` di `pages/nir/nirTokens.module.css`, font Google Sans Flex (sama dengan seluruh aplikasi, juga di PDF), ikon Material Filled. Layar CMS tetap memakai token FIR dan pola Katalog Buku. Rinciannya di CLAUDE.md, "Pengecualian yang disengaja (11)".
 
 ## Tabel dan RLS
 
@@ -85,7 +85,8 @@ Rute `/r/:token` ada di `web/vercel.json` dan `web/public/.htaccess` (aturan sat
 | 2026-12-16 | Orang tua tanpa akun; tautan acak tetap per siswa (16 byte, base64url 22 karakter) di `/r/<token>`, saringan periode di halaman, QR dari tautan itu (D1). |
 | 2026-12-16 | Identitas siswa disimpan FIR, dicocokkan lewat nama per sekolah dengan antrean konfirmasi. Siswa pindah kelas dengan nama unik di sekolah dicocokkan otomatis dengan peringatan (A7). |
 | 2026-12-16 | Akun wali kelas dibuat saat terbit, PIN 6 angka tanpa CAPTCHA (D7); username `<kode akun>.<nama-wali-kelas>` (D5); akun WaliKelas lama dengan username sama dipakai ulang dan diikat (D4). Terbit diblokir bila ada kelas tanpa akun (D3). |
-| 2026-12-16 | Font Archivo (pengecualian dari Google Sans Flex), ikon Material Design varian Filled. |
+| 2026-12-17 | Font kembali Google Sans Flex (web dan PDF); PDF perlu perhatian tanpa persen; dua wali kelas per kelas; logo sekolah wajib. |
+| 2026-12-16 | Font Archivo (pengecualian dari Google Sans Flex, dicabut 2026-12-17), ikon Material Design varian Filled. |
 | 2026-12-16 | Tindak lanjut: master per (indikator, kategori), jumlah tahap bebas 1 sampai 5, wajib disetujui sebelum tayang; teks mengikuti versi disetujui terbaru (A5, D2). Terbit diblokir bila siswa butuh kunci tanpa versi disetujui (A4). |
 | 2026-12-16 | PDF ditahan otomatis di bawah ambang template, bawaan 0,5, admin bisa membatalkan per siswa (A1). |
 | 2026-12-16 | Berita Baik Telkom mengikuti skrip sekolah (indikator teratas walau belum tercapai); template baru memilih lewat `berita_baik_wajib_tercapai`, bawaan `true` (A2). |

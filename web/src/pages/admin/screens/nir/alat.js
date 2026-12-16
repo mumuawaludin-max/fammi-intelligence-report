@@ -2,7 +2,7 @@
 // Tanpa React, tanpa Supabase: diuji alat.test.js. Mesin (hitung, validasi, identitas) tetap
 // di web/src/pages/nir/lib; berkas ini hanya menyusun masukan, pesan, dan usulan layar.
 
-import { namaTanpaGelar } from "../../../nir/lib/teks.js";
+import { namaTanpaGelar, waliKelasUtama } from "../../../nir/lib/teks.js";
 import { jenjangDokumen } from "../../../nir/lib/validasi.js";
 
 // ── Pesan galat ───────────────────────────────────────────────────────────────────────────────
@@ -35,6 +35,7 @@ export const PESAN_NIR = Object.freeze({
   template_tidak_aktif: "Versi template sekolah ini belum aktif.",
   transisi_tidak_sah: "Perubahan status template ini tidak diizinkan.",
   sekolah_tidak_ada: "Pengaturan sekolah belum dibuat.",
+  logo_wajib: "Sekolah belum punya logo. Unggah logo PNG di tab Sekolah, lalu ulangi simpan draf.",
   terhalang: "Periode belum bisa terbit. Periksa daftar penghalang.",
   tanggal_acuan_kosong: "Tanggal acuan periode kosong.",
   kode_periode_tidak_sah: "Kode periode wajib berbentuk TTTT-BB, mis. 2026-11.",
@@ -173,7 +174,8 @@ export function slugUsername(nama) {
 
 /** Username dasar `kode_akun.slug(nama tanpa gelar)`. */
 export function usernameDasar(kodeAkun, namaWalas) {
-  return `${kodeAkun}.${slugUsername(namaTanpaGelar(namaWalas))}`;
+  // Kelas dengan dua wali kelas: akun milik wali kelas pertama.
+  return `${kodeAkun}.${slugUsername(namaTanpaGelar(waliKelasUtama(namaWalas)))}`;
 }
 
 /** Daftar calon username untuk dicari di profiles: dasar, dasar2, ..., dasar{n}. */
@@ -205,7 +207,7 @@ export function rencanaAkunWalas(walas, { kodeAkun, schoolId, profil = [] }) {
       continue;
     }
     if (!w.perlu_akun) {
-      perKunci.set(w.walas_kunci, { walas_kunci: w.walas_kunci, nama: w.wali_kelas_nama, username: w.username, profile_id: w.profile_id, status: "terikat", kelas: [{ kelas_id: w.kelas_id, label: w.label }] });
+      perKunci.set(w.walas_kunci, { walas_kunci: w.walas_kunci, nama: waliKelasUtama(w.wali_kelas_nama), username: w.username, profile_id: w.profile_id, status: "terikat", kelas: [{ kelas_id: w.kelas_id, label: w.label }] });
       if (w.username) dipakaiRencana.add(w.username);
       continue;
     }
@@ -219,7 +221,7 @@ export function rencanaAkunWalas(walas, { kodeAkun, schoolId, profil = [] }) {
     }
     if (!pilihan) pilihan = { username: `${dasar}x`, profile_id: null, status: "baru" };
     dipakaiRencana.add(pilihan.username);
-    perKunci.set(w.walas_kunci, { walas_kunci: w.walas_kunci, nama: w.wali_kelas_nama, ...pilihan, kelas: [{ kelas_id: w.kelas_id, label: w.label }] });
+    perKunci.set(w.walas_kunci, { walas_kunci: w.walas_kunci, nama: waliKelasUtama(w.wali_kelas_nama), ...pilihan, kelas: [{ kelas_id: w.kelas_id, label: w.label }] });
   }
   return [...perKunci.values()];
 }
