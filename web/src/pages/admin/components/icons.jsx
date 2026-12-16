@@ -158,6 +158,15 @@ export function IconZap(props) {
   return base({ fill: 'currentColor', ...props }, <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />);
 }
 
+// Rapor karakter (New Intelligence Report): lembar rapor dengan tanda centang.
+export function IconRapor(props) {
+  return base(props, <>
+    <path d="M6 3h9l4 4v14H6z" />
+    <path d="M15 3v4h4" />
+    <path d="M9 14l2 2 4-4" />
+  </>);
+}
+
 export function IconBook(props) {
   return base(props, <>
     <path d="M4 19.5V5a2 2 0 0 1 2-2h14v15H6.5A2.5 2.5 0 0 0 4 20.5" />
