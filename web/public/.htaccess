@@ -32,6 +32,12 @@
   # memakai salinannya, tapi wajib memastikan masih yang terbaru sebelum dipakai.
   <FilesMatch "\.html$">
     Header set Cache-Control "no-cache, must-revalidate, max-age=0"
+    # Rapor orang tua /r/<token> (modul nir) tidak boleh disimpan di cache mana pun. Ditulis di
+    # dalam FilesMatch ini karena bagian FilesMatch diterapkan belakangan dan akan menimpa aturan
+    # di luarnya. Penanda NIR_RAPOR dipasang di blok rewrite di bawah; sesudah rewrite ke
+    # index.html Apache memberinya awalan REDIRECT_, jadi kedua nama dipakai.
+    Header set Cache-Control "no-store" env=NIR_RAPOR
+    Header set Cache-Control "no-store" env=REDIRECT_NIR_RAPOR
   </FilesMatch>
 
   # Aset ber-hash: aman disimpan lama. immutable memberi tahu browser tidak perlu memeriksa ulang
@@ -51,17 +57,38 @@
   <FilesMatch "^buku-sw\.js$">
     Header set Cache-Control "no-cache, max-age=0"
   </FilesMatch>
+
+  # Rapor orang tua /r/<token>: jangan diindeks, jangan bocorkan token lewat Referer, jangan
+  # boleh dibingkai situs lain (padanan blok headers di vercel.json, dijaga scripts/nir/rute.test.js).
+  # Periksa dengan curl -I https://fammi.id/r/<22 karakter> sesudah rilis; LiteSpeed wajib
+  # menampilkan kelima header ini.
+  Header always set X-Robots-Tag "noindex, nofollow, noarchive" env=NIR_RAPOR
+  Header always set X-Robots-Tag "noindex, nofollow, noarchive" env=REDIRECT_NIR_RAPOR
+  Header always set Referrer-Policy "no-referrer" env=NIR_RAPOR
+  Header always set Referrer-Policy "no-referrer" env=REDIRECT_NIR_RAPOR
+  Header always set X-Frame-Options "DENY" env=NIR_RAPOR
+  Header always set X-Frame-Options "DENY" env=REDIRECT_NIR_RAPOR
+  Header always set Content-Security-Policy "frame-ancestors 'none'" env=NIR_RAPOR
+  Header always set Content-Security-Policy "frame-ancestors 'none'" env=REDIRECT_NIR_RAPOR
 </IfModule>
 
-# Rute halaman publik tanpa login (/profil dan /buku) dirender React dari index.html.
+# Rute halaman publik tanpa login (/profil, /buku, dan rapor orang tua /r/<token>) dirender React
+# dari index.html.
 # Padanan rewrite di web/vercel.json; Hostinger tidak membaca vercel.json, jadi tanpa aturan ini
 # fammi.id/buku dan fammi.id/profil jatuh ke halaman 404 Hostinger. Daftar rutenya wajib sama
-# dengan vercel.json (dijaga uji di bukuAlat.test.js).
+# dengan vercel.json (dijaga uji di bukuAlat.test.js dan scripts/nir/rute.test.js).
 # Hanya untuk path yang bukan berkas sungguhan: buku-sw.js dan buku-bawaan/ tetap dilayani apa
 # adanya karena awalannya bukan "buku/" atau "buku" persis.
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
+  # Penanda rapor /r/ untuk header di atas. Dipasang lewat mod_rewrite (bukan SetEnvIf) supaya
+  # tetap jalan di LiteSpeed; tanda "-" berarti path tidak diubah.
+  RewriteRule ^r/ - [E=NIR_RAPOR:1]
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteRule ^(buku|profil)(/.*)?$ /index.html [L]
+  # Rapor orang tua: persis satu segmen token, sama dengan "/r/:token" di vercel.json. /r, /r/,
+  # dan /r/a/b tidak di-rewrite (404 di kedua hosting).
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteRule ^r/[^/]+/?$ /index.html [L]
 </IfModule>

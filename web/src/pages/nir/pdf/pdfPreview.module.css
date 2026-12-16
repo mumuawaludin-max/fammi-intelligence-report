@@ -1,0 +1,149 @@
+/* Pratinjau dev PDF rapor. Hanya var(--nir-*). */
+
+.halaman {
+  display: grid;
+  grid-template-columns: minmax(220px, 300px) 1fr;
+  gap: 16px;
+  padding: 16px;
+  min-height: calc(100vh - 48px);
+  background: var(--nir-latar);
+  font-family: var(--nir-font);
+  color: var(--nir-tinta);
+  box-sizing: border-box;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+  border-radius: var(--nir-radius);
+  background: var(--nir-putih);
+  box-shadow: var(--nir-bayangan);
+  align-self: start;
+  font-size: 13px;
+  min-width: 0;
+}
+
+.info {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 10px;
+  margin: 0;
+}
+
+.info dt {
+  color: var(--nir-tinta-2);
+}
+
+.info dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.baik {
+  color: var(--nir-hijau-tua);
+  font-weight: 600;
+}
+
+.buruk {
+  color: var(--nir-merah);
+  font-weight: 600;
+}
+
+.logo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--nir-tinta-2);
+}
+
+.logo input {
+  font-size: 12px;
+  max-width: 100%;
+}
+
+.tombol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.utama,
+.kedua {
+  border: 0;
+  border-radius: var(--nir-radius-pil);
+  padding: 8px 14px;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.utama {
+  background: var(--nir-ungu);
+  color: var(--nir-putih);
+}
+
+.kedua {
+  background: var(--nir-ungu-pudar);
+  color: var(--nir-ungu-tinta);
+}
+
+.utama:disabled,
+.kedua:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.utama:focus-visible,
+.kedua:focus-visible {
+  outline: 2px solid var(--nir-fokus);
+  outline-offset: 2px;
+}
+
+.kemajuan {
+  height: 6px;
+  border-radius: var(--nir-radius-pil);
+  background: var(--nir-abu);
+  overflow: hidden;
+}
+
+.kemajuan span {
+  display: block;
+  height: 100%;
+  background: var(--nir-ungu);
+  transition: width 0.2s ease;
+}
+
+.pesan {
+  margin: 0;
+  color: var(--nir-tinta-2);
+  overflow-wrap: anywhere;
+}
+
+.bingkai {
+  min-width: 0;
+  border-radius: var(--nir-radius);
+  background: var(--nir-putih);
+  box-shadow: var(--nir-bayangan);
+  overflow: hidden;
+}
+
+.bingkai iframe {
+  display: block;
+  width: 100%;
+  height: calc(100vh - 80px);
+  min-height: 480px;
+  border: 0;
+}
+
+@media screen and (max-width: 767px) {
+  .halaman {
+    grid-template-columns: 1fr;
+    padding: 12px;
+  }
+
+  .bingkai iframe {
+    height: 75vh;
+  }
+}
