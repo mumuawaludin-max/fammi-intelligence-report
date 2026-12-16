@@ -29,3 +29,5 @@ sw-data-lokal/
 wa-data-lokal/
 # Berkas rapor Yayasan Assa'adah (berisi nama siswa), tidak boleh di-commit
 assaadah-data-lokal/
+# Bundle New Intelligence Report SMA Telkom Bandung (berisi nama dan nilai siswa), tidak boleh di-commit
+nir-data-lokal/

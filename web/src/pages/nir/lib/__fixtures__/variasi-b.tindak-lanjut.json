@@ -1,0 +1,106 @@
+[
+ {
+  "indikator": "REL1",
+  "kategori": "mulai_berkembang",
+  "status": "disetujui",
+  "tahap": [
+   "Contoh satu-satunya tahap untuk REL1."
+  ]
+ },
+ {
+  "indikator": "REL2",
+  "kategori": "mulai_berkembang",
+  "status": "disetujui",
+  "tahap": [
+   "Contoh satu-satunya tahap untuk REL2."
+  ]
+ },
+ {
+  "indikator": "REL3",
+  "kategori": "mulai_berkembang",
+  "status": "disetujui",
+  "tahap": [
+   "Contoh satu-satunya tahap untuk REL3."
+  ]
+ },
+ {
+  "indikator": "MAN1",
+  "kategori": "mulai_berkembang",
+  "status": "disetujui",
+  "tahap": [
+   "Contoh satu-satunya tahap untuk MAN1."
+  ]
+ },
+ {
+  "indikator": "MAN2",
+  "kategori": "mulai_berkembang",
+  "status": "disetujui",
+  "tahap": [
+   "Contoh satu-satunya tahap untuk MAN2."
+  ]
+ },
+ {
+  "indikator": "GR1",
+  "kategori": "mulai_berkembang",
+  "status": "disetujui",
+  "tahap": [
+   "Contoh satu-satunya tahap untuk GR1."
+  ]
+ },
+ {
+  "indikator": "GR2",
+  "kategori": "mulai_berkembang",
+  "status": "disetujui",
+  "tahap": [
+   "Contoh satu-satunya tahap untuk GR2."
+  ]
+ },
+ {
+  "indikator": "GR3",
+  "kategori": "mulai_berkembang",
+  "status": "disetujui",
+  "tahap": [
+   "Contoh satu-satunya tahap untuk GR3."
+  ]
+ },
+ {
+  "indikator": "INT1",
+  "kategori": "mulai_berkembang",
+  "status": "disetujui",
+  "tahap": [
+   "Contoh satu-satunya tahap untuk INT1."
+  ]
+ },
+ {
+  "indikator": "NK1",
+  "kategori": "mulai_berkembang",
+  "status": "disetujui",
+  "tahap": [
+   "Contoh satu-satunya tahap untuk NK1."
+  ]
+ },
+ {
+  "indikator": "NK2",
+  "kategori": "mulai_berkembang",
+  "status": "disetujui",
+  "tahap": [
+   "Contoh satu-satunya tahap untuk NK2."
+  ]
+ },
+ {
+  "indikator": "KR1",
+  "kategori": "mulai_berkembang",
+  "status": "disetujui",
+  "tahap": [
+   "Contoh satu-satunya tahap untuk KR1."
+  ]
+ },
+ {
+  "indikator": "KR2",
+  "kategori": "mulai_berkembang",
+  "status": "menunggu_persetujuan",
+  "tahap": [
+   "Contoh satu-satunya tahap untuk KR2."
+  ]
+ }
+]

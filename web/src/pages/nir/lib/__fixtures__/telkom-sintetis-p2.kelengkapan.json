@@ -1,0 +1,9 @@
+{
+  "keterangan": "Kelengkapan periode kedua (Desember 2026) untuk uji identitas lintas periode. Bentuk tunggal keputusan gerbang 1 butir C5. Semua nama fiktif.",
+  "periode": { "label": "Desember 2026", "tempat": "Bandung", "tanggal": "20 Januari 2027", "kepala_sekolah": "Hj. Sri Contoh, M.Pd." },
+  "kelas": [
+    { "kunci": "X|1", "label": "Kelas X - 1", "wali_kelas": "Ratna Fiktif, S.Pd." },
+    { "kunci": "X|10", "label": "Kelas X - 10", "wali_kelas": "Budi Rekaan, s.pd." },
+    { "kunci": "XI|MIGEO|1", "label": "Kelas XI - MIGEO - 1", "wali_kelas": "Citra Karangan, S.Si." }
+  ]
+}

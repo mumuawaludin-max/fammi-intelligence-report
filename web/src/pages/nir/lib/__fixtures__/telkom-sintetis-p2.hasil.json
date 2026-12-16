@@ -1,0 +1,94 @@
+{
+  "keterangan": "Uji identitas lintas periode (kasus 23 sampai 25, keputusan A7 dan C3). Registri berisi 14 murid hasil periode pertama (telkom-sintetis.hasil.json) dengan id tetap m01 sampai m14, tanpa alias, dan sekolah sudah punya periode terbit. Nama fiktif.",
+  "masukan": {
+    "template": "template-telkom.json",
+    "dokumen": [{ "berkas": "telkom-sintetis-p2-X.csv", "petunjuk_jenjang": "telkom-sintetis-p2-X.csv" }, { "berkas": "telkom-sintetis-p2-XI.csv", "petunjuk_jenjang": "telkom-sintetis-p2-XI.csv" }],
+    "kelengkapan": "telkom-sintetis-p2.kelengkapan.json",
+    "opsi": { "sekolah_nama": "SMA Telkom Bandung" }
+  },
+  "registri": {
+    "ada_periode_terbit": true,
+    "murid": [
+      { "id": "m01", "kunci_nama": "ADI-PUTRA WIRA", "nama": "Adi-Putra Wira", "aktif": true, "kelas_terakhir": "X|1", "punya_periode": true },
+      { "id": "m02", "kunci_nama": "AL FARIZ PRATAMA", "nama": "Al Fariz Pratama", "aktif": true, "kelas_terakhir": "X|1", "punya_periode": true },
+      { "id": "m03", "kunci_nama": "BUDI S. HARTONO", "nama": "Budi S. Hartono", "aktif": true, "kelas_terakhir": "X|1", "punya_periode": true },
+      { "id": "m04", "kunci_nama": "MUHAMMAD RIF'AT", "nama": "Muhammad Rif'at", "aktif": true, "kelas_terakhir": "X|1", "punya_periode": true },
+      { "id": "m05", "kunci_nama": "NAYARA", "nama": "Nayara", "aktif": true, "kelas_terakhir": "X|1", "punya_periode": true },
+      { "id": "m06", "kunci_nama": "SYIFA NUR'AINI", "nama": "Syifa Nur’aini", "aktif": true, "kelas_terakhir": "X|1", "punya_periode": true },
+      { "id": "m07", "kunci_nama": "CITRA AYU LESTARI", "nama": "Citra Ayu Lestari", "aktif": true, "kelas_terakhir": "X|10", "punya_periode": true },
+      { "id": "m08", "kunci_nama": "DIMAS ARYA", "nama": "Dimas Arya", "aktif": true, "kelas_terakhir": "X|10", "punya_periode": true },
+      { "id": "m09", "kunci_nama": "EKA PUTRI WULANDARI", "nama": "Eka Putri Wulandari", "aktif": true, "kelas_terakhir": "X|10", "punya_periode": true },
+      { "id": "m10", "kunci_nama": "FAJAR NUGRAHA", "nama": "Fajar Nugraha", "aktif": true, "kelas_terakhir": "X|10", "punya_periode": true },
+      { "id": "m11", "kunci_nama": "GALIH RAMADHAN", "nama": "Galih Ramadhan", "aktif": true, "kelas_terakhir": "XI|MIGEO|1", "punya_periode": true },
+      { "id": "m12", "kunci_nama": "HANA KIRANA", "nama": "Hana Kirana", "aktif": true, "kelas_terakhir": "XI|MIGEO|1", "punya_periode": true },
+      { "id": "m13", "kunci_nama": "INDRA KUSUMA", "nama": "Indra Kusuma", "aktif": true, "kelas_terakhir": "XI|MIGEO|1", "punya_periode": true },
+      { "id": "m14", "kunci_nama": "JIHAN AULIA", "nama": "Jihan Aulia", "aktif": true, "kelas_terakhir": "XI|MIGEO|1", "punya_periode": true }
+    ],
+    "alias": []
+  },
+  "perubahan": [
+    "SYIFA NUR’AINI ditulis SYIFA NUR'AINI (apostrof lurus): kunci nama sama, cocok otomatis",
+    "BUDI S. HARTONO ditulis BUDI S HARTONO: kunci beda, masuk antrian dengan usulan pertama m03",
+    "NAYARA ditulis NAYARA PUTRI: kunci beda, masuk antrian dengan usulan pertama m05",
+    "EKA PUTRI WULANDARI pindah dari X-10 ke X-1: nama unik di sekolah, cocok otomatis dengan peringatan pindah_kelas",
+    "DIMAS ARYA tidak ada di periode ini: peringatan murid_tidak_muncul, murid tetap ada",
+    "WULAN SEKARSARI siswa baru tanpa kandidat: karena sekolah sudah punya periode terbit, masuk antrian (bukan baru); layar konfirmasi memberi aksi massal \"jadikan siswa baru\""
+  ],
+  "dataset": {
+    "periode": {
+      "label": "Desember 2026",
+      "jumlah_siswa": 14,
+      "jumlah_kelas": 3,
+      "jumlah_terbaik": 6,
+      "jumlah_perlu_perhatian": 5,
+      "jumlah_belum_lengkap": 3,
+      "jumlah_pdf_ditahan": 1,
+      "jumlah_tindak_lanjut": 20
+    },
+    "kelas": [
+      { "kelas_kunci": "X|1", "urutan": 1, "total_siswa": 7, "rata_rata_persen": 64.54, "jumlah_terbaik": 2, "jumlah_perlu_perhatian": 4 },
+      { "kelas_kunci": "X|10", "urutan": 2, "total_siswa": 3, "rata_rata_persen": 98.81, "jumlah_terbaik": 2, "jumlah_perlu_perhatian": 0 },
+      { "kelas_kunci": "XI|MIGEO|1", "urutan": 3, "total_siswa": 4, "rata_rata_persen": 89.96, "jumlah_terbaik": 2, "jumlah_perlu_perhatian": 1 }
+    ],
+    "siswa": [
+      { "kunci_sumber": "X|1|ADI-PUTRA WIRA", "kelas_kunci": "X|1", "no": 1, "nama": "Adi-Putra Wira", "nilai_akhir_persen": 0, "badge": ["perlu_perhatian", "belum_lengkap"] },
+      { "kunci_sumber": "X|1|AL FARIZ PRATAMA", "kelas_kunci": "X|1", "no": 2, "nama": "Al Fariz Pratama", "nilai_akhir_persen": 88, "badge": ["terbaik"] },
+      { "kunci_sumber": "X|1|BUDI S HARTONO", "kelas_kunci": "X|1", "no": 3, "nama": "Budi S Hartono", "nilai_akhir_persen": 59, "badge": ["perlu_perhatian"] },
+      { "kunci_sumber": "X|1|EKA PUTRI WULANDARI", "kelas_kunci": "X|1", "no": 4, "nama": "Eka Putri Wulandari", "nilai_akhir_persen": 63, "badge": ["perlu_perhatian"] },
+      { "kunci_sumber": "X|1|MUHAMMAD RIF'AT", "kelas_kunci": "X|1", "no": 5, "nama": "Muhammad Rif'at", "nilai_akhir_persen": 75, "badge": ["perlu_perhatian"] },
+      { "kunci_sumber": "X|1|NAYARA PUTRI", "kelas_kunci": "X|1", "no": 6, "nama": "Nayara Putri", "nilai_akhir_persen": 80, "badge": [] },
+      { "kunci_sumber": "X|1|SYIFA NUR'AINI", "kelas_kunci": "X|1", "no": 7, "nama": "Syifa Nur'aini", "nilai_akhir_persen": 88, "badge": ["terbaik", "belum_lengkap"] },
+      { "kunci_sumber": "X|10|CITRA AYU LESTARI", "kelas_kunci": "X|10", "no": 1, "nama": "Citra Ayu Lestari", "nilai_akhir_persen": 100, "badge": ["terbaik"] },
+      { "kunci_sumber": "X|10|FAJAR NUGRAHA", "kelas_kunci": "X|10", "no": 2, "nama": "Fajar Nugraha", "nilai_akhir_persen": 96, "badge": ["belum_lengkap"] },
+      { "kunci_sumber": "X|10|WULAN SEKARSARI", "kelas_kunci": "X|10", "no": 3, "nama": "Wulan Sekarsari", "nilai_akhir_persen": 100, "badge": ["terbaik"] },
+      { "kunci_sumber": "XI|MIGEO|1|GALIH RAMADHAN", "kelas_kunci": "XI|MIGEO|1", "no": 1, "nama": "Galih Ramadhan", "nilai_akhir_persen": 100, "badge": ["terbaik"] },
+      { "kunci_sumber": "XI|MIGEO|1|HANA KIRANA", "kelas_kunci": "XI|MIGEO|1", "no": 2, "nama": "Hana Kirana", "nilai_akhir_persen": 71, "badge": ["perlu_perhatian"] },
+      { "kunci_sumber": "XI|MIGEO|1|INDRA KUSUMA", "kelas_kunci": "XI|MIGEO|1", "no": 3, "nama": "Indra Kusuma", "nilai_akhir_persen": 100, "badge": ["terbaik"] },
+      { "kunci_sumber": "XI|MIGEO|1|JIHAN AULIA", "kelas_kunci": "XI|MIGEO|1", "no": 4, "nama": "Jihan Aulia", "nilai_akhir_persen": 89, "badge": [] }
+    ],
+    "validasi": { "galat": [], "peringatan_wajib_ada": ["sidik_tidak_diperiksa", "tahan_pdf_otomatis:X|1|ADI-PUTRA WIRA"] }
+  },
+  "identitas": {
+    "keterangan": "Harapan cocokkanIdentitas(siswa, registri). Skor kemiripan tidak diuji; yang diuji hanya murid_id usulan pertama. Antrian tanpa usulan_pertama boleh punya usulan apa pun.",
+    "cocok": [
+      { "kunci_sumber": "X|1|ADI-PUTRA WIRA", "murid_id": "m01", "cara": "persis" },
+      { "kunci_sumber": "X|1|AL FARIZ PRATAMA", "murid_id": "m02", "cara": "persis" },
+      { "kunci_sumber": "X|1|EKA PUTRI WULANDARI", "murid_id": "m09", "cara": "pindah_kelas" },
+      { "kunci_sumber": "X|1|MUHAMMAD RIF'AT", "murid_id": "m04", "cara": "persis" },
+      { "kunci_sumber": "X|1|SYIFA NUR'AINI", "murid_id": "m06", "cara": "persis" },
+      { "kunci_sumber": "X|10|CITRA AYU LESTARI", "murid_id": "m07", "cara": "persis" },
+      { "kunci_sumber": "X|10|FAJAR NUGRAHA", "murid_id": "m10", "cara": "persis" },
+      { "kunci_sumber": "XI|MIGEO|1|GALIH RAMADHAN", "murid_id": "m11", "cara": "persis" },
+      { "kunci_sumber": "XI|MIGEO|1|HANA KIRANA", "murid_id": "m12", "cara": "persis" },
+      { "kunci_sumber": "XI|MIGEO|1|INDRA KUSUMA", "murid_id": "m13", "cara": "persis" },
+      { "kunci_sumber": "XI|MIGEO|1|JIHAN AULIA", "murid_id": "m14", "cara": "persis" }
+    ],
+    "antrian": [
+      { "kunci_sumber": "X|1|BUDI S HARTONO", "nama": "Budi S Hartono", "kelas_kunci": "X|1", "usulan_pertama": "m03" },
+      { "kunci_sumber": "X|1|NAYARA PUTRI", "nama": "Nayara Putri", "kelas_kunci": "X|1", "usulan_pertama": "m05" },
+      { "kunci_sumber": "X|10|WULAN SEKARSARI", "nama": "Wulan Sekarsari", "kelas_kunci": "X|10", "usulan_pertama": null }
+    ],
+    "baru": [],
+    "peringatan_wajib_ada": ["pindah_kelas:m09", "murid_tidak_muncul:m08"]
+  }
+}

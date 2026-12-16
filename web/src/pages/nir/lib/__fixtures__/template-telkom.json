@@ -1,0 +1,260 @@
+{
+  "skema": "nir-template/1",
+  "kode": "mcp-karakter-bulanan-walas",
+  "nama": "Rapor Karakter Bulanan Wali Kelas (MCP SMA Telkom Bandung)",
+  "versi": 1,
+  "catatan": "Contoh nyata dari bundle Paket Programmer 16 Des 2026. Tanpa data siswa. Nilai siswa, wali kelas, dan master tindak lanjut tidak disimpan di template.",
+  "sumber": {
+    "jalur": ["superhuman", "csv"],
+    "tabel_siswa": {
+      "nama": "Approval Individu",
+      "id": "grid-eelVGU_scS",
+      "view_setara": [
+        { "nama": "PAGE 5 - Kelas Proses - Level 1", "id": "table-TMfTLs9QUr" },
+        { "nama": "PAGE 5 - Kelas Proses - Level 2", "id": "table-WNp1f-4vJZ" },
+        { "nama": "Data Siswa untuk Guru", "id": "table-Utc5ucMhRX" }
+      ]
+    },
+    "kolom": {
+      "nama": { "id": "c-qzKoC-0slD", "judul": "Nama" },
+      "kelas": { "id": "c-VPxUiY8v7H", "judul": "Kelas", "teks_kaya": true },
+      "jenjang": null,
+      "nilai_akhir": { "id": "c-q_W8hsYmZC", "judul": "GRAND PERSEN" },
+      "karakter": {
+        "K1": { "id": "c-L0yzZDXA0N", "judul": "TOTAL K1 PERSEN" },
+        "K2": { "id": "c-XWzC7FYM7A", "judul": "TOTAL K2 PERSEN" },
+        "K3": { "id": "c-zaZ9WkqTmb", "judul": "TOTAL K3 PERSEN" },
+        "K4": { "id": "c-Gn7Ua2tDWe", "judul": "TOTAL K4 PERSEN" }
+      },
+      "indikator": {
+        "K1P1": { "id": "c-CiRNVlkP34", "judul": "PERSENK1P1" },
+        "K1P2": { "id": "c-Iu86pjPFvC", "judul": "PERSENK1P2" },
+        "K1P3": { "id": "c-_bA0r-EQiF", "judul": "PERSENK1P3" },
+        "K2P1": { "id": "c-kfkGrwf0Hv", "judul": "PERSENK2P1" },
+        "K2P2": { "id": "c-_Btv68HhTY", "judul": "PERSENK2P2" },
+        "K2P3": { "id": "c-geEbtTLLsH", "judul": "PERSENK2P3" },
+        "K3P1": { "id": "c-QV9QBXaFlG", "judul": "PERSENK3P1" },
+        "K3P2": { "id": "c-WuDJg7XRNa", "judul": "PERSENK3P2" },
+        "K3P3": { "id": "c-o4VRV8bts8", "judul": "PERSENK3P3" },
+        "K4P1": { "id": "c-EI3FVRCM5B", "judul": "PERSENK4P1" },
+        "K4P2": { "id": "c-FccDyZS-f6", "judul": "PERSENK4P2" },
+        "K4P3": { "id": "c-z2bzNnfE0Z", "judul": "PERSENK4P3" },
+        "K4P4": { "id": "c-j849ITZTKA", "judul": "PERSENK4P4" },
+        "K4P5": { "id": "c-0AL7in-0CP", "judul": "PERSENK4P5" },
+        "K4P6": { "id": "c-VR1jAq0eJ_", "judul": "PERSENK4P6" },
+        "K4P7": { "id": "c-5_Od6TFP9A", "judul": "PERSENK4P7" }
+      }
+    },
+    "format_nilai": "otomatis",
+    "jenjang": {
+      "cara": "dokumen",
+      "pola": [
+        "\\((?<jenjang>XII|XI|X)\\)",
+        "(?<jenjang>XII|XI|X)\\.csv$"
+      ],
+      "urutan": ["X", "XI", "XII"]
+    },
+    "kelas": {
+      "buang_teks": ["SMA Telkom Bandung", "Kelas"],
+      "pemisah": "[\\s\\-]+",
+      "sinonim": { "MIGO": "MIGEO" },
+      "huruf_besar": true,
+      "token_pertama_wajib_jenjang": true
+    },
+    "nama_siswa": {
+      "kunci": ["trim", "spasi_tunggal", "huruf_besar", "apostrof_lurus"],
+      "tampil": "title_case"
+    },
+    "kelengkapan": {
+      "jalur": "xlsx",
+      "sheet": "KELENGKAPAN PDF",
+      "kolom": {
+        "kelas": "Kelas",
+        "wali_kelas": "Wali Kelas",
+        "kepala_sekolah": "Kepala Sekolah",
+        "tempat": "Tempat",
+        "tanggal": "Tanggal"
+      },
+      "label_kelas_buang_akhiran": " - SMA Telkom Bandung",
+      "nama_orang": "title_case_gelar_utuh"
+    },
+    "tindak_lanjut": {
+      "jalur": "xlsx",
+      "sheet": "SMA Telkom Bandung",
+      "kolom": {
+        "indikator": "Indikator",
+        "kategori": "Rubrik",
+        "tahap": ["Tindak Lanjut 1", "Tindak Lanjut 2", "Tindak Lanjut 3"]
+      },
+      "cocok_indikator": "teks_persis",
+      "awalan_tahap": "^Tahap\\s*{n}\\s*:\\s*",
+      "awalan_wajib": true
+    },
+    "tabel_setup": {
+      "karakter": { "nama": "Karakter", "id": "grid-eSKPTavSVI", "kolom": { "nama": "c-r_YN5PnyH-", "kode": "c-mOwkSsnEXr" } },
+      "rubrik": { "nama": "Rubrik Penilaian Guru", "id": "grid-lh_364yAay", "kolom": { "kode": "c-6Ln0gkS__5", "teks": "c-DOeQFL0Taq", "kode_karakter": "c-xdPGuv1LlE" } }
+    }
+  },
+  "instrumen": {
+    "karakter": [
+      {
+        "kode": "K1", "nama": "Empati", "nama_sumber": "Empati",
+        "indikator": [
+          { "kode": "K1P1", "teks": "Mendengarkan pendapat orang lain sampai selesai sebelum menanggapi." },
+          { "kode": "K1P2", "teks": "Menanggapi perbedaan pendapat tanpa menggunakan kata-kata yang merendahkan." },
+          { "kode": "K1P3", "teks": "Mau bekerja sama dengan siapa saja dalam kegiatan kelas tanpa memilih-milih." }
+        ]
+      },
+      {
+        "kode": "K2", "nama": "Inisiatif", "nama_sumber": "Inisiatif",
+        "indikator": [
+          { "kode": "K2P1", "teks": "Memulai tugas atau proyek tanpa menunggu arahan berulang." },
+          { "kode": "K2P2", "teks": "Mengusulkan ide atau solusi dalam kegiatan kelompok." },
+          { "kode": "K2P3", "teks": "Mengambil peran tambahan dalam kegiatan kelompok tanpa harus diminta." }
+        ]
+      },
+      {
+        "kode": "K3", "nama": "Resiliensi", "nama_sumber": "Resilience",
+        "indikator": [
+          { "kode": "K3P1", "teks": "Menyelesaikan tugas yang menantang tanpa berhenti di tengah proses." },
+          { "kode": "K3P2", "teks": "Menerima umpan balik dan melakukan perbaikan pada tugas." },
+          { "kode": "K3P3", "teks": "Tetap berusaha setelah hasil yang diperoleh belum sesuai harapan." }
+        ]
+      },
+      {
+        "kode": "K4", "nama": "7 Kebiasaan Anak Indonesia Hebat", "nama_sumber": "7 Kebiasaan Anak Indonesia Hebat",
+        "indikator": [
+          { "kode": "K4P1", "teks": "Memulai kegiatan pembelajaran pertama dengan kesiapan dan fokus." },
+          { "kode": "K4P2", "teks": "Mengikuti kegiatan ibadah atau doa sekolah dengan tertib sampai selesai." },
+          { "kode": "K4P3", "teks": "Mengikuti kegiatan olahraga sekolah sesuai arahan dan menyelesaikannya." },
+          { "kode": "K4P4", "teks": "Memilih makanan sehat saat waktu istirahat di sekolah." },
+          { "kode": "K4P5", "teks": "Menyelesaikan tugas pembelajaran yang diberikan sampai tuntas." },
+          { "kode": "K4P6", "teks": "Terlibat dalam kegiatan kelompok atau sekolah sesuai perannya." },
+          { "kode": "K4P7", "teks": "Tidak tertidur atau merebahkan kepala di meja saat pembelajaran pagi." }
+        ]
+      }
+    ]
+  },
+  "skala": {
+    "jenis": "diskret",
+    "toleransi": 0.005,
+    "sel_kosong": "belum_dinilai",
+    "tingkat": [
+      { "kode": "konsisten", "nilai": 1, "label": "Konsisten Muncul", "label_sumber": "KONSISTEN MUNCUL", "warna": "hijau", "tercapai": true, "perlu_perhatian": false, "belum_dinilai": false, "keterangan": "Nilai 100% · tercapai" },
+      { "kode": "sering", "nilai": 0.75, "label": "Sering Muncul", "label_sumber": "SERING MUNCUL", "warna": "hijau", "tercapai": true, "perlu_perhatian": false, "belum_dinilai": false, "keterangan": "Nilai 75% · tercapai" },
+      { "kode": "kadang", "nilai": 0.5, "label": "Kadang Muncul", "label_sumber": "KADANG MUNCUL", "warna": "merah", "tercapai": false, "perlu_perhatian": true, "belum_dinilai": false, "keterangan": "Nilai 50% · perlu perhatian" },
+      { "kode": "belum", "nilai": 0.25, "label": "Belum Muncul", "label_sumber": "BELUM MUNCUL", "warna": "merah", "tercapai": false, "perlu_perhatian": true, "belum_dinilai": false, "keterangan": "Nilai 25% · perlu perhatian" },
+      { "kode": "belum_dinilai", "nilai": 0, "label": "Belum Dinilai", "label_sumber": null, "warna": "abu", "tercapai": false, "perlu_perhatian": false, "belum_dinilai": true, "keterangan": null }
+    ]
+  },
+  "aturan": {
+    "nilai_akhir": { "cara": "kolom" },
+    "nilai_karakter": { "cara": "kolom" },
+    "belum_dinilai_dalam_rata": "nol",
+    "cek_silang": { "aktif": true, "toleransi": 0.0001 },
+    "ambang_tercapai_karakter": 0.75,
+    "badge": {
+      "perlu_perhatian_di_bawah_persen": 80,
+      "terbaik": "persen_tampil_tertinggi_kelas",
+      "belum_lengkap": "ada_indikator_belum_dinilai"
+    },
+    "ambang_warna_bar_dashboard": 80,
+    "top_n": 3,
+    "maks_perlu_perhatian_pdf": 3,
+    "berita_baik": { "cara": "indikator_tertinggi_karakter_teratas" },
+    "berita_baik_wajib_tercapai": false,
+    "pemecah_seri": "urutan_instrumen",
+    "urutan_perlu_perhatian": "nilai_naik",
+    "urutan_siswa": "nama_tampil_codepoint",
+    "pembulatan": { "cara": "half_up", "desimal_persen": 0, "desimal_rata_kelas": 2, "pemisah_desimal": "," },
+    "tahan_pdf": { "proporsi_dinilai_kurang_dari": 0.5, "tanpa_nilai_akhir": true, "manual": true },
+    "per_halaman_dashboard": 20
+  },
+  "tindak_lanjut": {
+    "aktif": true,
+    "kunci": ["indikator", "kategori"],
+    "untuk": "perlu_perhatian",
+    "jumlah_tahap": 3,
+    "wajib_disetujui": true
+  },
+  "tampilan": {
+    "judul_pdf": "Laporan Karakter",
+    "judul_web": "Rapor Karakter",
+    "sapaan": "Ananda",
+    "label": {
+      "pencapaian": "Pencapaian Karakter",
+      "pencapaian_web_ket": "Pencapaian karakter {sapaan}",
+      "tercapai": "Tercapai",
+      "belum_tercapai": "Belum Tercapai",
+      "sudah_tercapai": "Sudah Tercapai",
+      "perlu_perhatian": "Perlu Perhatian",
+      "x_dari_n_karakter": "{x} dari {n} Karakter",
+      "x_dari_n_indikator": "{x} dari {n} Indikator",
+      "n_indikator": "{n} indikator",
+      "berita_baik": "Berita Baik",
+      "top_karakter": "Top {n} Karakter Terbaik",
+      "perlu_perhatian_pdf": "Perilaku yang Paling Perlu Perhatian",
+      "perlu_perhatian_web": "Perilaku yang Perlu Perhatian",
+      "perlu_perhatian_kosong": "Belum ada indikator yang perlu perhatian.",
+      "pembuka_tindak_lanjut": "Lakukan tindak lanjut di rumah secara bertahap, mulai dari Tahap 1.",
+      "ringkas_tindak_lanjut": "Tindak lanjut {n} tahap",
+      "tahap": "Tahap {n}",
+      "lihat_tindak_lanjut": "Lihat tindak lanjut",
+      "arti_penilaian": "Arti Penilaian",
+      "keterangan_periode": "Penilaian wali kelas periode {periode} · {tempat}, {tanggal}",
+      "scan_qr": "Scan QR",
+      "scan_qr_sub": "Untuk melihat Rapor Karakter lebih lengkap",
+      "qr_menyusul": "QR menyusul",
+      "ttd_orang_tua": "Orang Tua / Wali",
+      "ttd_wali_kelas": "Wali Kelas",
+      "ttd_kepala_sekolah": "Kepala Sekolah",
+      "badge_terbaik": "Terbaik",
+      "badge_perlu_perhatian": "Perlu Perhatian",
+      "badge_belum_lengkap": "Belum Lengkap",
+      "pdf_ditahan": "PDF Ditahan",
+      "total_siswa": "Total Siswa",
+      "rata_rata": "Rata-Rata Nilai",
+      "nilai_belum_dinilai": "Belum Dinilai"
+    },
+    "berita_baik_kalimat": "Di periode ini perilaku {sapaan} yang perlu dipertahankan yaitu {indikator}.",
+    "berita_baik_olah_teks": ["huruf_pertama_kecil", "buang_titik_akhir"],
+    "berita_baik_belum_dinilai": "Penilaian {sapaan} pada periode ini belum lengkap.",
+    "berita_baik_tidak_ada": "Penilaian {sapaan} pada periode ini belum lengkap.",
+    "format_kelas": "{kelas} - {sekolah}",
+    "nama_berkas_pdf": "Laporan Karakter {nama}.pdf",
+    "pesan_wa_bawaan": "Assalamu'alaikum warahmatullahi wabarakatuh.\n\nBapak/Ibu orangtua/wali ananda [NAMA_SISWA],\n\nBerikut kami sampaikan laporan perkembangan karakter ananda melalui Fammi:\n\n[LINK_LAPORAN]\n\nSemoga laporan ini membantu Bapak/Ibu mendampingi perkembangan karakter ananda di rumah. Apabila ada hal yang ingin didiskusikan, silakan menghubungi kami melalui WhatsApp ini.\n\nTerima kasih atas kerja sama Bapak/Ibu.\n\nWassalamu'alaikum warahmatullahi wabarakatuh.",
+    "placeholder_wa_wajib": ["[NAMA_SISWA]", "[LINK_LAPORAN]"]
+  },
+  "sidik_formula": {
+    "algoritma": "sha256",
+    "normalisasi": "hapus_semua_spasi",
+    "diambil_dari": "dokumen X, 16 Des 2026",
+    "kolom": {
+      "nilai_akhir": { "id": "c-q_W8hsYmZC", "ringkas": "Average(TOTAL K1..K4 PERSEN)", "sha256": "4dad2defbcfe16c84897f7f48e49038c2bc759855c01962b0a21db2974e014d6" },
+      "karakter.K1": { "id": "c-L0yzZDXA0N", "ringkas": "Average(PERSENK1P1..P3)", "sha256": "2ac563bb6a171589c5f4b0c9d843a30b522a1c3afa4add9b0647c83b88830eb4" },
+      "karakter.K2": { "id": "c-XWzC7FYM7A", "ringkas": "Average(PERSENK2P1..P3)", "sha256": "bcf44230e4dda0d86a5e0a35283fbe82ba86c72056fdda1dfb7120d68c79c046" },
+      "karakter.K3": { "id": "c-zaZ9WkqTmb", "ringkas": "Average(PERSENK3P1..P3)", "sha256": "5c45f66d65512a69bb82ae0bca8956b58dce989240d71a8d2ee56f12aafbc069" },
+      "karakter.K4": { "id": "c-Gn7Ua2tDWe", "ringkas": "Average(PERSENK4P1..P7)", "sha256": "2b4f21e0ca3e8cb297d135208b55105a4a581287b0a8652269f1996ff0e41858" },
+      "indikator.K1P1": { "id": "c-CiRNVlkP34", "ringkas": "If(K1P1=0, 0, Nilai Karakter[K1P1])", "sha256": "1258d941735f19d3ba2b34d42b3984a3c25f8c994b01007cc75472eb79d292e8" },
+      "indikator.K1P2": { "id": "c-Iu86pjPFvC", "sha256": "8bdd18497b44962a642aaf44e60cf1383390d1f320d86cae6990d8450697d91d" },
+      "indikator.K1P3": { "id": "c-_bA0r-EQiF", "sha256": "0bb49aaa9ea5f0543fa8fc3105aa5909c2a5eadd3118452c0c6ec87b53065441" },
+      "indikator.K2P1": { "id": "c-kfkGrwf0Hv", "sha256": "3bbd39d9ca34935a4692e79ce2b325c6088b7db5e27b12a720e0174602ddd0b6" },
+      "indikator.K2P2": { "id": "c-_Btv68HhTY", "sha256": "c656f4ce8109ccf2644f9ab137ec476cfbb29483ef51d54333877db756dc87f5" },
+      "indikator.K2P3": { "id": "c-geEbtTLLsH", "sha256": "1102b129b41c3224afab92ec612203f0eb8cd26f9711c781b0d026730b9d3a2b" },
+      "indikator.K3P1": { "id": "c-QV9QBXaFlG", "sha256": "8bbdbf42faae84265e9c7b4438b16939d0147f6b64939877587cdf2f099ca1f9" },
+      "indikator.K3P2": { "id": "c-WuDJg7XRNa", "sha256": "ff748c515854cbcecafb3dc1065ea0c2a1577379ac95e223f7205300cc8175b3" },
+      "indikator.K3P3": { "id": "c-o4VRV8bts8", "sha256": "dff2300d1c934659b31bcbcceb385ea717e697a4b300d3fa554e7d14d1c0fa9d" },
+      "indikator.K4P1": { "id": "c-EI3FVRCM5B", "sha256": "bcea1382eba8934641a0ae8a3bb4f5400ccca5f51a1de5b8c34b6b6452d669cc" },
+      "indikator.K4P2": { "id": "c-FccDyZS-f6", "sha256": "f732372827848a38f3181048db3efc643841156af6b5fe886e12d8feb9689193" },
+      "indikator.K4P3": { "id": "c-z2bzNnfE0Z", "sha256": "0fee37c1f8804fdaa4c1f06a49c55efc11ffd4106c6903e04efd4882d8ae4521" },
+      "indikator.K4P4": { "id": "c-j849ITZTKA", "sha256": "146e9fcbd0f854092805932a406fbc376fc69ad2d0d23464193ed2af95ef3e45" },
+      "indikator.K4P5": { "id": "c-0AL7in-0CP", "sha256": "d1f38c15b963473a185704f4939b0877e77f5821b780f550e82f60fbde0df3b3" },
+      "indikator.K4P6": { "id": "c-VR1jAq0eJ_", "sha256": "b1734bc111bc1c9d4fa08917fa3ecc0e4447941a906c3a0d0d21396ae8536eb4" },
+      "indikator.K4P7": { "id": "c-5_Od6TFP9A", "sha256": "c48a0da4d8973d3224eb7ef49ab99d0c45ab4f0f0b97f8ff804fac9d21a50a1e" }
+    },
+    "tabel_acuan": [
+      { "tabel_id": "grid-0C5mHQ-CQb", "nama": "Nilai Karakter", "sha256": null, "jumlah_baris": 2, "kolom_ids": ["c-AOhMIhpon8", "c-d2x7j1_4zW", "c-Eakpsf9oFq", "c-ancjrdW8ID"], "harapan": "Belum Muncul 0,25 · Kadang Muncul 0,5 · Sering Muncul 0,75 · Konsisten 1" },
+      { "tabel_id": "grid-S7SyAKL0Wb", "nama": "Kode Penilaian Approval Guru", "sha256": null, "jumlah_baris": 5, "kolom_ids": ["c--kaZuOSEg8", "c-hWgFkVl5Wq"], "harapan": "NA 0 · BM 1 · KDM 2 · SM 3 · KM 4" }
+    ]
+  }
+}

@@ -1,0 +1,227 @@
+[
+ {
+  "indikator": "DIS1",
+  "kategori": "kurang",
+  "status": "disetujui",
+  "tahap": [
+   "Contoh tahap 1 untuk DIS1 (kurang).",
+   "Contoh tahap 2 untuk DIS1 (kurang)."
+  ]
+ },
+ {
+  "indikator": "DIS1",
+  "kategori": "sangat_kurang",
+  "status": "disetujui",
+  "tahap": [
+   "Contoh tahap 1 untuk DIS1 (sangat_kurang).",
+   "Contoh tahap 2 untuk DIS1 (sangat_kurang)."
+  ]
+ },
+ {
+  "indikator": "DIS2",
+  "kategori": "kurang",
+  "status": "disetujui",
+  "tahap": [
+   "Contoh tahap 1 untuk DIS2 (kurang).",
+   "Contoh tahap 2 untuk DIS2 (kurang)."
+  ]
+ },
+ {
+  "indikator": "DIS2",
+  "kategori": "sangat_kurang",
+  "status": "disetujui",
+  "tahap": [
+   "Contoh tahap 1 untuk DIS2 (sangat_kurang).",
+   "Contoh tahap 2 untuk DIS2 (sangat_kurang)."
+  ]
+ },
+ {
+  "indikator": "DIS3",
+  "kategori": "kurang",
+  "status": "disetujui",
+  "tahap": [
+   "Contoh tahap 1 untuk DIS3 (kurang).",
+   "Contoh tahap 2 untuk DIS3 (kurang)."
+  ]
+ },
+ {
+  "indikator": "DIS3",
+  "kategori": "sangat_kurang",
+  "status": "disetujui",
+  "tahap": [
+   "Contoh tahap 1 untuk DIS3 (sangat_kurang).",
+   "Contoh tahap 2 untuk DIS3 (sangat_kurang)."
+  ]
+ },
+ {
+  "indikator": "DIS4",
+  "kategori": "kurang",
+  "status": "disetujui",
+  "tahap": [
+   "Contoh tahap 1 untuk DIS4 (kurang).",
+   "Contoh tahap 2 untuk DIS4 (kurang)."
+  ]
+ },
+ {
+  "indikator": "DIS4",
+  "kategori": "sangat_kurang",
+  "status": "disetujui",
+  "tahap": [
+   "Contoh tahap 1 untuk DIS4 (sangat_kurang).",
+   "Contoh tahap 2 untuk DIS4 (sangat_kurang)."
+  ]
+ },
+ {
+  "indikator": "TJ1",
+  "kategori": "kurang",
+  "status": "disetujui",
+  "tahap": [
+   "Contoh tahap 1 untuk TJ1 (kurang).",
+   "Contoh tahap 2 untuk TJ1 (kurang)."
+  ]
+ },
+ {
+  "indikator": "TJ1",
+  "kategori": "sangat_kurang",
+  "status": "disetujui",
+  "tahap": [
+   "Contoh tahap 1 untuk TJ1 (sangat_kurang).",
+   "Contoh tahap 2 untuk TJ1 (sangat_kurang)."
+  ]
+ },
+ {
+  "indikator": "TJ2",
+  "kategori": "kurang",
+  "status": "disetujui",
+  "tahap": [
+   "Contoh tahap 1 untuk TJ2 (kurang).",
+   "Contoh tahap 2 untuk TJ2 (kurang)."
+  ]
+ },
+ {
+  "indikator": "TJ2",
+  "kategori": "sangat_kurang",
+  "status": "disetujui",
+  "tahap": [
+   "Contoh tahap 1 untuk TJ2 (sangat_kurang).",
+   "Contoh tahap 2 untuk TJ2 (sangat_kurang)."
+  ]
+ },
+ {
+  "indikator": "TJ3",
+  "kategori": "kurang",
+  "status": "disetujui",
+  "tahap": [
+   "Contoh tahap 1 untuk TJ3 (kurang).",
+   "Contoh tahap 2 untuk TJ3 (kurang)."
+  ]
+ },
+ {
+  "indikator": "TJ3",
+  "kategori": "sangat_kurang",
+  "status": "disetujui",
+  "tahap": [
+   "Contoh tahap 1 untuk TJ3 (sangat_kurang).",
+   "Contoh tahap 2 untuk TJ3 (sangat_kurang)."
+  ]
+ },
+ {
+  "indikator": "TJ4",
+  "kategori": "kurang",
+  "status": "disetujui",
+  "tahap": [
+   "Contoh tahap 1 untuk TJ4 (kurang).",
+   "Contoh tahap 2 untuk TJ4 (kurang)."
+  ]
+ },
+ {
+  "indikator": "TJ4",
+  "kategori": "sangat_kurang",
+  "status": "disetujui",
+  "tahap": [
+   "Contoh tahap 1 untuk TJ4 (sangat_kurang).",
+   "Contoh tahap 2 untuk TJ4 (sangat_kurang)."
+  ]
+ },
+ {
+  "indikator": "PED1",
+  "kategori": "kurang",
+  "status": "disetujui",
+  "tahap": [
+   "Contoh tahap 1 untuk PED1 (kurang).",
+   "Contoh tahap 2 untuk PED1 (kurang)."
+  ]
+ },
+ {
+  "indikator": "PED1",
+  "kategori": "sangat_kurang",
+  "status": "disetujui",
+  "tahap": [
+   "Contoh tahap 1 untuk PED1 (sangat_kurang).",
+   "Contoh tahap 2 untuk PED1 (sangat_kurang)."
+  ]
+ },
+ {
+  "indikator": "PED2",
+  "kategori": "kurang",
+  "status": "disetujui",
+  "tahap": [
+   "Contoh tahap 1 untuk PED2 (kurang).",
+   "Contoh tahap 2 untuk PED2 (kurang)."
+  ]
+ },
+ {
+  "indikator": "PED2",
+  "kategori": "sangat_kurang",
+  "status": "disetujui",
+  "tahap": [
+   "Contoh tahap 1 untuk PED2 (sangat_kurang).",
+   "Contoh tahap 2 untuk PED2 (sangat_kurang)."
+  ]
+ },
+ {
+  "indikator": "PED3",
+  "kategori": "kurang",
+  "status": "disetujui",
+  "tahap": [
+   "Contoh tahap 1 untuk PED3 (kurang).",
+   "Contoh tahap 2 untuk PED3 (kurang)."
+  ]
+ },
+ {
+  "indikator": "PED3",
+  "kategori": "sangat_kurang",
+  "status": "disetujui",
+  "tahap": [
+   "Contoh tahap 1 untuk PED3 (sangat_kurang).",
+   "Contoh tahap 2 untuk PED3 (sangat_kurang)."
+  ]
+ },
+ {
+  "indikator": "PED4",
+  "kategori": "kurang",
+  "status": "disetujui",
+  "tahap": [
+   "Contoh tahap 1 untuk PED4 (kurang).",
+   "Contoh tahap 2 untuk PED4 (kurang)."
+  ]
+ },
+ {
+  "indikator": "PED4",
+  "kategori": "sangat_kurang",
+  "status": "disetujui",
+  "tahap": [
+   "Contoh tahap 1 untuk PED4 (sangat_kurang).",
+   "Contoh tahap 2 untuk PED4 (sangat_kurang)."
+  ]
+ },
+ {
+  "indikator": "DIS1",
+  "kategori": "cukup",
+  "status": "menunggu_persetujuan",
+  "tahap": [
+   "Draf yang belum disetujui.",
+   "Draf yang belum disetujui."
+  ]
+ }
+]
