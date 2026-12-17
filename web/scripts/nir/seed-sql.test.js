@@ -66,6 +66,25 @@ test("seed: lewat fungsi database, tanpa terbit, tanpa akun, tanpa kunci rahasia
   assert.doesNotMatch(perbarui, /nir_murid\b|token|nir_terbitkan/);
 });
 
+test("seed ulang memakai murid lama lewat kunci_nama, tidak menggandakan murid dan tautan", () => {
+  const b = bahan();
+  const berkas = susunSeed(b, { sekolahNama: "Sekolah Contoh", tanggal: "2026-12-17" });
+  // 02 hanya menulis murid yang belum tercatat di sekolah ini.
+  assert.match(berkas[1].isi, /where not exists \(select 1 from public\.nir_murid m where m\.school_id = v_school and m\.kunci_nama = e\.m ->> 'kunci_nama'\)/);
+  // 03 menukar murid_id ke id lama menurut kunci_nama yang sama dengan murid_baru di 02.
+  const siswa = berkas.filter((f) => f.nama.startsWith("03-"));
+  const kunci = new Map(b.tulis.murid_baru.map((m) => [m.id, m.kunci_nama]));
+  for (const f of siswa) {
+    assert.match(f.isi, /m\.kunci_nama = v_kunci ->> \(e\.s ->> 'murid_id'\)/);
+    const peta = JSON.parse(/v_kunci {3}jsonb := \$(\w*)\$([\s\S]*?)\$\1\$::jsonb;/.exec(f.isi)[2]);
+    for (const [id, k] of Object.entries(peta)) assert.equal(k, kunci.get(id));
+  }
+  const terpetakan = siswa.reduce((n, f) => n + Object.keys(JSON.parse(/v_kunci {3}jsonb := \$(\w*)\$([\s\S]*?)\$\1\$::jsonb;/.exec(f.isi)[2])).length, 0);
+  assert.equal(terpetakan, b.tulis.siswa_periode.length);
+  // Template yang sudah tertanam dengan isi lain ditolak, dengan saran versi berikutnya.
+  assert.match(berkas[0].isi, /buat ulang dengan --versi-template %/);
+});
+
 test("seed menolak master yang tidak lengkap atau jumlah tahapnya salah", () => {
   assert.throws(() => bahan((b) => b.slice(1)), /Kunci tindak lanjut tanpa master/);
   assert.throws(() => bahan((b) => b.map((x, i) => (i === 0 ? { ...x, tahap: x.tahap.slice(1) } : x))), /jumlah tahapnya/);

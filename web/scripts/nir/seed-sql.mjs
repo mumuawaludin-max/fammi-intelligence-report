@@ -258,7 +258,8 @@ begin
     insert into public.nir_template (kode, versi, nama, status, isi, dibuat_oleh)
     values (v_template ->> 'kode', (v_template ->> 'versi')::int, v_template ->> 'nama', 'aktif', v_template, v_admin);
   elsif v_lama.isi is distinct from v_template then
-    raise exception 'Template % versi % sudah ada dengan isi berbeda. Seed tidak menimpanya; periksa di CMS.', v_lama.kode, v_lama.versi;
+    raise exception 'Template % versi % sudah ada dengan isi berbeda. Seed tidak menimpanya. Untuk seed paket, buat ulang dengan --versi-template %.',
+      v_lama.kode, v_lama.versi, (select max(t.versi) + 1 from public.nir_template t where t.kode = v_lama.kode);
   elsif v_lama.status <> 'aktif' then
     update public.nir_template set status = 'aktif' where id = v_lama.id;
   end if;
@@ -308,8 +309,9 @@ where s.kode_akun = ${teksSql(kodeAkun)};
 ` });
 
   const muridBaru = tulis.murid_baru;
+  const kunciMurid = new Map(muridBaru.map((m) => [m.id, m.kunci_nama]));
   const [periodeAdmin] = tulis.periode_admin;
-  berkas.push({ nama: "02-draf-mulai.sql", isi: `${kepalaSeed(`mulai draf ${p.label ?? LABEL_PERIODE}: kelas dan murid`, "Logo sekolah wajib sudah diunggah (CMS > Rapor Karakter (NIR) > Sekolah). Menjalankan ulang berkas ini memulai upaya simpan baru: jalankan lagi semua 03-siswa-* dan 04-tutup-draf sesudahnya.")}
+  berkas.push({ nama: "02-draf-mulai.sql", isi: `${kepalaSeed(`mulai draf ${p.label ?? LABEL_PERIODE}: kelas dan murid`, "Logo sekolah wajib sudah diunggah (CMS > Rapor Karakter (NIR) > Sekolah). Menjalankan ulang berkas ini memulai upaya simpan baru: jalankan lagi semua 03-siswa-* dan 04-tutup-draf sesudahnya. Murid yang sudah ada di sekolah ini dipakai ulang lewat nama, jadi tautan orang tua tidak berubah.")}
 do $seed$
 declare
   v_admin   uuid;
@@ -339,6 +341,13 @@ ${blokPelaku(kodeAkun, template)}
   from jsonb_array_elements(v_kelas) with ordinality as e(k, o)
   left join public.nir_kelas a on a.periode_id = v_periode and a.kelas_kunci = e.k ->> 'kelas_kunci';
   perform public.nir_simpan_draf_batch(v_muat, 'kelas', v_kelas);
+
+  -- Murid yang sudah tercatat di sekolah ini (seed atau penarikan sebelumnya) tidak ditulis lagi;
+  -- 03-siswa-* memakai id lamanya lewat kunci_nama yang sama. Tanpa ini, menjalankan ulang seed
+  -- pada draf yang sudah ada menggandakan murid dan tautannya.
+  select coalesce(jsonb_agg(e.m order by e.o), '[]'::jsonb) into v_murid
+  from jsonb_array_elements(v_murid) with ordinality as e(m, o)
+  where not exists (select 1 from public.nir_murid m where m.school_id = v_school and m.kunci_nama = e.m ->> 'kunci_nama');
 
   i := 0;
   while i < jsonb_array_length(v_murid) loop
@@ -381,11 +390,21 @@ declare
   v_periode uuid;
   v_muat    uuid;
   v_siswa   jsonb := ${json(bagian)};
+  v_kunci   jsonb := ${json(Object.fromEntries(bagian.map((s) => [s.murid_id, kunciMurid.get(s.murid_id)])))};
   v_baris   jsonb;
   i         int;
 begin
 ${blokPelaku(kodeAkun, template)}
 ${blokPeriodeDraf(kode)}
+  -- murid_id: murid yang sudah tercatat dengan kunci_nama sama dipakai ulang (aturan yang sama
+  -- dengan 02-draf-mulai.sql; bila tercatat ganda, yang paling awal).
+  select jsonb_agg(e.s || jsonb_build_object('murid_id', coalesce(
+           (select m.id::text from public.nir_murid m
+            where m.school_id = v_school and m.kunci_nama = v_kunci ->> (e.s ->> 'murid_id')
+            order by m.dibuat_pada, m.id limit 1),
+           e.s ->> 'murid_id')) order by e.o) into v_siswa
+  from jsonb_array_elements(v_siswa) with ordinality as e(s, o);
+
   -- kelas_id diambil dari kelas draf ini menurut kelas_kunci.
   select jsonb_agg(e.s || jsonb_build_object('kelas_id', k.id) order by e.o) into v_baris
   from jsonb_array_elements(v_siswa) with ordinality as e(s, o)

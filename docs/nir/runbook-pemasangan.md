@@ -528,22 +528,40 @@ Untuk sekolah yang datanya datang sebagai paket olahan tim konten (`laporan_kara
    npm run nir:seed-paket -- --paket nir-data-lokal/<folder> --kode-akun <kode>
    ```
 
-   Pilihan: `--kode-bulan TTTT-BB` bila label periode paket tidak terbaca, `--tanpa-gelar`, `--batas-kb`. Skrip menolak jalan bila aturan paket (ambang 80, tercapai 0,75, tiga perlu perhatian di PDF, label kategori) berbeda dari template dasar, bila satu saja angka siswa hasil mesin berbeda dari angka paket, bila master tindak lanjut tidak lengkap, atau bila Uji teks terpanjang gagal.
+   Pilihan: `--kode-bulan TTTT-BB` bila label periode paket tidak terbaca, `--tanpa-gelar`, `--batas-kb`, `--versi-template N` (7e). Skrip menolak jalan bila aturan paket (ambang 80, tercapai 0,75, tiga perlu perhatian di PDF, label kategori) berbeda dari template dasar, bila satu saja angka siswa hasil mesin berbeda dari angka paket, bila master tindak lanjut tidak lengkap, atau bila Uji teks terpanjang gagal.
 2. Keluaran di `<folder>/seed/`: satu subfolder per rubrik berisi `01` sampai `04` seperti 7b, plus `00-BACA.txt`. Jalankan semua subfolder berurutan sampai `04-tutup-draf.sql` SEBELUM menerbitkan periode mana pun. `01` subfolder pertama memasang template bawaan sekolah; `01` subfolder berikutnya hanya memasang templatenya sendiri. Isian bawaan sekolah memuat kelas semua rubrik.
 3. Terbitkan tiap periode di CMS seperti 7b langkah 5.
 
 Sudah diuji pada PGlite dengan paket PAUD dua rubrik: kedua subfolder dua putaran, dua periode Draf lengkap, penghalang terbit yang tersisa hanya `kelas_tanpa_akun`. Template hasil seed berjalur CSV; penarikan berikutnya lewat Superhuman butuh versi template baru dengan pemetaan kolom Superhuman (wizard, Usulkan otomatis).
 
-Template paket diturunkan dari template Telkom, jadi sejak 2026-12-17 ikut `tindak_lanjut.untuk = "semua"`: CSV `tindak_lanjut/` wajib memuat keempat kategori per indikator. Kalau template paket versi 1 sudah tertanam dengan isi lama, `01` menolak menimpanya; naikkan versinya di CMS (Versi baru dari ini).
+Template paket diturunkan dari template Telkom, jadi sejak 2026-12-17 ikut `tindak_lanjut.untuk = "semua"`: CSV `tindak_lanjut/` wajib memuat keempat kategori per indikator. Kalau template paket versi 1 sudah tertanam dengan isi lama, `01` menolak menimpanya; buat ulang seed dengan `--versi-template 2` (7e).
 
 ## 7d. Tindak lanjut untuk semua indikator di draf yang sudah tertanam (2026-12-17)
 
 Template Telkom versi 2 memberi tindak lanjut ke setiap indikator yang sudah dinilai: panduan penguatan untuk Belum dan Kadang Muncul, praktik baik untuk Sering dan Konsisten Muncul (panduan admin bagian 7). Draf November 2026 yang ditanam dengan versi 1 hanya menyimpan tindak lanjut perlu perhatian per siswa. Daftar itu dihitung saat penarikan, jadi drafnya wajib ditarik ulang.
 
 1. Bila periodenya sudah Terbit: Periode > Tarik terbit dulu. Tautan orang tua tidak berubah, karena murid tetap sama.
-2. Di folder `web`, buat ulang seed (`npm run nir:seed-sql`), lalu jalankan **hanya** `01-setup.sql`. Berkas ini memasang template versi 2, menjadikannya bawaan sekolah, dan menulis serta menyetujui 32 kunci master baru (Sering dan Konsisten Muncul). Kunci lama yang teksnya sama dilewati. JANGAN jalankan `02` sampai `04` hasil seed baru: id murid di berkas itu dibuat ulang secara acak, dan `nir_murid` tidak menolak nama kembar, jadi setiap siswa akan mendapat murid dan tautan kedua.
+2. Di folder `web`, buat ulang seed (`npm run nir:seed-sql`), lalu jalankan **hanya** `01-setup.sql`. Berkas ini memasang template versi 2, menjadikannya bawaan sekolah, dan menulis serta menyetujui 32 kunci master baru (Sering dan Konsisten Muncul). Kunci lama yang teksnya sama dilewati. Seed yang dibuat sebelum 2026-12-17 sore TIDAK BOLEH dipakai untuk `02` sampai `04`: id murid di berkas itu acak dan `nir_murid` tidak menolak nama kembar, jadi setiap siswa mendapat murid dan tautan kedua. Seed yang dibuat sesudahnya memakai ulang murid lama lewat `kunci_nama` (7e), tetapi Tarik ulang di CMS tetap jalur yang dianjurkan di sini karena pencocokan identitasnya juga menangkap ejaan nama yang berubah.
 3. Periode > November 2026 > Tarik ulang. Di langkah Sumber, pilih template versi 2 dan unggah CSV X, XI, XII yang sama. Pencocokan identitas memakai murid yang sudah ada, sehingga tidak ada murid baru.
 4. Pratinjau satu siswa: setiap indikator punya "Lihat praktik baik" atau "Lihat panduan penguatan", lalu Terbitkan seperti biasa.
+
+## 7e. Data paket berubah sesudah seed tertanam (2026-12-17)
+
+Dipakai saat tim konten mengirim paket pengganti untuk periode yang sudah ditanam lewat 7c, mis. Pembaruan 1 PAUD GISPI: siswa yang dicentang guru di dua kategori pada satu indikator sekarang mendapat kategori **paling akhir** di formulir (urutan Konsisten, Sering, Kadang, Belum), bukan yang tertinggi. Aturan itu diterapkan di pengolahan paket (`skrip/hitung_gispi.py --ganda terendah`, kini bawaan); mesin NIR membaca angka paket apa adanya.
+
+1. Ganti `laporan_karakter.json` dan `csv/` di folder paket. `tindak_lanjut/` tetap kecuali paket pengganti menyertakannya. Simpan salinan lama di `nir-data-lokal/` saja.
+2. Buat ulang seed. Bila seed lama sudah dijalankan dengan template versi 1 dan isinya berbeda (mis. sebelum tindak lanjut "semua"), pakai versi berikutnya:
+
+   ```
+   npm run nir:seed-paket -- --paket nir-data-lokal/<folder> --kode-akun <kode> --versi-template 2
+   ```
+
+   Skrip tetap berhenti bila satu angka siswa hasil mesin berbeda dari paket, jadi angka pengganti sudah diperiksa saat berkas ditulis. Versi 2 juga aman untuk sekolah yang belum pernah ditanam.
+3. Bila salah satu periode sekolah itu sudah Terbit: Periode > Tarik terbit untuk SEMUA periodenya, karena seed menolak jalan selama ada periode terbit.
+4. Jalankan semua folder `01` sampai `04` seperti 7c. `02` hanya menulis murid yang belum tercatat; `03` memakai id murid lama menurut `kunci_nama`, jadi tautan dan QR tidak berubah. Upaya simpan lama dibuang `nir_tutup_draf`.
+5. Cocokkan baris "Angka acuan" di `04`, pratinjau siswa yang berubah, lalu Terbitkan. PDF siswa yang angkanya berubah wajib dibuat dan dibagikan ulang oleh wali kelas; tautan web langsung menampilkan angka baru.
+
+Diuji pada PGlite dengan paket GISPI: seed lama lalu seed pengganti `--versi-template 2`, dan seed pengganti dua putaran pada basis kosong. Jumlah murid tetap 46, token tidak berubah, siswa periode tetap 46, kedua periode Draf lengkap memakai template versi 2.
 
 ## 8. Lembar catatan
 
