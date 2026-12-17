@@ -4,7 +4,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { PDFDict, PDFDocument, PDFName } from "pdf-lib";
-import { susunPdf } from "./gambarPdf.js";
+import { susunPdf, susunPdfKelas } from "./gambarPdf.js";
 import { FIXTURE, bacaJson, fontPaket, masukanEkstrem, masukanFixture } from "./__uji__/bantuPdf.js";
 
 const font = fontPaket();
@@ -79,4 +79,27 @@ test("PDF dengan tanda tangan wali kelas menanam gambarnya; byte rusak tetap jad
   assert.deepEqual(a.luber, []);
   const b = await susunPdf({ ...m, ttd: Uint8Array.from([0xff, 0xd8, 0xff, 1]) }, { font });
   await periksaPdf(b.pdf, "ttd jpeg ditolak");
+});
+
+test("PDF kelas versi cetak: satu halaman A4 per siswa, font dan logo ditanam sekali", { skip: lewati }, async () => {
+  const m = masukanFixture("telkom-sintetis");
+  const daftar = [m, { ...m, siswa: { ...m.siswa, nama: "Siswa Kedua" } }, { ...m, siswa: { ...m.siswa, nama: "Siswa Ketiga" } }];
+  let kemajuan = 0;
+  const h = await susunPdfKelas(daftar.map((x) => ({ ...x, logo: PNG_KECIL, ttd: PNG_KECIL })), { font, judul: "Laporan X-1", onHalaman: (n) => { kemajuan = n; } });
+  const doc = await PDFDocument.load(h.pdf);
+  assert.equal(doc.getPageCount(), 3);
+  for (const p of doc.getPages()) assert.deepEqual(p.getSize().width.toFixed(1), (210 / 25.4 * 72).toFixed(1));
+  assert.equal(kemajuan, 3);
+  assert.deepEqual(h.luber, []);
+  const deskriptor = doc.context.enumerateIndirectObjects().filter(([, o]) => o instanceof PDFDict && o.has(PDFName.of("FontFile2")));
+  assert.equal(deskriptor.length, 3, "tiga berat font, ditanam sekali");
+  const gambar = doc.context.enumerateIndirectObjects().filter(([, o]) => o?.dict?.get?.(PDFName.of("Subtype")) === PDFName.of("Image"));
+  assert.equal(gambar.length, 2, "logo dan tanda tangan masing-masing ditanam sekali untuk tiga halaman");
+});
+
+test("PDF kelas: daftar kosong ditolak, sinyal batal menghentikan", { skip: lewati }, async () => {
+  await assert.rejects(() => susunPdfKelas([], { font }), /nir:pdf_kelas_kosong/);
+  const ac = new AbortController();
+  ac.abort();
+  assert.equal(await susunPdfKelas([masukanFixture("telkom-sintetis")], { font, sinyal: ac.signal }), null);
 });

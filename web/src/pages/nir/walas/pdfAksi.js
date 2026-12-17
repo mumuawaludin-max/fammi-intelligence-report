@@ -6,6 +6,7 @@
 // Yang dipakai dari pages/nir/pdf/index.js:
 //   unduhPdf(siswa, konteks) -> { ok, nama, luber } | { ok: false, kode }
 //   unduhZipKelas(daftarSiswa, konteks, { onKemajuan }) -> { ok, nama, jumlah, dilewati } | { ok: false, kode }
+//   unduhPdfKelas(daftarSiswa, konteks, { onKemajuan }) -> sama, satu PDF berisi semua siswa (versi cetak)
 // konteks = { template, periode: { label, tempat, tanggal, kepala_sekolah, identitas }, kelas, tindakLanjut,
 //   ttdWaliKelas } (ttdWaliKelas: data URL PNG tanda tangan akun ini, atau null)
 
@@ -40,8 +41,14 @@ export async function unduhPdfSiswa({ periode, kelas, siswa, tindakLanjut, ttd }
   return m.unduhPdf(siswa, konteksPdf(periode, kelas, tindakLanjut, ttd));
 }
 
+/** Download All versi cetak: semua siswa satu kelas dalam satu PDF, satu halaman per siswa. */
+export async function unduhCetakKelas({ periode, kelas, siswa, tindakLanjut, ttd }, kemajuan) {
+  const m = await muatModul();
+  return m.unduhPdfKelas(siswa, konteksPdf(periode, kelas, tindakLanjut, ttd), { onKemajuan: kemajuan });
+}
+
 /**
- * Download All: PDF dibuat satu per satu lalu satu ZIP. Siswa yang PDF-nya ditahan atau tanpa
+ * Download All versi kirim ke orang tua: PDF dibuat satu per satu lalu satu ZIP. Siswa yang PDF-nya ditahan atau tanpa
  * tautan dilewati oleh modul PDF.
  * @param {(k: { selesai: number, total: number, tahap: string }) => void} [kemajuan]
  */

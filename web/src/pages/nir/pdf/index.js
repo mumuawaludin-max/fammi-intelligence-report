@@ -6,9 +6,9 @@
 // di browser dan langsung diunduh; tidak pernah dikirim ke server atau Storage.
 
 import { logoAman, tautanRapor } from "../bersama/tautan.js";
-import { namaBerkasPdf, namaBerkasZip, saringSiswaZip, tautanBerlaku } from "./berkas.js";
+import { namaBerkasCetak, namaBerkasPdf, namaBerkasZip, saringSiswaZip, tautanBerlaku } from "./berkas.js";
 
-export { namaBerkasPdf, namaBerkasZip, saringSiswaZip, tautanBerlaku };
+export { namaBerkasCetak, namaBerkasPdf, namaBerkasZip, saringSiswaZip, tautanBerlaku };
 
 const BATAS_LOGO = 2 * 1024 * 1024;
 const cacheLogo = new Map();
@@ -167,6 +167,47 @@ export async function unduhZipKelas(daftarSiswa, konteks, opsi = {}) {
   const blob = await buatZip(entri);
   const nama = namaBerkasZip(konteks.template, { kelas_label: konteks.kelas?.label ?? "", periode_label: konteks.periode?.label ?? "" });
   (opsi.simpan ?? simpanBerkas)(blob, nama);
+  onKemajuan?.({ selesai: total, total, tahap: "selesai" });
+  return { ok: true, nama, jumlah: total, dilewati };
+}
+
+/**
+ * Download All versi cetak: semua siswa satu kelas dalam SATU PDF, satu halaman A4 per siswa,
+ * urutan sama dengan daftar di dashboard. Saringannya sama dengan ZIP: siswa `pdf_ditahan` dan
+ * siswa tanpa tautan sah dilewati. Halaman digambar satu per satu dengan jeda supaya layar tetap
+ * hidup dan kemajuan terlihat.
+ * @param {Array<{ nama, data, token, pdf_ditahan }>} daftarSiswa
+ * @param {object} konteks sama dengan unduhPdf
+ * @param {{ onKemajuan?: (k: { selesai: number, total: number, tahap: 'pdf'|'simpan'|'selesai' }) => void,
+ *   sinyal?: AbortSignal, simpan?: (blob: Blob, nama: string) => void }} [opsi]
+ * @returns {Promise<{ ok: true, nama: string, jumlah: number, dilewati: Array<{ nama: string, alasan: string }> }
+ *   | { ok: false, kode: 'kosong'|'dibatalkan', dilewati: Array<{ nama: string, alasan: string }> }>}
+ */
+export async function unduhPdfKelas(daftarSiswa, konteks, opsi = {}) {
+  const { onKemajuan, sinyal } = opsi;
+  konteks = { ...konteks, ttd: bytesTtd(konteks.ttdWaliKelas) };
+  const { masuk, dilewati: lewat } = saringSiswaZip(daftarSiswa);
+  const dilewati = lewat.map((d) => ({ nama: d.siswa?.nama ?? "", alasan: d.alasan }));
+  if (!masuk.length) return { ok: false, kode: "kosong", dilewati };
+  const total = masuk.length;
+  onKemajuan?.({ selesai: 0, total, tahap: "pdf" });
+  const logo = await muatLogo(konteks.periode?.identitas?.logo_url);
+  const [{ susunPdfKelas }, { muatFontPdf }] = await Promise.all([import("./gambarPdf.js"), import("./fontPdf.js")]);
+  const font = await muatFontPdf();
+  const judul = [konteks.template?.tampilan?.judul_pdf, konteks.kelas?.label, konteks.periode?.label].filter(Boolean).join(" ");
+  const hasil = await susunPdfKelas(masuk.map((s) => masukanSiswa(s, konteks, logo)), {
+    font,
+    judul,
+    sinyal,
+    onHalaman: async (selesai) => {
+      onKemajuan?.({ selesai, total, tahap: "pdf" });
+      await jeda();
+    },
+  });
+  if (!hasil || sinyal?.aborted) return { ok: false, kode: "dibatalkan", dilewati };
+  onKemajuan?.({ selesai: total, total, tahap: "simpan" });
+  const nama = namaBerkasCetak(konteks.template, { kelas_label: konteks.kelas?.label ?? "", periode_label: konteks.periode?.label ?? "" });
+  (opsi.simpan ?? simpanBerkas)(new Blob([hasil.pdf], { type: "application/pdf" }), nama);
   onKemajuan?.({ selesai: total, total, tahap: "selesai" });
   return { ok: true, nama, jumlah: total, dilewati };
 }

@@ -87,24 +87,13 @@ function jenisGambar(b) {
   return null;
 }
 
-/**
- * Susun PDF satu siswa.
- * @param {{ template: object, periode: object, kelas: object, siswa: { nama: string, data: object },
- *   tindakLanjut?: Record<string, string[]>, tautan?: string|null, logo?: Uint8Array|null,
- *   ttd?: Uint8Array|null }} masukan
- *   ttd: PNG tanda tangan wali kelas (nir_ttd_walas), dipasang di kolom wali kelas pertama.
- *   tindakLanjut diterima demi kontrak 9.5 tetapi tidak digambar: tindak lanjut hanya ada di web.
- * @param {{ font: Record<400|500|600, Uint8Array>, logoContoh?: boolean }} sumber
- *   logoContoh: gambar kotak pengganti selebar logo maksimum (uji ekstrem tanpa logo sekolah).
- * @returns {Promise<{ pdf: Uint8Array, luber: string[] }>}
- */
-export async function susunPdf(masukan, { font, logoContoh = false }) {
+/** Dokumen kosong dengan tiga berat font tersemat sekali, plus pengukur lebar teks bercache. */
+async function dokumenBaru(font) {
   const doc = await PDFDocument.create();
   doc.registerFontkit(fontkit);
   const huruf = {};
   for (const b of BERAT) huruf[b] = await doc.embedFont(font[b], { subset: true });
   const hurufUntuk = (berat) => huruf[BERAT.reduce((a, c) => (Math.abs(c - berat) < Math.abs(a - berat) ? c : a))];
-
   const cache = new Map();
   const ukur = (t, berat, ukuran) => {
     const kunci = `${berat}|${ukuran}|${t}`;
@@ -115,30 +104,42 @@ export async function susunPdf(masukan, { font, logoContoh = false }) {
     }
     return w;
   };
+  return { doc, hurufUntuk, ukur };
+}
 
-  // Logo hanya PNG atau JPEG; gagal dibaca berarti PDF tanpa logo.
-  let gambarLogo = null;
+/**
+ * Logo (PNG atau JPEG) dan tanda tangan (hanya PNG, bentuk yang disimpan nir_ttd_walas) ditanam
+ * sekali per dokumen. Gagal dibaca berarti PDF tanpa logo atau kolom tanda tangan kosong.
+ */
+async function tanamGambar(doc, masukan, logoContoh) {
+  let logo = null;
   const jenis = jenisGambar(masukan.logo);
   if (jenis) {
     try {
-      gambarLogo = jenis === "png" ? await doc.embedPng(masukan.logo) : await doc.embedJpg(masukan.logo);
+      logo = jenis === "png" ? await doc.embedPng(masukan.logo) : await doc.embedJpg(masukan.logo);
     } catch {
-      gambarLogo = null;
+      logo = null;
     }
   }
-  const ukuranLogo = gambarLogo ? { lebar: gambarLogo.width, tinggi: gambarLogo.height } : logoContoh ? { lebar: 5, tinggi: 1 } : null;
-
-  // Tanda tangan hanya PNG (bentuk yang disimpan nir_ttd_walas); gagal dibaca berarti kolom kosong.
-  let gambarTtd = null;
+  let ttd = null;
   if (jenisGambar(masukan.ttd) === "png") {
     try {
-      gambarTtd = await doc.embedPng(masukan.ttd);
+      ttd = await doc.embedPng(masukan.ttd);
     } catch {
-      gambarTtd = null;
+      ttd = null;
     }
   }
-  const ukuranTtd = gambarTtd ? { lebar: gambarTtd.width, tinggi: gambarTtd.height } : null;
+  return {
+    logo,
+    ttd,
+    ukuranLogo: logo ? { lebar: logo.width, tinggi: logo.height } : logoContoh ? { lebar: 5, tinggi: 1 } : null,
+    ukuranTtd: ttd ? { lebar: ttd.width, tinggi: ttd.height } : null,
+  };
+}
 
+/** Gambar satu halaman rapor satu siswa ke dokumen. */
+function gambarHalaman({ doc, hurufUntuk, ukur }, gambarTanam, masukan) {
+  const { logo: gambarLogo, ttd: gambarTtd, ukuranLogo, ukuranTtd } = gambarTanam;
   const tautan = masukan.tautan ?? null;
   const isi = isiPdf({ ...masukan, tautan });
   const matriks = tautan ? matriksQr(tautan) : null;
@@ -168,13 +169,59 @@ export async function susunPdf(masukan, { font, logoContoh = false }) {
       }
     }
   }
+  return { isi, luber };
+}
 
-  const judul = [isi.judul, isi.nama].filter(Boolean).join(" ");
+function metadata(doc, judul) {
   doc.setTitle(judul || "Laporan");
   doc.setLanguage("id-ID");
   doc.setCreator("Fammi");
   doc.setProducer("Fammi");
   doc.setKeywords([LISENSI_IKON]);
-  const pdf = await doc.save();
+}
+
+/**
+ * Susun PDF satu siswa.
+ * @param {{ template: object, periode: object, kelas: object, siswa: { nama: string, data: object },
+ *   tindakLanjut?: Record<string, string[]>, tautan?: string|null, logo?: Uint8Array|null,
+ *   ttd?: Uint8Array|null }} masukan
+ *   ttd: PNG tanda tangan wali kelas (nir_ttd_walas), dipasang di kolom wali kelas pertama.
+ *   tindakLanjut diterima demi kontrak 9.5 tetapi tidak digambar: tindak lanjut hanya ada di web.
+ * @param {{ font: Record<400|500|600, Uint8Array>, logoContoh?: boolean }} sumber
+ *   logoContoh: gambar kotak pengganti selebar logo maksimum (uji ekstrem tanpa logo sekolah).
+ * @returns {Promise<{ pdf: Uint8Array, luber: string[] }>}
+ */
+export async function susunPdf(masukan, { font, logoContoh = false }) {
+  const alat = await dokumenBaru(font);
+  const tanam = await tanamGambar(alat.doc, masukan, logoContoh);
+  const { isi, luber } = gambarHalaman(alat, tanam, masukan);
+  metadata(alat.doc, [isi.judul, isi.nama].filter(Boolean).join(" "));
+  const pdf = await alat.doc.save();
+  return { pdf, luber };
+}
+
+/**
+ * PDF versi cetak satu kelas: satu halaman A4 per siswa dalam SATU berkas, urutan sesuai masukan.
+ * Font, logo, dan tanda tangan ditanam sekali untuk seluruh berkas, jadi ukurannya jauh lebih kecil
+ * dari gabungan PDF per siswa. Logo dan tanda tangan dibaca dari masukan pertama (sama untuk satu
+ * kelas).
+ * @param {object[]} daftarMasukan bentuk masukan susunPdf, satu per siswa
+ * @param {{ font: Record<number, Uint8Array>, judul?: string,
+ *   onHalaman?: (selesai: number) => void | Promise<void>, sinyal?: AbortSignal }} opsi
+ * @returns {Promise<{ pdf: Uint8Array, luber: Array<{ indeks: number, luber: string[] }> } | null>} null bila dibatalkan
+ */
+export async function susunPdfKelas(daftarMasukan, { font, judul = "", onHalaman, sinyal }) {
+  if (!daftarMasukan.length) throw new Error("nir:pdf_kelas_kosong");
+  const alat = await dokumenBaru(font);
+  const tanam = await tanamGambar(alat.doc, daftarMasukan[0], false);
+  const luber = [];
+  for (let i = 0; i < daftarMasukan.length; i++) {
+    if (sinyal?.aborted) return null;
+    const h = gambarHalaman(alat, tanam, daftarMasukan[i]);
+    if (h.luber.length) luber.push({ indeks: i, luber: h.luber });
+    await onHalaman?.(i + 1);
+  }
+  metadata(alat.doc, judul);
+  const pdf = await alat.doc.save();
   return { pdf, luber };
 }
