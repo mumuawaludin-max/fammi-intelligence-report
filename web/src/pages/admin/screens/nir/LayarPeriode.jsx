@@ -217,7 +217,7 @@ export default function LayarPeriode() {
           )}
           {alur.langkah === "kelengkapan" && (
             <PeriodeKelengkapan template={tpl.isi} sekolah={kini} alur={alur} daftarPeriode={periode ?? []} onSimpanBawaan={ulangSekolah}
-              onSelesai={(kelengkapan) => ubah({ kelengkapan, dataset: null, keputusan: null, draf: null, langkah: "validasi" })} />
+              onSelesai={(kelengkapan, tanpaGelar) => ubah({ kelengkapan, tanpaGelar, dataset: null, keputusan: null, draf: null, langkah: "validasi" })} />
           )}
           {alur.langkah === "validasi" && (
             <PeriodeValidasi template={tpl.isi} sekolah={kini} alur={alur} ubah={ubah}

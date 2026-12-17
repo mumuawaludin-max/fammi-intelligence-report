@@ -17,10 +17,11 @@ import { POLA_KODE_AKUN, pesanGalatNir } from "./alat.js";
 import { templateUntukKelengkapan } from "./pemetaan.js";
 import { bukaBukuKerja, pilihSheet } from "./xlsx.js";
 import PemilihSekolah from "./PemilihSekolah.jsx";
-import { Chip, DaftarIsu, Isian, Kartu, Pesan, PilihBidang, Unggah } from "./ui.jsx";
+import { buangGelar, gabungSimpanan, kembalikanGelar } from "./gelar.js";
+import { Chip, DaftarIsu, Isian, Kartu, Pesan, PilihanGelar, PilihBidang, Unggah } from "./ui.jsx";
 import c from "./nirCms.module.css";
 
-const KOSONG = { template_kode: "", template_versi: "", kode_akun: "", nama_tampil: "", singkatan: "", tempat: "", tanggal: "", kepala_sekolah: "", kelas: [] };
+const KOSONG = { template_kode: "", template_versi: "", kode_akun: "", nama_tampil: "", singkatan: "", tempat: "", tanggal: "", kepala_sekolah: "", kelas: [], tanpa_gelar: false };
 
 function formDari(sekolah) {
   const n = sekolah?.nir;
@@ -36,6 +37,7 @@ function formDari(sekolah) {
     tanggal: kb.periode?.tanggal ?? "",
     kepala_sekolah: kb.periode?.kepala_sekolah ?? "",
     kelas: (kb.kelas ?? []).map((k) => ({ ...k })),
+    tanpa_gelar: !!kb.tanpa_gelar,
   };
 }
 
@@ -46,6 +48,7 @@ export default function LayarSekolah() {
   const [form, setForm] = useState(KOSONG);
   const [galatSheet, setGalatSheet] = useState([]);
   const [sibuk, setSibuk] = useState("");
+  const [simpananGelar, setSimpananGelar] = useState(null);
 
   const kini = useMemo(() => (sekolah ?? []).find((s) => s.id === sekolahId) ?? null, [sekolah, sekolahId]);
 
@@ -65,6 +68,7 @@ export default function LayarSekolah() {
     setFormUntuk(tandaForm);
     setForm(formDari(kini));
     setGalatSheet([]);
+    setSimpananGelar(null);
   }
 
   const aktif = useMemo(() => (template ?? []).filter((t) => t.status === "aktif"), [template]);
@@ -81,6 +85,18 @@ export default function LayarSekolah() {
   if (!form.nama_tampil.trim()) galatForm.push("Nama tampil sekolah wajib diisi.");
   const kunciKembar = form.kelas.map((k) => k.kunci).filter((k, i, a) => k && a.indexOf(k) !== i);
   if (kunciKembar.length) galatForm.push(`Kelas ganda: ${[...new Set(kunciKembar)].join(", ")}.`);
+
+  function ubahGelar(nilai) {
+    const nama = { kepala: form.kepala_sekolah, kelas: form.kelas };
+    let hasil;
+    if (nilai) {
+      hasil = buangGelar(nama);
+      setSimpananGelar((s) => gabungSimpanan(s, hasil.simpanan));
+    } else {
+      hasil = kembalikanGelar(nama, simpananGelar);
+    }
+    setForm((f) => ({ ...f, tanpa_gelar: nilai, kepala_sekolah: hasil.kepala, kelas: hasil.kelas }));
+  }
 
   async function ubahModul(nilai) {
     if (!nilai) {
@@ -117,7 +133,14 @@ export default function LayarSekolah() {
       const t = templateUntukKelengkapan(terpilih.isi);
       const bk = await bukaBukuKerja(buffer);
       const nama = pilihSheet(bk.sheet, t.sumber.kelengkapan.sheet);
-      const { kelengkapan, galat } = bacaKelengkapan(bk.baris(nama) ?? [], t);
+      const dibaca = bacaKelengkapan(bk.baris(nama) ?? [], t);
+      const galat = dibaca.galat;
+      let kelengkapan = dibaca.kelengkapan;
+      if (form.tanpa_gelar) {
+        const b = buangGelar({ kepala: kelengkapan.periode.kepala_sekolah, kelas: kelengkapan.kelas });
+        setSimpananGelar((s) => gabungSimpanan(s, b.simpanan));
+        kelengkapan = { ...kelengkapan, periode: { ...kelengkapan.periode, kepala_sekolah: b.kepala }, kelas: b.kelas };
+      }
       setGalatSheet(galat);
       setForm((f) => ({
         ...f,
@@ -144,7 +167,11 @@ export default function LayarSekolah() {
       template_versi: Number(form.template_versi),
       kode_akun: form.kode_akun,
       identitas: { nama_tampil: form.nama_tampil.trim(), ...(form.singkatan.trim() ? { singkatan: form.singkatan.trim() } : {}) },
-      kelengkapan_bawaan: { periode: { tempat: form.tempat.trim(), tanggal: form.tanggal.trim(), kepala_sekolah: form.kepala_sekolah.trim() }, kelas },
+      kelengkapan_bawaan: {
+        periode: { tempat: form.tempat.trim(), tanggal: form.tanggal.trim(), kepala_sekolah: form.kepala_sekolah.trim() },
+        kelas,
+        ...(form.tanpa_gelar ? { tanpa_gelar: true } : {}),
+      },
     };
     setSibuk("simpan");
     try {
@@ -198,6 +225,10 @@ export default function LayarSekolah() {
                 <Isian label="Kota (tempat tanda tangan)" nilai={form.tempat} onUbah={set("tempat")} />
                 <Isian label="Tanggal tanda tangan" nilai={form.tanggal} onUbah={set("tanggal")} placeholder="mis. 5 Desember 2026" />
                 <Isian label="Kepala sekolah" nilai={form.kepala_sekolah} onUbah={set("kepala_sekolah")} />
+              </div>
+              <div style={{ marginTop: 12 }}>
+                <PilihanGelar tanpaGelar={form.tanpa_gelar} onUbah={ubahGelar}
+                  catatan="Pilihan ini tersimpan untuk sekolah: sheet wali kelas berikutnya ikut dibaca dengan pilihan yang sama." />
               </div>
             </Kartu>
             <Kartu

@@ -101,4 +101,11 @@ test("seed tanpa gelar: wali kelas, kepala sekolah, data siswa, dan kunci akun t
   const perbarui = susunSeed(b, { sekolahNama: "Sekolah Contoh" }).at(-1).isi;
   assert.match(perbarui, new RegExp(b.kelengkapan.periode.kepala_sekolah));
   assert.doesNotMatch(perbarui, /S\.Pd\./);
+  assert.match(susunSeed(b, { sekolahNama: "Sekolah Contoh" })[0].isi, /"tanpa_gelar":\s*true/);
+});
+
+test("seed bawaan mempertahankan gelar dan tidak menandai tanpa_gelar", () => {
+  const b = bahan();
+  assert.ok(b.tulis.kelas.some((k) => /,/.test(k.wali_kelas_nama)), "fixture punya gelar");
+  assert.doesNotMatch(susunSeed(b, { sekolahNama: "Sekolah Contoh" })[0].isi, /tanpa_gelar/);
 });

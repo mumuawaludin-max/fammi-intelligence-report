@@ -3,10 +3,11 @@
 //   npm run nir:seed-sql                       (kode akun wali kelas bawaan: telkombdg)
 //   npm run nir:seed-sql -- --kode-akun abc12  (bila sekolah sudah memakai kode akun lain)
 //   npm run nir:seed-sql -- --batas-kb 200      (berkas siswa lebih kecil bila editor SQL menolak)
-//   npm run nir:seed-sql -- --dengan-gelar      (pertahankan gelar wali kelas dan kepala sekolah)
+//   npm run nir:seed-sql -- --tanpa-gelar       (buang gelar wali kelas dan kepala sekolah)
 //
-// Gelar wali kelas dan kepala sekolah dibuang bawaannya (permintaan pemilik produk 2026-12-17):
-// bagian sesudah koma ("S.Pd.", "M.Pd.") dan gelar depan ("Hj.", "Dr."). Berkas
+// Gelar wali kelas dan kepala sekolah dipertahankan bawaannya; --tanpa-gelar membuang bagian sesudah
+// koma ("S.Pd.", "M.Pd.") dan gelar depan ("Hj.", "Dr."), dan mencatat pilihan itu di isian bawaan
+// sekolah supaya CMS ikut membuang gelar saat sheet berikutnya dibaca (pemilik produk 2026-12-17). Berkas
 // 05-perbarui-nama-draf.sql membawa nama yang sama ke draf yang sudah tertanam, tanpa mengulang
 // 02 sampai 04.
 //
@@ -31,7 +32,7 @@ import { fileURLToPath } from "node:url";
 import { bangunDataset } from "../../src/pages/nir/lib/dataset.js";
 import { cocokkanIdentitas, terapkanKeputusan } from "../../src/pages/nir/lib/identitas.js";
 import { daftarIndikator, templateTampil, validasiTemplate } from "../../src/pages/nir/lib/template.js";
-import { daftarWaliKelas, gabungWaliKelas, namaTanpaGelar } from "../../src/pages/nir/lib/teks.js";
+import { hapusGelar } from "../../src/pages/nir/lib/teks.js";
 import { siapkanTulis } from "../../src/pages/nir/lib/tulis.js";
 
 export const KODE_AKUN_BAWAAN = "telkombdg";
@@ -50,16 +51,7 @@ export function literal(teks) {
   return `$${tag}$${teks}$${tag}$`;
 }
 
-/** Gelar di depan nama: Haji/Hajjah, doktor, insinyur, profesor, kiai haji. */
-const GELAR_DEPAN = /^(?:(?:h|hj|dr|drs|dra|ir|prof|kh)\.\s*)+/i;
-
-/**
- * Nama tanpa gelar: bagian sesudah koma pertama dan gelar depan dibuang, tiap wali kelas bila
- * satu kelas punya dua. "HJ. SRI CONTOH, S.Pd." -> "SRI CONTOH".
- */
-export function hapusGelar(teks) {
-  return gabungWaliKelas(daftarWaliKelas(teks).map((n) => namaTanpaGelar(n).replace(GELAR_DEPAN, "").trim() || namaTanpaGelar(n)));
-}
+export { hapusGelar };
 
 /** Kelengkapan dengan nama wali kelas dan kepala sekolah tanpa gelar. */
 export function kelengkapanTanpaGelar(k) {
@@ -118,7 +110,7 @@ export function siapkanSeed({ template, sumber, master, galatKelengkapan = [], s
   if (tanpaMaster.length) throw new Error(`Kunci tindak lanjut tanpa master: ${tanpaMaster.join(", ")}`);
 
   return {
-    template, kelengkapan, dataset, tulis, master: masterSah,
+    template, kelengkapan, dataset, tulis, master: masterSah, tanpaGelar,
     dilewati: master.baris.length - masterSah.length,
   };
 }
@@ -180,6 +172,7 @@ export function susunSeed(bahan, { sekolahNama, kodeAkun = KODE_AKUN_BAWAAN, kod
   const bawaan = {
     periode: { tempat: kelengkapan.periode.tempat, tanggal: kelengkapan.periode.tanggal, kepala_sekolah: kelengkapan.periode.kepala_sekolah },
     kelas: kelasBawaan,
+    ...(bahan.tanpaGelar ? { tanpa_gelar: true } : {}),
   };
   const berkas = [];
 
@@ -552,7 +545,7 @@ async function jalankanCli() {
   const kodeAkun = iKode >= 0 ? argv[iKode + 1] : KODE_AKUN_BAWAAN;
   const iBatas = argv.indexOf("--batas-kb");
   const batasBerkas = iBatas >= 0 ? Number(argv[iBatas + 1]) * 1000 : BATAS_BERKAS;
-  const tanpaGelar = !argv.includes("--dengan-gelar");
+  const tanpaGelar = argv.includes("--tanpa-gelar");
 
   const { template, sumber, master, galatKelengkapan } = muatBundle();
   const bahan = siapkanSeed({ template, sumber, master, galatKelengkapan, sekolahNama: SEKOLAH_NAMA, tanpaGelar });
