@@ -98,9 +98,13 @@ export function bacaMasterTindakLanjut(barisSheet, template) {
   const hasil = [];
   const galat = [];
   const kunciTerpakai = new Set();
+  // Saringan baris (opsional): satu tab dipakai beberapa template, dibedakan nilai satu kolom
+  // (mis. Kelas "KB" / "TK A"). Baris milik template lain dilewati tanpa galat.
+  const saring = cfg.saring?.kolom ? new Set([cfg.saring.nilai].flat().map((v) => spasiTunggal(v).toUpperCase())) : null;
 
   (barisSheet ?? []).forEach((baris, i) => {
     if (barisKosong(baris)) return;
+    if (saring && !saring.has(selTeks(baris, cfg.saring.kolom).toUpperCase())) return;
     const nomor = i + 2;
     let salah = false;
 

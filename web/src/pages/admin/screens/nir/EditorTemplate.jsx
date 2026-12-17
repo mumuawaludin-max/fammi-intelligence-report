@@ -212,7 +212,7 @@ export function EditorSumberLain({ t, ubah, petunjuk }) {
     <div className={c.tumpuk}>
       <h3 className={c.kartuJudul}>Jenjang</h3>
       <div className={c.grid3}>
-        <PilihBidang label="Cara membaca jenjang" nilai={j.cara ?? "pola_kelas"} pilihan={[{ nilai: "dokumen", label: "Dari nama dokumen" }, { nilai: "pola_kelas", label: "Dari label kelas" }, { nilai: "kolom", label: "Dari kolom jenjang" }]} onUbah={(v) => ubah("sumber.jenjang.cara", v)} />
+        <PilihBidang label="Cara membaca jenjang" nilai={j.cara ?? "pola_kelas"} pilihan={[{ nilai: "dokumen", label: "Dari nama dokumen" }, { nilai: "pola_kelas", label: "Dari label kelas" }, { nilai: "kolom", label: "Dari kolom jenjang" }, ...(j.cara === "peta_kelas" ? [{ nilai: "peta_kelas", label: "Peta kelas ke jenjang (dari paket data)" }] : [])]} onUbah={(v) => ubah("sumber.jenjang.cara", v)} />
         <IsianBaris label="Pola (satu regex per baris, grup jenjang)" awal={daftarKeTeks(j.pola)} olah={teksKeDaftar} onUbah={(v) => ubah("sumber.jenjang.pola", v)} />
         <IsianBaris label="Urutan jenjang (satu per baris, kosong = alami)" awal={daftarKeTeks(j.urutan)} olah={teksKeDaftar} onUbah={(v) => ubah("sumber.jenjang.urutan", v.length ? v : "alami")} />
       </div>

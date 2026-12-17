@@ -8,8 +8,8 @@ import { validasiTemplate } from "../../src/pages/nir/lib/template.js";
 import { bacaMasterTindakLanjut } from "../../src/pages/nir/lib/sumber.js";
 import { bacaJson } from "../../src/pages/nir/lib/__uji__/bantu.js";
 import { siapkanSeed, susunSeed } from "./seed-sql.mjs";
-import { kodeBulanDariLabel } from "./seed-paket.mjs";
-import { bandingkanDenganPaket, kelengkapanDariPaket, kunciKelasPaket, periksaAturanPaket, periodeRubrik, slugKode, sumberDariPaket, templateDariPaket } from "./paket.js";
+import { bacaKodeAkun, kodeBulanDariLabel } from "./seed-paket.mjs";
+import { bandingkanDenganPaket, cocokkanTabRubrik, kelengkapanDariPaket, kunciKelasPaket, pecahPaketSekolah, periksaAturanPaket, periodeRubrik, slugKode, sumberDariPaket, templateDariPaket } from "./paket.js";
 
 const dasar = bacaJson("template-telkom.json");
 const KATEGORI = { "1.0": "Konsisten Muncul", "0.75": "Sering Muncul", "0.5": "Kadang Muncul", "0.25": "Belum Muncul", "0.0": "Belum Dinilai" };
@@ -149,4 +149,89 @@ test("seed dua rubrik: kode berakhiran, kelas bawaan gabungan, rubrik kedua tida
   assert.match(berkasB[1].isi, /'2026-11-tkb', '2026-11-01'::date/);
   // Ringkasan 01 memeriksa master template seed itu sendiri, bukan template bawaan sekolah.
   assert.match(berkasB[0].isi, /t\.kode = 'contoh-tkb'/);
+});
+
+// Paket satu lembaga, dua sekolah (bentuk Ashfiya): kelas "Kelompok Satu" berisi rubrik reguler dan ABK.
+const rubrikReg = { ...rubrikB, id: "TKB", nama: "TK B", kelas: ["Kelompok Satu"] };
+const rubrikAbk = {
+  ...rubrikB, id: "TKB-ABK", nama: "TK B ABK", kebutuhan_khusus: true, kelas: ["Kelompok Satu"],
+  rubrik: { K1P1: "Berkata jujur saat ditanya dengan bantuan.", K2P1: "Memakai sepatu dengan bantuan.", K2P2: "Menyiapkan tas dengan bantuan." },
+};
+const rubrikKb = { ...rubrikA, id: "KB", nama: "KB", kelas: ["Kelompok Dua"] };
+const lembaga = {
+  lembaga: "KB TK Contoh", periode: paket.periode, tempat: paket.tempat, tanggal: paket.tanggal, aturan: paket.aturan,
+  sekolah: [
+    { id: "KB", nama: "KB Contoh", kepala_sekolah: "Kepala KB", kelas: ["Kelompok Dua"], kelompok_rubrik: ["KB"] },
+    { id: "TK", nama: "TK Contoh", kepala_sekolah: "Kepala TK", kelas: ["Kelompok Satu"], kelompok_rubrik: ["TKB", "TKB-ABK"] },
+  ],
+  kelompok_rubrik: [rubrikKb, rubrikReg, rubrikAbk],
+  kelas: [
+    { sekolah_id: "KB", kelas: "Kelompok Dua", kelompok_rubrik: ["KB"], wali_kelas: ["Guru Tiga", "Guru Empat"] },
+    { sekolah_id: "TK", kelas: "Kelompok Satu", kelompok_rubrik: ["TKB", "TKB-ABK"], wali_kelas: ["Guru Satu, S.Pd.", "Guru Dua"] },
+  ],
+  siswa: [{ sekolah_id: "KB", nama: "Anak Satu" }, { sekolah_id: "TK", nama: "Anak Dua" }, { sekolah_id: "TK", nama: "Anak Tiga" }],
+};
+
+test("paket lembaga: dipecah per sekolah ke bentuk lama, wali kelas larik jadi dua nama", () => {
+  assert.deepEqual(pecahPaketSekolah(paket), [{ id: null, paket }]);
+  const [kb, tk] = pecahPaketSekolah(lembaga);
+  assert.equal(kb.id, "KB");
+  assert.equal(kb.paket.sekolah, "KB Contoh");
+  assert.equal(kb.paket.kepala_sekolah, "Kepala KB");
+  assert.deepEqual(kb.paket.kelompok_rubrik.map((r) => r.id), ["KB"]);
+  assert.deepEqual(tk.paket.kelompok_rubrik.map((r) => r.id), ["TKB", "TKB-ABK"]);
+  assert.equal(tk.paket.siswa.length, 2);
+  assert.equal(tk.paket.kelas[0].wali_kelas, "Guru Satu, S.Pd.; Guru Dua");
+  assert.equal(kelengkapanDariPaket(tk.paket).kelas[0].wali_kelas, "Guru Satu, S.Pd.; Guru Dua");
+  assert.equal(kelengkapanDariPaket(tk.paket).periode.kepala_sekolah, "Kepala TK");
+  const salah = structuredClone(lembaga);
+  salah.sekolah[0].kelompok_rubrik = ["KB", "TKB"];
+  assert.throws(() => pecahPaketSekolah(salah), /TKB memuat kelas sekolah lain/);
+  assert.deepEqual(bacaKodeAkun("KB=kbcontoh,TK=tkcontoh", ["KB", "TK"]), { KB: "kbcontoh", TK: "tkcontoh" });
+  assert.deepEqual(bacaKodeAkun("contoh", [null]), { "": "contoh" });
+  assert.throws(() => bacaKodeAkun("KB=kbcontoh", ["KB", "TK"]), /belum menyebut sekolah TK/);
+});
+
+test("paket lembaga: kelas berisi dua rubrik dipisah lewat kolom Kelompok Rubrik; rubrik ABK tanpa Terbaik", () => {
+  const tk = pecahPaketSekolah(lembaga)[1].paket;
+  const judul = csv(rubrikReg, "Kelompok Satu", []).split("\n")[0].split(",");
+  const tambahKolom = (teks, rubrikId) => teks.split("\n").map((b, i) => `${b},${i === 0 ? "Kelompok Rubrik" : rubrikId}`);
+  const reg = tambahKolom(csv(rubrikReg, "Kelompok Satu", [["Anak Dua", 1, 1, 1]]), "TKB");
+  const abk = tambahKolom(csv(rubrikAbk, "Kelompok Satu", [["Anak Tiga", 1, 0.75, 1], ["Anak Empat", 0.5, 0.5, 0.5]]), "TKB-ABK").slice(1);
+  const gabung = { "Kelompok Satu": [...reg, ...abk].join("\n") };
+  assert.equal(judul.length + 1, reg[0].split(",").length);
+
+  const sReg = sumberDariPaket(tk, rubrikReg, gabung);
+  assert.deepEqual(sReg.dokumen[0].baris.map((b) => b.Nama), ["Anak Dua"]);
+  assert.equal(sReg.dokumen[0].nomor_baris.length, 1);
+  const sAbk = sumberDariPaket(tk, rubrikAbk, gabung);
+  assert.deepEqual(sAbk.dokumen[0].baris.map((b) => b.Nama), ["Anak Tiga", "Anak Empat"]);
+
+  const tAbk = templateDariPaket({ paket: tk, rubrik: rubrikAbk, dasar, kodeAkun: "tkcontoh", judulCsv: judulCsv(gabung) });
+  assert.equal(tAbk.aturan.badge.terbaik, "tidak_ada");
+  assert.deepEqual(validasiTemplate(tAbk).galat, []);
+  assert.equal(templateDariPaket({ paket: tk, rubrik: rubrikReg, dasar, kodeAkun: "tkcontoh", judulCsv: judulCsv(gabung) }).aturan.badge.terbaik, "persen_tampil_tertinggi_kelas");
+  const master = bacaMasterTindakLanjut(bacaCsv(masterCsv(rubrikAbk)).baris, tAbk);
+  const bahan = siapkanSeed({ template: tAbk, sumber: sAbk, master, sekolahNama: tk.sekolah, label: periodeRubrik(tk, rubrikAbk, "2026-11").label });
+  const kelas = bahan.dataset.kelas[0];
+  assert.equal(bahan.dataset.siswa.filter((x) => x.badge_terbaik).length, 0);
+  assert.equal(kelas.jumlah_terbaik, 0);
+  assert.equal(kelas.persen_tertinggi, 94); // (1 + (0,75+1)/2) / 2 = 0,9375: tetap tercatat untuk ringkasan kelas
+});
+
+test("paket lembaga: tab tindak lanjut dicari per rubrik lewat teks indikator, wajib tepat satu", () => {
+  const cfg = dasar.sumber.tindak_lanjut;
+  const baris = (kelas, rubrik) => Object.values(rubrik.rubrik).map((teks) => ({ Kelas: kelas, Indikator: ` ${teks}  ` }));
+  const tab = [
+    { nama: "Sekolah Lain", baris: baris("SMA", rubrikA) },
+    { nama: "KB TK Contoh", baris: [...baris("KB", rubrikKb), ...baris("TK B", rubrikReg)] },
+    { nama: "TK Contoh ABK", baris: baris("TK B ABK", rubrikAbk) },
+  ];
+  const tk = pecahPaketSekolah(lembaga)[1].paket;
+  const t = (rubrik) => templateDariPaket({ paket: tk, rubrik, dasar, kodeAkun: "tkcontoh", judulCsv: { [rubrik.kelas[0]]: csv(rubrik, rubrik.kelas[0], []).split("\n")[0].split(",") } });
+  assert.deepEqual(cocokkanTabRubrik(tab, t(rubrikReg), cfg), { sheet: "KB TK Contoh", kelas: "TK B" });
+  assert.deepEqual(cocokkanTabRubrik(tab, t(rubrikAbk), cfg), { sheet: "TK Contoh ABK", kelas: "TK B ABK" });
+  // rubrikKb sama teksnya dengan rubrikA: dua kandidat, ditolak.
+  assert.throws(() => cocokkanTabRubrik(tab, t(rubrikKb), cfg), /harus tepat satu, ditemukan: "Sekolah Lain" Kelas "SMA", "KB TK Contoh" Kelas "KB"/);
+  assert.throws(() => cocokkanTabRubrik(tab.slice(0, 1), t(rubrikAbk), cfg), /ditemukan: tidak ada/);
 });

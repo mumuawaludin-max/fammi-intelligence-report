@@ -536,6 +536,20 @@ Sudah diuji pada PGlite dengan paket PAUD dua rubrik: kedua subfolder dua putara
 
 Template paket diturunkan dari template Telkom, jadi sejak 2026-12-17 ikut `tindak_lanjut.untuk = "semua"`: CSV `tindak_lanjut/` wajib memuat keempat kategori per indikator. Kalau template paket versi 1 sudah tertanam dengan isi lama, `01` menolak menimpanya; buat ulang seed dengan `--versi-template 2` (7e).
 
+**Paket satu lembaga dengan beberapa sekolah** (bentuk KB dan TK Ashfiya, 2026-12-17: `sekolah` berupa larik, kelas dan siswa membawa `sekolah_id`, wali kelas berupa larik dua nama). Seed memecahnya per sekolah; tiap sekolah memakai kode akunnya sendiri dan template bawaannya sendiri:
+
+```
+npm run nir:seed-paket -- --paket nir-data-lokal/ashfiya-paket --kode-akun KB=kbashfiya,TK=tkashfiya --sheet-tindak-lanjut "<link spreadsheet master tindak lanjut>"
+```
+
+- CSV kelas dicari lewat kolom Kelas di setiap berkas `csv/`, jadi nama berkasnya bebas. Kelas yang berisi dua rubrik (reguler dan ABK) dipisah lewat kolom `Kelompok Rubrik`; tiap rubrik tetap periode sendiri, jadi wali kelasnya melihat kelas itu di dua periode (mis. "November 2026 TK B" dan "November 2026 TK B ABK").
+- Rubrik `kebutuhan_khusus` mendapat `aturan.badge.terbaik = "tidak_ada"`: anak ABK tidak diperingkat di antara dua anak saja. Bila suatu bulan paket memberi Terbaik kepada anak ABK (karena tertinggi di kelas gabungan), seed berhenti di pembandingan angka dan aturan ini perlu ditinjau.
+- Jenjang dibaca dari `kelas[].jenjang` paket lewat `sumber.jenjang.cara = "peta_kelas"`, karena nama kelas ("Kelompok Imam Bukhari") tidak memuat jenjang dan kuncinya melebihi 20 karakter kolom `nir_kelas.jenjang`.
+- `--sheet-tindak-lanjut`: master diambil dari spreadsheet tim konten, bukan dari `tindak_lanjut/` paket. Untuk tiap rubrik dicari tab dan nilai kolom Kelas yang memuat SEMUA teks indikatornya; harus tepat satu, selain itu skrip berhenti. Template mencatat tab itu dan `saring: { kolom: "Kelas", nilai }`, jadi tombol "Tarik dari Google Sheet" di CMS membaca baris yang sama dan melewati baris rubrik lain di tab bersama tanpa galat. Tempel link spreadsheet sekali per template di tab Tindak Lanjut CMS.
+- Teks indikator boleh sampai 170 karakter (batas keras, rubrik ABK 168). Hanya sampai 140 yang dijamin muat tanpa melihat isinya; di atas itu Uji teks terpanjang per template yang memutuskan, dan seed menjalankannya.
+
+Diuji pada PGlite dengan paket Ashfiya (2 sekolah, 4 rubrik, 67 siswa): keempat subfolder dua putaran, 67 murid dengan token tetap, 240 master disetujui, rata-rata kelas sama dengan paket.
+
 ## 7d. Tindak lanjut untuk semua indikator di draf yang sudah tertanam (2026-12-17)
 
 Template Telkom versi 2 memberi tindak lanjut ke setiap indikator yang sudah dinilai: panduan penguatan untuk Belum dan Kadang Muncul, praktik baik untuk Sering dan Konsisten Muncul (panduan admin bagian 7). Draf November 2026 yang ditanam dengan versi 1 hanya menyimpan tindak lanjut perlu perhatian per siswa. Daftar itu dihitung saat penarikan, jadi drafnya wajib ditarik ulang.
