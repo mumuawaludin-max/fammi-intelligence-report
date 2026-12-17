@@ -11,6 +11,7 @@ const TITLES = {
   pengguna: { title: 'Pengguna & Peran', subtitle: () => 'Akun per sekolah, PascalCase enum · profiles_peran_check' },
   'kode-demo': { title: 'Kode Demo', subtitle: () => 'Akses demo halaman masuk · buat, pantau, dan cabut kode' },
   nir: { title: 'Rapor Karakter (NIR)', subtitle: () => 'New Intelligence Report · tarik data Superhuman, terbitkan rapor orang tua dan dashboard wali kelas' },
+  'ttd-rapor': { title: 'Tempel TTD Rapor', subtitle: () => 'Tempel tanda tangan wali kelas dan kepala sekolah ke PDF rapor yang sudah jadi' },
   'katalog-buku': { title: 'Katalog Buku', subtitle: () => 'Fammi Penerbit · unggah PDF dan sampul untuk fammi.id/buku' },
 };
 // Fallback untuk key layar yang belum terdaftar di TITLES -- layar baru yang lupa menambah

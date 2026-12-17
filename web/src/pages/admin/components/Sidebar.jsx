@@ -1,5 +1,5 @@
 import { useCms } from '../store/CmsStore';
-import { IconDash, IconCheck, IconUpload, IconSpark, IconSchool, IconUser, IconLogOut, IconKey, IconBook, IconRapor } from './icons';
+import { IconDash, IconCheck, IconUpload, IconSpark, IconSchool, IconUser, IconLogOut, IconKey, IconBook, IconRapor, IconTtd } from './icons';
 
 const NAV = [
   { key: 'dashboard', label: 'Dashboard', Icon: IconDash, badge: null },
@@ -23,6 +23,8 @@ const NAV = [
   { key: 'katalog-buku', label: 'Katalog Buku', Icon: IconBook, badge: null },
   // Rapor karakter dari Superhuman untuk orang tua dan wali kelas (modul nir, migration 20261216*).
   { key: 'nir', label: 'Rapor Karakter (NIR)', Icon: IconRapor, badge: null },
+  // Tempel gambar tanda tangan ke PDF rapor yang sudah jadi, di browser, tanpa disimpan.
+  { key: 'ttd-rapor', label: 'Tempel TTD Rapor', Icon: IconTtd, badge: null },
 ];
 
 export function Sidebar({ session, onLogout }) {

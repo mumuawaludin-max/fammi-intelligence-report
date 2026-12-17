@@ -58,6 +58,19 @@ export function kecerahanLatar(data) {
 }
 
 /**
+ * Gambar yang latarnya sudah bening (PNG hasil pindai aplikasi tanda tangan): lebih dari seperlima
+ * pikselnya bening. Gambar seperti ini tidak boleh dibersihkan lagi, karena median kecerahan
+ * pikselnya jatuh di tinta, bukan di kertas, sehingga tinta ikut terhapus.
+ * @param {Uint8ClampedArray} data RGBA
+ */
+export function sudahBening(data) {
+  let bening = 0;
+  const n = data.length / 4;
+  for (let i = 3; i < data.length; i += 4) if (data[i] <= ALFA_BENING) bening++;
+  return n > 0 && bening / n > 0.2;
+}
+
+/**
  * Jadikan latar bening, di tempat. Piksel secerah kertas jadi bening, tinta tetap pekat, dan tepi
  * tinta memudar halus supaya tidak bergerigi.
  * @param {Uint8ClampedArray} data RGBA
@@ -161,7 +174,7 @@ export async function siapkanTtd(berkas) {
   k1.drawImage(sumber, 0, 0, kerja.lebar, kerja.tinggi);
   sumber.close?.();
   const citra = k1.getImageData(0, 0, kerja.lebar, kerja.tinggi);
-  latarJadiBening(citra.data);
+  if (!sudahBening(citra.data)) latarJadiBening(citra.data);
   const isi = kotakIsi(citra.data, kerja.lebar, kerja.tinggi);
   // Tinta yang terlalu kecil (debu, titik) bukan tanda tangan.
   if (!isi || isi.w * isi.h < 64) return { ok: false, kode: "kosong" };
