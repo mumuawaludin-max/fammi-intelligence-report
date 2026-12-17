@@ -511,6 +511,22 @@ Seluruh urutan sudah diuji pada Postgres 17 (PGlite) dengan replika minimal Supa
 
 **Gelar dan nama yang berubah.** Gelar wali kelas dan kepala sekolah adalah pilihan per sekolah (pemilik produk 2026-12-17: ada sekolah yang perlu gelar). Seed mempertahankan gelar; `-- --tanpa-gelar` membuang bagian sesudah koma dan gelar depan seperti "Hj.", lalu mencatat `tanpa_gelar` di isian bawaan sekolah. Di CMS pilihannya tombol "Gelar di nama" (Tampilkan gelar / Hapus gelar) di tab Sekolah dan di langkah Kelengkapan saat menarik periode; pilihan yang disimpan di tab Sekolah ikut dipakai saat sheet wali kelas berikutnya dibaca. Bila draf sudah tertanam lalu nama perlu diubah, perbarui sheet kelengkapan di bundle, buat ulang seed, dan jalankan `05-perbarui-nama-draf.sql` saja: berkas itu menyunting nama di `nir_kelas`, data siswa, `nir_periode`, `nir_periode_admin`, dan isian bawaan sekolah, tanpa menyentuh murid, nilai, atau token, dan menolak periode yang sudah terbit.
 
+## 7c. Seed dari paket data sekolah lain (rubrik sendiri)
+
+Untuk sekolah yang datanya datang sebagai paket olahan tim konten (`laporan_karakter.json`, folder `csv/` satu berkas per kelas, folder `tindak_lanjut/` satu CSV per kelompok rubrik), bukan bundle SMA Telkom Bandung. Satu kelompok rubrik menjadi satu template (`<kode akun>-<id rubrik>`, diturunkan dari template Telkom: skala, aturan, tampilan, pesan WhatsApp sama; instrumen, kolom CSV, dan jenjang milik paket) dan satu periode berkode akhiran (panduan admin bagian 3a).
+
+1. Taruh paket di `web/nir-data-lokal/<folder>/` (gitignored, berisi nama siswa), lalu di folder `web`:
+
+   ```
+   npm run nir:seed-paket -- --paket nir-data-lokal/<folder> --kode-akun <kode>
+   ```
+
+   Pilihan: `--kode-bulan TTTT-BB` bila label periode paket tidak terbaca, `--tanpa-gelar`, `--batas-kb`. Skrip menolak jalan bila aturan paket (ambang 80, tercapai 0,75, tiga perlu perhatian di PDF, label kategori) berbeda dari template dasar, bila satu saja angka siswa hasil mesin berbeda dari angka paket, bila master tindak lanjut tidak lengkap, atau bila Uji teks terpanjang gagal.
+2. Keluaran di `<folder>/seed/`: satu subfolder per rubrik berisi `01` sampai `04` seperti 7b, plus `00-BACA.txt`. Jalankan semua subfolder berurutan sampai `04-tutup-draf.sql` SEBELUM menerbitkan periode mana pun. `01` subfolder pertama memasang template bawaan sekolah; `01` subfolder berikutnya hanya memasang templatenya sendiri. Isian bawaan sekolah memuat kelas semua rubrik.
+3. Terbitkan tiap periode di CMS seperti 7b langkah 5.
+
+Sudah diuji pada PGlite dengan paket PAUD dua rubrik: kedua subfolder dua putaran, dua periode Draf lengkap, penghalang terbit yang tersisa hanya `kelas_tanpa_akun`. Template hasil seed berjalur CSV; penarikan berikutnya lewat Superhuman butuh versi template baru dengan pemetaan kolom Superhuman (wizard, Usulkan otomatis).
+
 ## 8. Lembar catatan
 
 Isi setiap kali langkah V dijalankan. Jangan menulis nama siswa, token, PIN, alamat IP, atau nilai secret di sini.

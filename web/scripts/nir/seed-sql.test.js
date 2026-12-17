@@ -74,7 +74,11 @@ test("seed menolak master yang tidak lengkap atau jumlah tahapnya salah", () => 
 test("seed menolak kode akun dan kode periode yang tidak sah", () => {
   const b = bahan();
   assert.throws(() => susunSeed(b, { sekolahNama: "Sekolah Contoh", kodeAkun: "Telkom BDG" }), /Kode akun/);
-  assert.throws(() => susunSeed(b, { sekolahNama: "Sekolah Contoh", kode: "2026-11-01" }), /Kode periode/);
+  assert.throws(() => susunSeed(b, { sekolahNama: "Sekolah Contoh", kode: "2026-11-TKB" }), /Kode periode/);
+  assert.throws(() => susunSeed(b, { sekolahNama: "Sekolah Contoh", kode: "2026-1" }), /Kode periode/);
+  // Akhiran sah (sekolah dua rubrik); tanggal acuan tetap awal bulan.
+  const berakhiran = susunSeed(b, { sekolahNama: "Sekolah Contoh", kode: "2026-11-tkb" });
+  assert.match(berakhiran[1].isi, /'2026-11-tkb', '2026-11-01'::date/);
 });
 
 test("literal SQL memilih tanda dollar yang tidak ada di isi", () => {
