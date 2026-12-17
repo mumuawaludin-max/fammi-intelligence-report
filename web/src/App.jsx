@@ -34,6 +34,8 @@ const RaporYayasanApp = lazy(() => import("./pages/assaadah/RaporYayasanApp"));
 // terikat ke kelas nir supaya pustaka PDF/QR tidak ikut ke shell lain.
 const NirWalasApp = lazy(() => import("./pages/nir/walas/NirWalasApp.jsx"));
 const NirKepsekApp = lazy(() => import("./pages/nir/kepsek/NirKepsekApp.jsx"));
+// Akun sekolah Tempel TTD Rapor (peran OperatorTtd, migration 20261217130000).
+const TtdSekolahApp = lazy(() => import("./pages/ttd/TtdSekolahApp.jsx"));
 
 function periodeLabel(periodeId) {
   if (!periodeId) return "";
@@ -281,6 +283,16 @@ export default function App() {
   // dibalik.
   if (session.peran === "Pegawai") {
     return tampil(<WaPegawaiPage session={session} onLogout={handleLogout} />);
+  }
+
+  // Akun sekolah Tempel TTD Rapor: hanya alat tempel tanda tangan di browser. Akun ini tanpa
+  // school_id dan cakupan, jadi tidak membaca data sekolah apa pun.
+  if (session.peran === "OperatorTtd") {
+    return tampil(
+      <Suspense fallback={null}>
+        <TtdSekolahApp session={session} onLogout={handleLogout} />
+      </Suspense>,
+    );
   }
 
   // Wali kelas yang diikat ke kelas New Intelligence Report masuk shell dashboard nir secara

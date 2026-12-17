@@ -22,6 +22,7 @@ import { Sekolah } from './screens/Sekolah';
 import { Pengguna } from './screens/Pengguna';
 import { SinkronYpt } from './screens/SinkronYpt';
 import { KodeDemo } from './screens/KodeDemo';
+import { supabase } from '../../lib/supabase';
 import { KatalogBuku } from './screens/KatalogBuku';
 // Rapor Karakter (NIR) dimuat saat menunya dibuka, supaya layar CMS lain tidak ikut mengunduhnya.
 const NirCms = lazy(() => import('./screens/nir/NirCms.jsx'));
@@ -43,7 +44,7 @@ function Screen({ name }) {
     case 'kode-demo': return <KodeDemo />;
     case 'katalog-buku': return <KatalogBuku />;
     case 'nir': return <Suspense fallback={null}><NirCms /></Suspense>;
-    case 'ttd-rapor': return <Suspense fallback={null}><TtdRapor /></Suspense>;
+    case 'ttd-rapor': return <Suspense fallback={null}><TtdRapor klienAkun={supabase} /></Suspense>;
     default: return <Dashboard />;
   }
 }

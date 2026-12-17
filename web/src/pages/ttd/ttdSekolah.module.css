@@ -1,0 +1,28 @@
+/* Shell akun sekolah Tempel TTD Rapor. Token FIR biasa; alatnya sendiri memakai gaya Admin CMS. */
+.akar { min-height: 100vh; background: var(--bg); }
+.bilah {
+  position: sticky; top: 0; z-index: 5;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 12px 28px; background: var(--surface); box-shadow: 0 1px 0 var(--line);
+}
+.merek { display: inline-flex; align-items: center; gap: 8px; flex: none; }
+.merek img { border-radius: 8px; }
+.merekNama { font-size: 16px; font-weight: 600; color: var(--ink); }
+.kanan { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.sekolah {
+  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: 14px; font-weight: 500; color: var(--ink-2);
+}
+.keluar.keluar {
+  display: inline-flex; align-items: center; gap: 6px; flex: none; height: 36px; padding: 0 14px;
+  border: 0; border-radius: 99px; background: var(--surface-soft); color: var(--ink-2);
+  font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.keluar.keluar:hover { background: var(--purple-050); color: var(--purple-700); }
+.keluar.keluar:focus-visible { outline: 2px solid var(--purple-600); outline-offset: 2px; }
+.isi { padding: 28px; max-width: 1440px; margin: 0 auto; }
+@media screen and (max-width: 640px) {
+  .bilah { padding: 10px 16px; }
+  .isi { padding: 16px; }
+  .sekolah { display: none; }
+}
