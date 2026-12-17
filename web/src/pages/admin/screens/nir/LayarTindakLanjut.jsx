@@ -14,7 +14,7 @@ import { useSekolah } from "./useSekolah.js";
 import { muatMaster, muatTemplate, pastikan } from "./data.js";
 import { masterPerluDitulis, periksaTulisan, pesanGalatNir, potong } from "./alat.js";
 import { bukaBukuKerja, pilihSheet } from "./xlsx.js";
-import { ambilSheetGoogle, daftarPerubahan, idSheetDariTautan, muatSumberSheet, simpanSumberSheet, tautanDariIdSheet } from "./sheetGoogle.js";
+import { ambilSheetGoogle, daftarPerubahan, idSheetDariTautan, muatSumberSheet, simpanSumberSheet, tabSheetGoogle, tautanDariIdSheet } from "./sheetGoogle.js";
 import { Chip, ChipStatus, DaftarIsu, Isian, Kartu, Kosong, Pesan, PilihBidang, Stat, Unggah } from "./ui.jsx";
 import c from "./nirCms.module.css";
 
@@ -120,30 +120,41 @@ export default function LayarTindakLanjut() {
     if (acuan?.sumber?.tindak_lanjut?.jalur !== "xlsx") return beriTahu("Template ini mengisi tindak lanjut lewat CMS, bukan Excel.", "bahaya");
     try {
       const bk = await bukaBukuKerja(buffer);
-      const nama = pilihSheet(bk.sheet, acuan.sumber.tindak_lanjut.sheet);
-      const { baris, galat } = bacaMasterTindakLanjut(bk.baris(nama) ?? [], acuan);
-      setGalatSheet(galat);
-      await tulisMaster(baris, "xlsx", `${asal} ${nama}`);
+      await bacaTab(bk, pilihSheet(bk.sheet, acuan.sumber.tindak_lanjut.sheet), asal);
     } catch (e) {
       beriTahu(pesanGalatNir(e), "bahaya");
     }
   }
 
-  // Tombol Tarik dari Google Sheet: unduh lewat Edge Function, simpan link-nya, lalu baca dengan
-  // jalur Excel yang sama (dialog konfirmasi tetap muncul sebelum apa pun ditulis).
+  async function bacaTab(bk, nama, asal) {
+    const { baris, galat } = bacaMasterTindakLanjut(bk.baris(nama) ?? [], acuan);
+    setGalatSheet(galat);
+    await tulisMaster(baris, "xlsx", `${asal} ${nama}`);
+  }
+
+  // Tombol Tarik dari Google Sheet: unduh lewat Edge Function, pastikan tab milik template ada,
+  // simpan link-nya, lalu baca dengan jalur Excel yang sama (dialog konfirmasi tetap muncul
+  // sebelum apa pun ditulis). Tab yang tidak ada menghentikan tarikan, tanpa cadangan tab pertama.
   async function tarikSheet() {
+    if (acuan?.sumber?.tindak_lanjut?.jalur !== "xlsx") return beriTahu("Template ini mengisi tindak lanjut lewat CMS, bukan Excel.", "bahaya");
     const id = idSheetDariTautan(tautan);
     if (!id) return beriTahu("Link Google Sheet tidak dikenali. Salin dari bilah alamat browser saat spreadsheet terbuka.", "bahaya");
     setSibuk("tarik");
     try {
       const buffer = await ambilSheetGoogle(klien, id);
+      const bk = await bukaBukuKerja(buffer);
+      const tab = tabSheetGoogle(bk.sheet, acuan.sumber.tindak_lanjut.sheet);
+      if (tab.galat) {
+        setGalatSheet([]);
+        return beriTahu(tab.galat, "bahaya");
+      }
       try {
         await simpanSumberSheet(klien, kode, cakupan, id, true);
         setSumberSheet({ sheet_id: id, ditarik_pada: new Date().toISOString() });
       } catch {
         beriTahu("Link tidak tersimpan; isi tetap dibaca.", "info");
       }
-      await unggahExcel(buffer, "Google Sheet, sheet");
+      await bacaTab(bk, tab.nama, "Google Sheet, sheet");
     } catch (e) {
       beriTahu(e?.message || pesanGalatNir(e), "bahaya");
     } finally {
