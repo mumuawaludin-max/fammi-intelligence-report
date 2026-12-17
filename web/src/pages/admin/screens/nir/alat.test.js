@@ -7,11 +7,43 @@ import {
   periksaTulisan, pesanGalatNir, potong, registriIdentitas, rencanaAkunWalas, ringkasDataset, slugUsername,
   tanggalAcuanDariKode, templateVersiBaru, terapkanSidik, usernameDasar, usulanPeriode,
   sinonimKeTeks, teksKeSinonim,
+  kunciTemplate, penghalangTemplatePeriode, pilihanTemplatePeriode, templateAwalPeriode,
   labelDariKode, penghalangLabelPeriode, peringatanLabelPeriode, penghalangSidikAcuan, SHA256_LARIK_KOSONG, kolomSetupKosong, namaPeriode, setel,
 } from "./alat.js";
 import { PERINGATAN_RAHASIA, namaBerkasPin, susunBukuKerjaPin } from "./eksporPin.js";
 
 const SEKOLAH = "SCH-UJI";
+
+test("template per periode: urutan pilihan, template awal, kode bentrok", () => {
+  const daftarTemplate = [
+    { kode: "sek-tkb", versi: 1, status: "aktif" },
+    { kode: "sek-kbtka", versi: 1, status: "arsip" },
+    { kode: "sek-kbtka", versi: 2, status: "aktif" },
+    { kode: "lain", versi: 3, status: "aktif" },
+    { kode: "draf", versi: 1, status: "draf" },
+  ];
+  const nirSekolah = { template_kode: "sek-kbtka", template_versi: 2 };
+  const daftarPeriode = [
+    { kode: "2026-10-tkb", label: "Oktober 2026 TK B", template_kode: "sek-tkb", template_versi: 1 },
+    { kode: "2026-11", label: "November 2026", template_kode: "sek-kbtka", template_versi: 1 },
+  ];
+  const pilihan = pilihanTemplatePeriode({ daftarTemplate, nirSekolah, daftarPeriode });
+  assert.deepEqual(pilihan.map((x) => x.kunci), ["sek-kbtka@2", "sek-tkb@1", "lain@3"], "bawaan, pernah dipakai, sisanya; hanya aktif");
+  assert.equal(pilihan[0].bawaan, true);
+  assert.equal(pilihan[1].pernah, true);
+  assert.equal(kunciTemplate({ template_kode: "a", template_versi: "2" }), "a@2");
+
+  assert.equal(templateAwalPeriode(pilihan, null), "sek-kbtka@2", "periode baru: bawaan sekolah");
+  assert.equal(templateAwalPeriode(pilihan, daftarPeriode[0]), "sek-tkb@1", "tarik ulang: template periodenya");
+  assert.equal(templateAwalPeriode(pilihan, daftarPeriode[1]), "sek-kbtka@2", "versi lama diarsip: versi aktif kode yang sama");
+  assert.equal(templateAwalPeriode([], null), null);
+
+  const tkb = daftarTemplate[0];
+  assert.match(penghalangTemplatePeriode({ kode: "2026-11", template: tkb, daftar: daftarPeriode }), /2026-11-b/);
+  assert.equal(penghalangTemplatePeriode({ kode: "2026-11-tkb", template: tkb, daftar: daftarPeriode }), null);
+  assert.equal(penghalangTemplatePeriode({ kode: "2026-11", template: daftarTemplate[2], daftar: daftarPeriode }), null, "versi lain template yang sama boleh");
+  assert.equal(penghalangTemplatePeriode({ kode: "2026-11", template: null, daftar: daftarPeriode }), null);
+});
 
 test("slug username: diakritik, gelar, batas 24", () => {
   assert.equal(slugUsername("Dédé Rahmawati"), "dede-rahmawati");

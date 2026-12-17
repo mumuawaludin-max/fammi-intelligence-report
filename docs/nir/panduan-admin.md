@@ -25,8 +25,8 @@ Dikerjakan tiap bulan sesudah wali kelas selesai menilai di Superhuman.
 
 1. Pastikan sekolah sudah menutup penilaian bulan itu di Superhuman. Penarikan sebelum itu menghasilkan banyak "Belum Dinilai".
 2. Bila sekolah mengirim Excel tindak lanjut yang diperbarui, unggah dulu di tab Tindak Lanjut (bagian 7). Kunci yang teksnya berubah menjadi versi baru dan langsung disetujui.
-3. Tab Penarikan Periode, pilih sekolah, tekan Tarik periode baru. Tombol ini mati bila versi template sekolah belum aktif.
-4. **Sumber.** Superhuman: pilih folder, lalu dokumen tiap jenjang bulan itu; periksa jenjang yang terbaca dari judul dokumen. CSV (cadangan): unggah satu berkas per jenjang, lalu Baca berkas.
+3. Tab Penarikan Periode, pilih sekolah, tekan Tarik periode baru. Tombol ini mati bila belum ada satu pun template aktif.
+4. **Sumber.** Bila ada lebih dari satu template aktif, pilih Template; bawaannya template sekolah dari tab Sekolah (sekolah dengan dua rubrik, lihat bagian 3a). Superhuman: pilih folder, lalu dokumen tiap jenjang bulan itu; periksa jenjang yang terbaca dari judul dokumen. CSV (cadangan): unggah satu berkas per jenjang, lalu Baca berkas.
 5. **Kelengkapan.** Unggah Excel kelengkapan bulan itu, atau pakai isian bawaan sekolah. Isi Label periode (mis. "Desember 2026"); label yang sama dengan periode lain ditolak. Periksa kota, tanggal tanda tangan, kepala sekolah, dan wali kelas tiap kelas. "Simpan sebagai bawaan sekolah" menyimpan isian ini untuk bulan berikutnya. Tekan Bangun dan validasi.
 6. **Validasi.** Galat harus nol. Baca peringatan:
    - "Formula di Superhuman berubah": terbit akan diblokir. Jangan diakali. Tanyakan ke sekolah apa yang diubah, lalu ikuti bagian 4.
@@ -55,6 +55,17 @@ Dipakai bila sekolah baru memakai instrumen, rumus, dan struktur dokumen Superhu
    - Bila sekolah memakai master yang sama, tidak perlu unggah apa pun asalkan master itu tersimpan di cakupan "Umum". Master yang tersimpan sebagai "Khusus SMA Telkom Bandung" TIDAK berlaku untuk sekolah lain.
 7. Jalankan V5 runbook untuk sekolah ini (wajib tiap sekolah sebelum terbit pertama), lalu penarikan pertama seperti bagian 2. Pada periode pertama semua siswa masuk "Baru".
 
+## 3a. Sekolah dengan lebih dari satu rubrik
+
+Contoh: PAUD dengan rubrik KB dan TK A di satu dokumen Superhuman, dan rubrik TK B di dokumen lain dengan jumlah indikator berbeda. Satu template hanya memuat satu daftar indikator, jadi tiap rubrik punya template sendiri dan ditarik sebagai periode sendiri. Template ditetapkan per periode; template di tab Sekolah hanya bawaan yang terpilih saat penarikan dibuka.
+
+1. Buat satu template per rubrik (bagian 4), mis. kode `pauda-kbtka` dan `pauda-tkb`, lalu aktifkan keduanya. Di tab Sekolah pilih salah satunya sebagai bawaan.
+2. Unggah master tindak lanjut per template di tab Tindak Lanjut, cakupan "Umum" (template itu memang khusus sekolah ini).
+3. Tiap bulan, tarik dua periode. Di langkah Sumber pilih Template, lalu beri kode berakhiran dan label yang berbeda, mis. `2026-11-kbtka` "November 2026 KB dan TK A" dan `2026-11-tkb` "November 2026 TK B". Kode yang sudah dipakai template lain ditolak, karena menyimpan draf berkode sama menimpa periode itu.
+4. Saat menarik satu rubrik, siswa rubrik lain muncul di kelompok "Hilang" pada langkah Identitas. Itu wajar dan tidak mengubah tautan mereka.
+5. "Simpan sebagai bawaan sekolah" di langkah Kelengkapan menyimpan semua kelas di tabel, termasuk kelas rubrik lain yang tertulis "tanpa siswa, diabaikan", jadi wali kelas rubrik lain tidak terhapus.
+6. Wali kelas yang memegang kelas di kedua rubrik memakai satu akun. Dashboard-nya menampilkan kedua periode; wali kelas lain hanya melihat periode yang memuat kelasnya. Orang tua hanya melihat periode yang memuat anaknya.
+
 ## 4. Membuat template baru
 
 ### 4.1 Kapan template baru dibutuhkan
@@ -78,7 +89,7 @@ Template menyimpan aturan hitung sebagai parameter, jadi yang perlu dipastikan s
 2. **Nilai karakter.** Kolom per karakter (Telkom: `TOTAL Kx PERSEN`) dan apakah rumusnya menyaring baris lewat nama siswa (dua siswa bernama sama dalam satu dokumen akan bercampur nilainya).
 3. **Skala.** Daftar tingkat, nilai tiap tingkat, teks yang tertulis di sel (label sumber), mana yang tercapai, mana yang perlu perhatian.
 4. **Sel kosong.** Apakah sel kosong berarti belum dinilai, dan apakah belum dinilai dihitung nol di rata-rata (Telkom: nol) atau dikeluarkan.
-5. **Karakter dan indikator.** Tabel Setup mana yang memuat karakter dan rubrik, dan urutannya. Batas mesin: 1 sampai 8 karakter, 1 sampai 10 indikator per karakter, total paling banyak 40, nama karakter paling panjang 40 huruf, teks indikator 120 huruf.
+5. **Karakter dan indikator.** Tabel Setup mana yang memuat karakter dan rubrik, dan urutannya. Batas mesin: 1 sampai 8 karakter, 1 sampai 10 indikator per karakter, total paling banyak 40, nama karakter paling panjang 40 huruf, teks indikator 140 huruf.
 6. **Jenjang dan kelas.** Dari mana jenjang dibaca (judul dokumen, nama berkas, atau awal label kelas), bentuk tulisan kelas di data dan di sheet kelengkapan, dan singkatan yang berbeda antara keduanya (Telkom: `MIGO` di data, `MIGEO` di kelengkapan).
 7. **Tabel acuan.** Tabel lain yang dibaca rumus nilai (Telkom: Nilai Karakter, Kode Penilaian Approval Guru). Perubahan isinya mengubah nilai tanpa mengubah rumus kolom.
 8. **Tindak lanjut.** Sheet dan judul kolom indikator, kategori, dan tahap di Excel sekolah; jumlah tahap; awalan tahap yang harus dibuang ("Tahap 1:"); apakah indikator dicocokkan lewat teks persis atau kode.

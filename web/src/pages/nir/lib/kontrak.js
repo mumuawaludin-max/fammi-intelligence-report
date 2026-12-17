@@ -57,7 +57,10 @@ export const BATAS = Object.freeze({
   tingkat_bernilai: { min: 2, maks: 6 },
   jumlah_tahap: { min: 1, maks: 5 },
   panjang_nama_karakter: 40,
-  panjang_teks_indikator: 120,
+  // 140 sejak 2026-12-17: rubrik PAUD memuat indikator 131 karakter. Kalimat biasa sepanjang 140
+  // tetap muat di PDF untuk 6 sampai 8 karakter (uji di pdf/gambarPdf.test.js); teks huruf lebar
+  // sepanjang itu bisa luber, jadi "Uji teks terpanjang" per template tetap gerbangnya.
+  panjang_teks_indikator: 140,
   panjang_label_tingkat: 20,
   panjang_keterangan_tingkat: 40,
   panjang_nama_siswa: 60,

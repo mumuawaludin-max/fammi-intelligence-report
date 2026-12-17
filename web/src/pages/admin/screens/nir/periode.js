@@ -73,6 +73,16 @@ export function rapikanKelengkapan(k, template) {
   };
 }
 
+/**
+ * Kelas yang disimpan sebagai isian bawaan sekolah: semua kelas di formulir, TERMASUK yang tidak
+ * punya siswa di penarikan ini. Sekolah dengan dua rubrik menarik kelasnya bergantian (mis. KB dan
+ * TK A di satu periode, TK B di periode lain); tanpa ini menyimpan bawaan dari satu rubrik menghapus
+ * wali kelas rubrik lainnya. Kelas tanpa label dan tanpa kunci tetap dibuang.
+ */
+export function kelasUntukBawaan(form, template) {
+  return rapikanKelengkapan({ periode: form.periode, kelas: form.kelas }, template).kelas;
+}
+
 /** Galat formulir kelengkapan sebelum lanjut (batas panjang mengikuti nir_mulai_draf). */
 export function galatKelengkapan(k) {
   const g = [];

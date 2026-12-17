@@ -10,7 +10,7 @@ import { pastikan } from "./data.js";
 import { penghalangLabelPeriode, peringatanLabelPeriode, pesanGalatNir } from "./alat.js";
 import { templateUntukKelengkapan } from "./pemetaan.js";
 import { bukaBukuKerja, pilihSheet } from "./xlsx.js";
-import { gabungKelas, galatKelengkapan, kelasDiData, kelengkapanBawaan, rapikanKelengkapan } from "./periode.js";
+import { gabungKelas, galatKelengkapan, kelasDiData, kelasUntukBawaan, kelengkapanBawaan, rapikanKelengkapan } from "./periode.js";
 import { buangGelar, gabungSimpanan, kembalikanGelar } from "./gelar.js";
 import { Chip, DaftarIsu, Isian, Kartu, Pesan, PilihanGelar, Unggah } from "./ui.jsx";
 import c from "./nirCms.module.css";
@@ -86,7 +86,7 @@ export default function PeriodeKelengkapan({ template, sekolah, alur, daftarPeri
       await pastikan(klien.from("nir_sekolah").update({
         kelengkapan_bawaan: {
           periode: { tempat: rapi.periode.tempat, tanggal: rapi.periode.tanggal, kepala_sekolah: rapi.periode.kepala_sekolah },
-          kelas: rapi.kelas,
+          kelas: kelasUntukBawaan(form, template),
           ...(tanpaGelar ? { tanpa_gelar: true } : {}),
         },
       }).eq("school_id", sekolah.id));
