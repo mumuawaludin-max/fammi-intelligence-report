@@ -833,7 +833,9 @@ begin
   where p.id = p_periode;
 
   -- CASE, bukan OR: Postgres tidak menjamin urutan evaluasi OR, jadi cast bisa jalan lebih dulu.
-  if case when jsonb_typeof(v_tl -> 'aktif') = 'boolean' then (v_tl ->> 'aktif')::boolean else true end then
+  -- CASE di dalam IF wajib dikurung: PL/pgSQL membaca syarat IF sampai THEN pertama di luar
+  -- kurung, jadi THEN milik CASE akan memotong syaratnya (syntax error at end of input).
+  if (case when jsonb_typeof(v_tl -> 'aktif') = 'boolean' then (v_tl ->> 'aktif')::boolean else true end) then
     v_jumlah_tahap := case when jsonb_typeof(v_tl -> 'jumlah_tahap') = 'number'
                            then (v_tl ->> 'jumlah_tahap')::numeric::int end;
 
@@ -866,8 +868,8 @@ begin
     left join master m on m.indikator = d.indikator and m.kategori = d.kategori;
 
     if v_belum is not null
-       and case when jsonb_typeof(v_tl -> 'wajib_disetujui') = 'boolean'
-                then (v_tl ->> 'wajib_disetujui')::boolean else true end then
+       and (case when jsonb_typeof(v_tl -> 'wajib_disetujui') = 'boolean'
+                 then (v_tl ->> 'wajib_disetujui')::boolean else true end) then
       v_hasil := v_hasil || jsonb_build_array(jsonb_build_object('kode', 'tindak_lanjut_belum_disetujui', 'rincian', v_belum));
     end if;
     if v_salah is not null then

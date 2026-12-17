@@ -21,7 +21,7 @@ Token contoh di runbook ini, `AAAAAAAAAAAAAAAAAAAAAA` (22 huruf A), bentuknya sa
 | 4b. V3b sisipan hosting di `/r/` | sesudah rilis frontend pertama, setiap rilis yang mengubah `web/index.html`, dan setiap kali pengaturan CDN, analytics, atau optimasi di panel Hostinger atau Vercel diubah | jangan bagikan tautan rapor apa pun |
 | 5. V4 header IP | sekali sesudah langkah 1 dan 4, ulangi bila Supabase memindahkan proyek atau mengganti gateway | catat, bawa ke pemilik produk; tautan sah tetap jalan |
 | 6. V5 akun wali kelas dan batas login (RA2) | sebelum terbit pertama TIAP sekolah (wajib untuk SMA Telkom Bandung); V5.4 diulang setiap kali pengaturan Authentication di Dashboard diubah | jangan terbitkan sekolah itu |
-| 7. Setup pertama SMA Telkom Bandung | sesudah langkah 1 sampai 5; langkah 6 di tengahnya, tepat sebelum Terbitkan | berhenti di langkah yang gagal, baca pesannya di layar |
+| 7. Setup pertama SMA Telkom Bandung (CMS, atau SQL seed di 7b) | sesudah langkah 1 sampai 5; langkah 6 di tengahnya, tepat sebelum Terbitkan | berhenti di langkah yang gagal, baca pesannya di layar |
 | 8. Lembar catatan | setiap langkah V | |
 | 9. Pembatalan | hanya bila ada insiden atau modul ditarik | |
 
@@ -47,6 +47,8 @@ select
 ```
 
 Bila `tabel` kurang dari 13, berkas 1 belum selesai. Bila `fungsi` kurang dari 35, berkas 3 belum dijalankan atau berhenti di tengah. Bila `kunci_hmac` 0, berkas 1 tidak sampai ke bagian kunci HMAC (pgcrypto belum terpasang di skema `extensions`). Dalam semua kasus itu jalankan ulang ketiga berkas dari awal, berurutan.
+
+Berkas `20261216120000_nir_fungsi.sql` versi sebelum 2026-12-17 gagal di langkah 4 dengan `syntax error at end of input`: dua syarat IF di `nir_penghalang_terbit` memuat CASE tanpa kurung, dan PL/pgSQL memotong syarat itu di THEN milik CASE. Bila galat itu sempat muncul, ambil berkas terbaru dari master dan jalankan ulang berkas 3 saja; berkas 1 dan 2 tidak perlu diulang. Uji `scripts/nir/migration.test.js` sekarang menolak pola itu.
 
 Ketiganya aman diulang: setiap objek memakai `if not exists`, `create or replace`, atau `drop ... if exists` sebelum dibuat, dan kunci HMAC tidak ditimpa bila sudah ada. Bila sesi berhenti sesudah berkas 1, tabel tertutup untuk semua peran API sampai berkas 2 dan 3 dijalankan. Data modul lain tidak tersentuh; satu-satunya perubahan di luar tabel `nir_*` adalah nilai `'nir'` di check constraint `school_modules_modul_check`, yang dipasang ulang dari daftar modul yang sudah ada.
 
@@ -388,6 +390,8 @@ Cara membaca, hanya baris dengan `polcmd` `r` (select) atau `*` (semua) dan pera
 
 **Bila ada baris bahaya: jangan terbitkan sekolah itu.** Catat tabel, policy, dan saringannya, lalu bawa ke pemilik produk. Perbaikannya mengubah policy modul lain lewat migration terpisah, di luar cakupan modul `nir`.
 
+**Temuan produksi 2026-12-17 dan perbaikannya.** Di produksi `karakter_summary_baca` (`sekolah_id = my_school_id() and status = 'disetujui'`) dan `mi_input_baca` (`sekolah_id = my_school_id()`) hanya menyaring sekolah. Di sekolah yang juga memakai modul Karakter, baris `karakter_summary` tingkat kelas memuat nama siswa (`top5_siswa_terendah` dan sejenisnya) serta kutipan pernyataan orang tua dan siswa. Migration `20261217100000_nir_tutup_baca_modul_lain.sql` menambahkan pengecualian ke kedua policy itu: akun WaliKelas yang SEMUA cakupannya berawalan `nir:` (akun yang dibuat CMS saat Terbitkan) tidak membaca kedua tabel. Akun WaliKelas modul lain, termasuk yang dipakai ulang lewat D4, tidak berubah. Jalankan migration itu sebelum Terbitkan pertama, lalu ulangi V5.2: saringan kedua policy harus diakhiri `NOT ( SELECT nir_akun_rapor_saja() ...)`. Bila V5.2 di sekolah lain menemukan tabel ketiga yang bahaya, tambahkan pengecualian yang sama lewat migration baru.
+
 **V5.3 Tanda `modulLain` di layar Terbitkan CMS.** Di tabel "Akun wali kelas", chip "akun dipakai modul lain, akan masuk tampilan Rapor Karakter" muncul bila username wali kelas sudah ada sebagai WaliKelas sekolah ini, akun itu tidak dibuat di layar ini, dan cakupannya tidak memuat nilai berawalan `nir:`. Artinya akun itu dipakai modul lain sebelum `nir`. Sesudah diikat:
 
 1. Saat masuk, `App.jsx` membawa akun itu ke dashboard Rapor Karakter secara eksklusif (`session.nir.walas`); tampilan modul lamanya tidak lagi terbuka dari akun itu.
@@ -411,7 +415,7 @@ Di lembar catatan tulis nilai yang terbaca, status CAPTCHA, dan rujukan "D7 / R2
 
 ## 7. Setup pertama SMA Telkom Bandung
 
-Semua langkah di bagian ini dikerjakan Admin Fammi di Admin CMS > Rapor Karakter (NIR), tanpa SQL. Tidak ada data Telkom yang terpasang otomatis oleh migration; template, master tindak lanjut, siswa, dan akun wali kelas tercipta dari langkah-langkah ini. Periode acuan: November 2026.
+Semua langkah di bagian ini dikerjakan Admin Fammi di Admin CMS > Rapor Karakter (NIR), tanpa SQL. Langkah 1 sampai 9 juga bisa diganti SQL seed (7b) bila bundle sekolah sudah ada di `web/nir-data-lokal/`; langkah 10 sampai 16 tetap di CMS. Tidak ada data Telkom yang terpasang otomatis oleh migration; template, master tindak lanjut, siswa, dan akun wali kelas tercipta dari langkah-langkah ini. Periode acuan: November 2026.
 
 **Prasyarat**
 
@@ -471,6 +475,26 @@ Semua langkah di bagian ini dikerjakan Admin Fammi di Admin CMS > Rapor Karakter
 
 Bila sekolah atau berkasnya belum siap, seluruh alur ini bisa dilatih tanpa database di dev server: `?preview=nir-cms&data=telkom&mulai=awal` (lihat `docs/nir-new-intelligence-report.md`).
 
+## 7b. Jalur cepat: SQL seed untuk setup pertama
+
+Menggantikan langkah 1 sampai 9 bagian 7 dengan berkas SQL yang ditempel di SQL Editor. Hasilnya sama dengan jalur CMS: modul aktif, template versi 1 aktif, pengaturan sekolah (kode akun `telkombdg`, isian bawaan periode, wali kelas per kelas), 32 kunci master tindak lanjut disetujui atas nama Admin Fammi, dan periode November 2026 berstatus Draf lengkap. Seed TIDAK membuat akun wali kelas dan TIDAK menerbitkan: PIN hanya boleh lahir di CMS dan tampil sekali di Excel unduhan, dan V5 dijalankan sebelum terbit.
+
+SQL memanggil fungsi yang sama dengan CMS (`nir_mulai_draf`, `nir_simpan_draf_batch`, `nir_tutup_draf`, `nir_setujui_tindak_lanjut`) atas nama satu akun Admin Fammi lewat `request.jwt.claims`, jadi pemeriksaan di database tetap berlaku. Seed hanya untuk periode pertama: semua berkas menolak jalan bila sekolah sudah punya periode terbit, karena periode berikutnya butuh pencocokan identitas murid di CMS.
+
+1. **Buat berkas.** Di folder `web`, dengan bundle di `web/nir-data-lokal/2_data_masukan`:
+
+   ```
+   npm run nir:seed-sql
+   ```
+
+   Skrip membangun dataset (angka harus sama dengan bagian 7 langkah 7: 1.099 siswa, 31 kelas, Terbaik 516, Perlu Perhatian 109, Belum Lengkap 7, PDF ditahan 1), menjalankan Uji teks terpanjang, lalu menulis `web/nir-data-lokal/seed/`: `01-setup.sql`, `02-draf-mulai.sql`, `03-siswa-1-dari-16.sql` sampai `16-dari-16` (masing-masing paling besar sekitar 250 KB, karena editor SQL Supabase menolak kueri sekitar 1 MB ke atas dengan pesan "Query is too large to be run via the SQL Editor"; perkecil lagi dengan `-- --batas-kb 200` bila perlu), `04-tutup-draf.sql`, dan `00-BACA.txt`. Folder itu gitignored dan BERISI NAMA SISWA: jangan di-commit, jangan dikirim lewat chat, hapus sesudah dipakai. Bila sekolah sudah memakai kode akun lain, tambahkan `-- --kode-akun <kode>`.
+2. **Jalankan `01-setup.sql`.** Satu berkas per query baru. Sekolah dicari dari nama "SMA Telkom Bandung" dan Admin Fammi dari satu-satunya akun berperan `AdminFammi`; bila galat meminta, isi `p_admin_username` atau `p_school_id` di baris atas berkas. Hasil yang diharapkan: `status_template` aktif, `modul_aktif` 1, `master_disetujui` 32, `master_menunggu` 0.
+3. **Unggah logo** bila kolom `ada_logo` false: Admin CMS > Rapor Karakter (NIR) > Sekolah. `02-draf-mulai.sql` menolak jalan tanpa logo.
+4. **Jalankan `02-draf-mulai.sql`, semua `03-siswa-*` berurutan, lalu `04-tutup-draf.sql`.** Hasil terakhir wajib sama dengan baris "Angka acuan" di berkas itu, dengan `draf_lengkap` true dan `kelas_dengan_wali_kelas` 31. Menjalankan ulang `02` memulai upaya simpan baru, jadi semua `03` dan `04` diulang sesudahnya. Setiap berkas aman diulang. Membuat ulang berkas dengan `npm run nir:seed-sql` memberi id murid baru, jadi sesudahnya mulai lagi dari `02`; murid dari upaya lama dibuang `nir_tutup_draf`.
+5. **Lanjutkan bagian 7 dari langkah 9**: di tab Penarikan Periode, periode November 2026 berstatus Draf dengan tombol Terbitkan. Periksa pratinjau beberapa siswa, jalankan V5 (langkah 10), lalu Terbitkan (langkah 11 sampai 16): CMS membuat akun wali kelas, Excel username dan PIN diunduh sekali, lalu Ikat akun dan terbitkan.
+
+Seluruh urutan sudah diuji pada Postgres 17 (PGlite) dengan replika minimal Supabase: ketiga migration, `01` tanpa logo (ditolak di `02`), semua berkas dua putaran, penghalang terbit yang tersisa hanya `kelas_tanpa_akun`, dan `nir_rapor_publik` menjawab `tidak_berlaku` untuk token murid yang periodenya masih Draf.
+
 ## 8. Lembar catatan
 
 Isi setiap kali langkah V dijalankan. Jangan menulis nama siswa, token, PIN, alamat IP, atau nilai secret di sini.
@@ -491,6 +515,7 @@ Isi setiap kali langkah V dijalankan. Jangan menulis nama siswa, token, PIN, ala
 | | | V5.1 sampai V5.3 | SMA Telkom Bandung | | |
 | | | V5.4 | produksi (batas masuk per IP, CAPTCHA; D7 / R2) | | |
 | | | 7 setup (langkah terakhir yang selesai) | SMA Telkom Bandung | | |
+| | | 7b seed (berkas terakhir yang selesai, angka acuan cocok?) | SMA Telkom Bandung | | |
 
 ## 9. Pembatalan
 
