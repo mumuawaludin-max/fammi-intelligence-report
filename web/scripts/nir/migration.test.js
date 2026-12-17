@@ -1084,3 +1084,43 @@ test("nir_mulai_draf: logo sekolah wajib sesudah saringan K26", () => {
   const wajib = badan.indexOf("raise exception 'nir:logo_wajib'");
   assert.ok(saring > 0 && wajib > saring);
 });
+
+test("CASE di dalam syarat IF/ELSIF selalu dikurung (PL/pgSQL memotong syarat di THEN pertama)", () => {
+  // PL/pgSQL membaca syarat IF sampai THEN pertama di luar kurung. CASE tanpa kurung di syarat itu
+  // membuat THEN milik CASE memotong syarat, dan pembuatan fungsi gagal dengan "syntax error at
+  // end of input" (terjadi di nir_penghalang_terbit, ditemukan saat menguji seed). CASE di WHERE
+  // atau di ruas kanan := tidak terkena, jadi hanya syarat IF/ELSIF yang diperiksa.
+  for (const b of berkasNir) {
+    const bersih = b.bersih.replace(/'(?:[^']|'')*'/g, "''");
+    const re = /^\s*(?:if|elsif)\b/gim;
+    let m;
+    while ((m = re.exec(bersih))) {
+      let kedalaman = 0;
+      const sisa = bersih.slice(m.index + m[0].length);
+      const token = /[()]|\b(?:case|then)\b/gi;
+      let t;
+      while ((t = token.exec(sisa))) {
+        const kata = t[0].toLowerCase();
+        if (kata === "(") kedalaman++;
+        else if (kata === ")") kedalaman--;
+        else if (kedalaman === 0 && kata === "then") break;
+        else if (kedalaman === 0 && kata === "case") {
+          assert.fail(`${b.nama}: CASE tanpa kurung di syarat IF: ${rapat(sisa.slice(0, 80))}`);
+        }
+      }
+    }
+  }
+});
+
+test("RA2: karakter_summary dan mi_input tertutup bagi akun wali kelas khusus Rapor Karakter", () => {
+  const sql = readFileSync(join(DIR_MIGRATION, "20261217100000_nir_tutup_baca_modul_lain.sql"), "utf8");
+  // Fungsi penanda: security definer, search_path kosong, akun dianggap khusus rapor hanya bila SEMUA cakupannya nir:.
+  assert.match(sql, /function public\.nir_akun_rapor_saja\(\)[\s\S]*?security definer set search_path = ''/);
+  assert.match(sql, /p\.peran = 'WaliKelas'/);
+  assert.match(sql, /not exists \(select 1 from unnest\(p\.cakupan\)[^)]*\) where c\.v is null or c\.v not like 'nir:%'\)/);
+  // Saringan lama di produksi tetap utuh; yang ditambahkan hanya pengecualian.
+  assert.match(sql, /alter policy karakter_summary_baca[\s\S]*?sekolah_id = public\.my_school_id\(\)\)[\s\S]*?status = 'disetujui'::text\)[\s\S]*?and not \(select public\.nir_akun_rapor_saja\(\)\)\);/);
+  assert.match(sql, /alter policy mi_input_baca[\s\S]*?sekolah_id = public\.my_school_id\(\)\)[\s\S]*?and not \(select public\.nir_akun_rapor_saja\(\)\)\);/);
+  const rollback = readFileSync(BERKAS_ROLLBACK, "utf8");
+  assert.ok(rollback.indexOf("alter policy karakter_summary_baca") < rollback.indexOf("drop function if exists public.nir_akun_rapor_saja()"));
+});

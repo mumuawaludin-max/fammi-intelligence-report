@@ -1,0 +1,480 @@
+// Menyusun SQL seed setup pertama SMA Telkom Bandung untuk SQL Editor Supabase (runbook 7b).
+//
+//   npm run nir:seed-sql                       (kode akun wali kelas bawaan: telkombdg)
+//   npm run nir:seed-sql -- --kode-akun abc12  (bila sekolah sudah memakai kode akun lain)
+//   npm run nir:seed-sql -- --batas-kb 200      (berkas siswa lebih kecil bila editor SQL menolak)
+//
+// Bahan: bundle lokal web/nir-data-lokal/2_data_masukan (sama dengan nir:hitung). Keluaran di
+// web/nir-data-lokal/seed/ (gitignored, berisi nama siswa): 01-setup.sql, 02-draf-mulai.sql,
+// 03-siswa-<n>-dari-<m>.sql, 04-tutup-draf.sql, dijalankan berurutan.
+//
+// Seed menggantikan langkah 1 sampai 9 runbook bagian 7 dan berhenti di periode Draf yang lengkap.
+// Akun wali kelas, PIN, pengikatan, dan Terbitkan tetap lewat CMS (tombol Terbitkan di daftar
+// periode): PIN acak 6 angka hanya muncul sekali di Excel unduhan CMS dan tidak pernah tertulis di
+// berkas SQL, dan V5 runbook dijalankan sebelum terbit.
+//
+// SQL memanggil fungsi database yang sama dengan CMS (nir_mulai_draf, nir_simpan_draf_batch,
+// nir_tutup_draf, nir_setujui_tindak_lanjut) atas nama satu akun Admin Fammi lewat
+// request.jwt.claims, jadi seluruh pemeriksaan di database tetap berlaku. Satu-satunya tulisan
+// langsung ke tabel adalah yang di CMS juga tulisan tabel lewat RLS: school_modules, nir_template,
+// nir_sekolah, dan baris baru nir_tindak_lanjut (berstatus menunggu, lalu disetujui lewat fungsi).
+
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { bangunDataset } from "../../src/pages/nir/lib/dataset.js";
+import { cocokkanIdentitas, terapkanKeputusan } from "../../src/pages/nir/lib/identitas.js";
+import { daftarIndikator, templateTampil, validasiTemplate } from "../../src/pages/nir/lib/template.js";
+import { siapkanTulis } from "../../src/pages/nir/lib/tulis.js";
+
+export const KODE_AKUN_BAWAAN = "telkombdg";
+export const KODE_PERIODE = "2026-11";
+export const LABEL_PERIODE = "November 2026";
+/** Batas ukuran satu berkas siswa. Editor SQL Supabase menolak kueri sekitar 1 MB ke atas ("Query is
+ * too large to be run via the SQL Editor"); 290 KB terbukti lolos. */
+export const BATAS_BERKAS = 250_000;
+/** Baris per panggilan nir_simpan_draf_batch (fungsi menerima 1 sampai 500). */
+const UKURAN_BATCH = 200;
+
+/** Literal teks SQL dengan dollar quoting bertanda unik, aman untuk teks berisi kutip. */
+export function literal(teks) {
+  let tag = "nir";
+  while (teks.includes(`$${tag}$`)) tag += "_";
+  return `$${tag}$${teks}$${tag}$`;
+}
+
+const json = (nilai) => `${literal(JSON.stringify(nilai))}::jsonb`;
+const teksSql = (s) => `'${String(s).replace(/'/g, "''")}'`;
+
+/**
+ * Bangun semua bahan seed dari sumber bundle. Melempar galat bila ada yang akan ditolak CMS:
+ * template tidak valid, dataset bergalat, antrean identitas tidak kosong, master tindak lanjut
+ * bergalat, jumlah tahap salah, atau kunci tindak lanjut terpakai yang tidak ada di master.
+ * @param {{ template: object, sumber: object, master: {baris: object[], galat: object[]},
+ *   galatKelengkapan?: object[], sekolahNama: string, label?: string, buatId?: () => string }} m
+ */
+export function siapkanSeed({ template, sumber, master, galatKelengkapan = [], sekolahNama, label = LABEL_PERIODE, buatId }) {
+  const vt = validasiTemplate(template);
+  if (vt.galat.length) throw new Error(`Template tidak valid: ${vt.galat.map((g) => g.kode).join(", ")}`);
+  if (galatKelengkapan.length) throw new Error(`Sheet kelengkapan bergalat: ${galatKelengkapan.map((g) => g.pesan ?? g.kode).join("; ")}`);
+  if (master.galat.length) throw new Error(`Master tindak lanjut bergalat: ${master.galat.map((g) => g.pesan ?? g.kode).join("; ")}`);
+
+  const kelengkapan = { ...sumber.kelengkapan, periode: { ...sumber.kelengkapan.periode, label } };
+  const dataset = bangunDataset({ ...sumber, kelengkapan }, template, { sekolah_nama: sekolahNama });
+  if (dataset.validasi.galat.length) {
+    throw new Error(`Dataset punya ${dataset.validasi.galat.length} galat: ${[...new Set(dataset.validasi.galat.map((g) => g.kode))].join(", ")}`);
+  }
+
+  // Periode pertama sekolah: registri kosong, jadi semua siswa menjadi murid baru.
+  const urutan = template.sumber?.jenjang?.urutan;
+  const cocok = cocokkanIdentitas(dataset.siswa, { ada_periode_terbit: false, murid: [], alias: [] },
+    { urutan_jenjang: Array.isArray(urutan) ? urutan : "alami" });
+  if (cocok.antrian.length) throw new Error(`${cocok.antrian.length} siswa perlu konfirmasi identitas; pakai CMS.`);
+  const keputusan = terapkanKeputusan(cocok, [], buatId);
+  const tulis = siapkanTulis(dataset, keputusan, { kelengkapan, ...(buatId ? { buatId } : {}) });
+  for (const s of tulis.siswa_periode) {
+    if (!s.data?.kelas_kunci) throw new Error("Baris siswa tanpa kelas_kunci di data.");
+  }
+
+  // Master: hanya kunci indikator x kategori perlu perhatian milik template (sama dengan CMS).
+  const kategori = (template.skala?.tingkat ?? []).filter((t) => t.perlu_perhatian);
+  const sah = new Set(daftarIndikator(template).flatMap((i) => kategori.map((t) => `${i.kode}|${t.kode}`)));
+  const tahap = template.tindak_lanjut?.jumlah_tahap ?? 1;
+  const masterSah = master.baris.filter((b) => sah.has(`${b.indikator}|${b.kategori}`))
+    .map((b) => ({ indikator: b.indikator, kategori: b.kategori, tahap: b.tahap }));
+  const tahapSalah = masterSah.filter((b) => b.tahap.length !== tahap);
+  if (tahapSalah.length) throw new Error(`${tahapSalah.length} baris master jumlah tahapnya bukan ${tahap}.`);
+  const adaMaster = new Set(masterSah.map((b) => `${b.indikator}|${b.kategori}`));
+  const tanpaMaster = (dataset.periode.kunci_tindak_lanjut_terpakai ?? []).filter((k) => !adaMaster.has(k));
+  if (tanpaMaster.length) throw new Error(`Kunci tindak lanjut tanpa master: ${tanpaMaster.join(", ")}`);
+
+  return {
+    template, kelengkapan, dataset, tulis, master: masterSah,
+    dilewati: master.baris.length - masterSah.length,
+  };
+}
+
+// Blok PL/pgSQL yang dipakai berkas 02 sampai 04: temukan sekolah lewat kode akun, Admin Fammi
+// lewat pembuat template (atau satu-satunya Admin Fammi), lalu pasang klaim JWT-nya.
+function blokPelaku(kodeAkun, template) {
+  return `  select s.school_id into v_school from public.nir_sekolah s where s.kode_akun = ${teksSql(kodeAkun)};
+  if v_school is null then
+    raise exception 'Pengaturan sekolah dengan kode akun % belum ada. Jalankan 01-setup.sql dulu.', ${teksSql(kodeAkun)};
+  end if;
+  select p.id into v_admin
+  from public.nir_template t join public.profiles p on p.id = t.dibuat_oleh and p.peran = 'AdminFammi'
+  where t.kode = ${teksSql(template.kode)} and t.versi = ${Number(template.versi)};
+  if v_admin is null then
+    select (array_agg(p.id))[1] into v_admin from public.profiles p where p.peran = 'AdminFammi' having count(*) = 1;
+  end if;
+  if v_admin is null then
+    raise exception 'Akun Admin Fammi untuk menjalankan seed tidak bisa ditentukan. Jalankan 01-setup.sql dengan p_admin_username terisi.';
+  end if;
+  perform set_config('request.jwt.claims', json_build_object('sub', v_admin, 'role', 'authenticated')::text, true);
+  if not public.nir_boleh_kelola() then
+    raise exception 'Akun Admin Fammi tidak terbaca lewat auth.uid().';
+  end if;
+  if exists (select 1 from public.nir_periode p where p.school_id = v_school and p.status = 'terbit') then
+    raise exception 'Sekolah ini sudah punya periode terbit. Periode berikutnya lewat CMS (pencocokan identitas murid).';
+  end if;`;
+}
+
+function blokPeriodeDraf(kode) {
+  return `  select p.id, p.muat_id into v_periode, v_muat
+  from public.nir_periode p where p.school_id = v_school and p.kode = ${teksSql(kode)} and p.status = 'draf';
+  if v_periode is null or v_muat is null then
+    raise exception 'Draf periode % belum dimulai. Jalankan 02-draf-mulai.sql dulu.', ${teksSql(kode)};
+  end if;`;
+}
+
+function kepala(judul, langkah, tanggal) {
+  return `-- NIR seed SMA Telkom Bandung: ${judul}
+-- Dibuat npm run nir:seed-sql pada ${tanggal}. BERISI DATA SISWA: jangan di-commit, jangan dibagikan,
+-- hapus sesudah dijalankan. Urutan: 01-setup, 02-draf-mulai, 03-siswa-* (semua, berurutan), 04-tutup-draf.
+-- ${langkah}
+`;
+}
+
+/**
+ * Susun berkas SQL seed.
+ * @param {ReturnType<typeof siapkanSeed>} bahan
+ * @param {{ sekolahNama: string, kodeAkun?: string, kode?: string, tanggal?: string, batasBerkas?: number }} o
+ * @returns {Array<{ nama: string, isi: string }>}
+ */
+export function susunSeed(bahan, { sekolahNama, kodeAkun = KODE_AKUN_BAWAAN, kode = KODE_PERIODE, tanggal = new Date().toISOString().slice(0, 10), batasBerkas = BATAS_BERKAS }) {
+  if (!/^[a-z0-9]{2,12}$/.test(kodeAkun)) throw new Error("Kode akun wali kelas wajib 2 sampai 12 huruf kecil atau angka.");
+  if (!/^[0-9]{4}-[0-9]{2}$/.test(kode)) throw new Error("Kode periode wajib TTTT-BB.");
+  const { template, kelengkapan, tulis, master, dataset } = bahan;
+  const tanggalAcuan = `${kode}-01`;
+  const p = dataset.periode;
+  const kelasBawaan = kelengkapan.kelas.map((k) => ({ kunci: k.kunci, label: k.label, wali_kelas: k.wali_kelas }));
+  const bawaan = {
+    periode: { tempat: kelengkapan.periode.tempat, tanggal: kelengkapan.periode.tanggal, kepala_sekolah: kelengkapan.periode.kepala_sekolah },
+    kelas: kelasBawaan,
+  };
+  const berkas = [];
+
+  berkas.push({ nama: "01-setup.sql", isi: `${kepala("modul, template, pengaturan sekolah, master tindak lanjut", "Aman dijalankan ulang. Isi p_admin_username atau p_school_id hanya bila pesan galat memintanya.", tanggal)}
+do $seed$
+declare
+  p_admin_username text := '';
+  p_school_id      text := '';
+  v_admin    uuid;
+  v_school   text;
+  v_jumlah   int;
+  v_lama     public.nir_template%rowtype;
+  v_akun     text;
+  v_template jsonb := ${json(template)};
+  v_bawaan   jsonb := ${json(bawaan)};
+  v_master   jsonb := ${json(master)};
+  v_ids      uuid[] := '{}';
+  v_id       uuid;
+  r          record;
+  v_akhir    public.nir_tindak_lanjut%rowtype;
+  i          int;
+begin
+  if to_regprocedure('public.nir_tutup_draf(uuid,uuid,integer,integer)') is null
+     or to_regprocedure('public.nir_setujui_tindak_lanjut(uuid[])') is null then
+    raise exception 'Migration NIR belum lengkap. Jalankan 20261216100000, 20261216110000, 20261216120000 dulu.';
+  end if;
+
+  -- Admin Fammi yang tercatat sebagai pembuat template dan peninjau master tindak lanjut.
+  if p_admin_username <> '' then
+    select id into v_admin from public.profiles where username = p_admin_username and peran = 'AdminFammi';
+    if v_admin is null then
+      raise exception 'Akun Admin Fammi dengan username % tidak ada.', p_admin_username;
+    end if;
+  else
+    select count(*) into v_jumlah from public.profiles where peran = 'AdminFammi';
+    if v_jumlah <> 1 then
+      raise exception 'Ada % akun Admin Fammi. Isi p_admin_username di baris atas berkas ini dengan username Anda.', v_jumlah;
+    end if;
+    select id into v_admin from public.profiles where peran = 'AdminFammi';
+  end if;
+  perform set_config('request.jwt.claims', json_build_object('sub', v_admin, 'role', 'authenticated')::text, true);
+  if not public.nir_boleh_kelola() then
+    raise exception 'Akun Admin Fammi tidak terbaca lewat auth.uid().';
+  end if;
+
+  -- Sekolah.
+  if p_school_id <> '' then
+    select id into v_school from public.schools where id = p_school_id;
+    if v_school is null then
+      raise exception 'Sekolah dengan id % tidak ada.', p_school_id;
+    end if;
+  else
+    select count(*) into v_jumlah from public.schools where lower(trim(nama)) = lower(${teksSql(sekolahNama)});
+    if v_jumlah <> 1 then
+      raise exception 'Ada % sekolah bernama ${sekolahNama.replace(/'/g, "''")}. Isi p_school_id di baris atas berkas ini (lihat Admin CMS > Sekolah & Modul).', v_jumlah;
+    end if;
+    select id into v_school from public.schools where lower(trim(nama)) = lower(${teksSql(sekolahNama)});
+  end if;
+  if exists (select 1 from public.nir_periode where school_id = v_school and status = 'terbit') then
+    raise exception 'Sekolah ini sudah punya periode terbit. Seed hanya untuk setup pertama; lanjutkan lewat CMS.';
+  end if;
+  select kode_akun into v_akun from public.nir_sekolah where school_id = v_school;
+  if v_akun is not null and v_akun <> ${teksSql(kodeAkun)} then
+    raise exception 'Sekolah ini sudah memakai kode akun %. Buat ulang seed dengan: npm run nir:seed-sql -- --kode-akun %', v_akun, v_akun;
+  end if;
+  if exists (select 1 from public.nir_sekolah where kode_akun = ${teksSql(kodeAkun)} and school_id <> v_school) then
+    raise exception 'Kode akun % sudah dipakai sekolah lain. Buat ulang seed dengan --kode-akun lain.', ${teksSql(kodeAkun)};
+  end if;
+
+  -- Langkah 1: modul aktif.
+  insert into public.school_modules (school_id, modul, aktif) values (v_school, 'nir', true)
+  on conflict (school_id, modul) do update set aktif = true;
+
+  -- Langkah 2 dan 3: template aktif. Template yang sudah ada tidak pernah ditimpa.
+  select * into v_lama from public.nir_template where kode = v_template ->> 'kode' and versi = (v_template ->> 'versi')::int;
+  if v_lama.id is null then
+    insert into public.nir_template (kode, versi, nama, status, isi, dibuat_oleh)
+    values (v_template ->> 'kode', (v_template ->> 'versi')::int, v_template ->> 'nama', 'aktif', v_template, v_admin);
+  elsif v_lama.isi is distinct from v_template then
+    raise exception 'Template % versi % sudah ada dengan isi berbeda. Seed tidak menimpanya; periksa di CMS.', v_lama.kode, v_lama.versi;
+  elsif v_lama.status <> 'aktif' then
+    update public.nir_template set status = 'aktif' where id = v_lama.id;
+  end if;
+
+  -- Langkah 4: pengaturan sekolah. Kode akun dan nama tampil yang sudah tersimpan dipertahankan.
+  insert into public.nir_sekolah (school_id, template_kode, template_versi, kode_akun, identitas, kelengkapan_bawaan)
+  values (v_school, v_template ->> 'kode', (v_template ->> 'versi')::int, ${teksSql(kodeAkun)},
+          jsonb_build_object('nama_tampil', ${teksSql(sekolahNama)}), v_bawaan)
+  on conflict (school_id) do update
+    set template_kode = excluded.template_kode, template_versi = excluded.template_versi,
+        kelengkapan_bawaan = excluded.kelengkapan_bawaan;
+
+  -- Langkah 5: master tindak lanjut khusus sekolah ini. Kunci baru atau berubah ditulis sebagai
+  -- versi baru lalu disetujui lewat nir_setujui_tindak_lanjut (keputusan A4a: isi berkas sekolah
+  -- sudah ditinjau pemilik produk). Kunci yang teksnya sama dengan versi terakhir dilewati.
+  for r in select * from jsonb_to_recordset(v_master) as x(indikator text, kategori text, tahap jsonb) loop
+    v_akhir := null;
+    select * into v_akhir from public.nir_tindak_lanjut t
+    where t.template_kode = v_template ->> 'kode' and t.school_id = v_school
+      and t.indikator = r.indikator and t.kategori = r.kategori
+    order by t.versi desc limit 1;
+    if v_akhir.id is not null and v_akhir.tahap = r.tahap and v_akhir.status <> 'ditolak' then
+      if v_akhir.status = 'menunggu_persetujuan' then
+        v_ids := v_ids || v_akhir.id;
+      end if;
+      continue;
+    end if;
+    insert into public.nir_tindak_lanjut (template_kode, school_id, indikator, kategori, versi, tahap, sumber, dibuat_oleh)
+    values (v_template ->> 'kode', v_school, r.indikator, r.kategori, coalesce(v_akhir.versi, 0) + 1, r.tahap, 'xlsx', v_admin)
+    returning id into v_id;
+    v_ids := v_ids || v_id;
+  end loop;
+  i := 1;
+  while i <= coalesce(cardinality(v_ids), 0) loop
+    perform public.nir_setujui_tindak_lanjut(v_ids[i : i + 499]);
+    i := i + 500;
+  end loop;
+end $seed$;
+
+-- Hasil: modul aktif, template aktif, ${master.length} kunci master disetujui${bahan.dilewati ? ` (${bahan.dilewati} baris sheet bukan kunci template, dilewati)` : ""}.
+select s.school_id, s.kode_akun, t.status as status_template,
+       (select count(*) from public.school_modules m where m.school_id = s.school_id and m.modul = 'nir' and m.aktif) as modul_aktif,
+       (select count(*) from public.nir_tindak_lanjut x where x.template_kode = s.template_kode and x.school_id = s.school_id and x.status = 'disetujui') as master_disetujui,
+       (select count(*) from public.nir_tindak_lanjut x where x.template_kode = s.template_kode and x.school_id = s.school_id and x.status = 'menunggu_persetujuan') as master_menunggu,
+       (select sc.logo_url is not null from public.schools sc where sc.id = s.school_id) as ada_logo
+from public.nir_sekolah s join public.nir_template t on t.kode = s.template_kode and t.versi = s.template_versi
+where s.kode_akun = ${teksSql(kodeAkun)};
+` });
+
+  const muridBaru = tulis.murid_baru;
+  const [periodeAdmin] = tulis.periode_admin;
+  berkas.push({ nama: "02-draf-mulai.sql", isi: `${kepala(`mulai draf ${p.label ?? LABEL_PERIODE}: kelas dan murid`, "Logo sekolah wajib sudah diunggah (CMS > Rapor Karakter (NIR) > Sekolah). Menjalankan ulang berkas ini memulai upaya simpan baru: jalankan lagi semua 03-siswa-* dan 04-tutup-draf sesudahnya.", tanggal)}
+do $seed$
+declare
+  v_admin   uuid;
+  v_school  text;
+  v_mulai   jsonb;
+  v_muat    uuid;
+  v_periode uuid;
+  v_kelas   jsonb := ${json(tulis.kelas)};
+  v_murid   jsonb := ${json(muridBaru)};
+  i         int;
+begin
+${blokPelaku(kodeAkun, template)}
+  if (select sc.logo_url from public.schools sc where sc.id = v_school) is null then
+    raise exception 'Logo sekolah belum ada. Unggah di Admin CMS > Rapor Karakter (NIR) > Sekolah, lalu jalankan berkas ini lagi.';
+  end if;
+
+  v_mulai := public.nir_mulai_draf(v_school, ${teksSql(kode)}, ${teksSql(tanggalAcuan)}::date,
+    ${teksSql(template.kode)}, ${Number(template.versi)}, ${json(templateTampil(template))},
+    ${json(kelengkapan.periode)});
+  v_muat := (v_mulai ->> 'muat_id')::uuid;
+  v_periode := (v_mulai ->> 'periode_id')::uuid;
+
+  perform public.nir_simpan_draf_batch(v_muat, 'periode_admin', jsonb_build_array(${json(periodeAdmin)}));
+
+  -- Kelas yang sudah ada di draf ini memakai id lamanya.
+  select jsonb_agg(e.k || jsonb_build_object('id', coalesce(a.id::text, e.k ->> 'id')) order by e.o) into v_kelas
+  from jsonb_array_elements(v_kelas) with ordinality as e(k, o)
+  left join public.nir_kelas a on a.periode_id = v_periode and a.kelas_kunci = e.k ->> 'kelas_kunci';
+  perform public.nir_simpan_draf_batch(v_muat, 'kelas', v_kelas);
+
+  i := 0;
+  while i < jsonb_array_length(v_murid) loop
+    perform public.nir_simpan_draf_batch(v_muat, 'murid_baru',
+      (select jsonb_agg(e.m order by e.o) from jsonb_array_elements(v_murid) with ordinality as e(m, o)
+       where e.o > i and e.o <= i + ${UKURAN_BATCH}));
+    i := i + ${UKURAN_BATCH};
+  end loop;
+end $seed$;
+
+-- Hasil: ${tulis.kelas.length} kelas dan ${muridBaru.length} murid baru di draf.
+select p.label, p.status, p.draf_lengkap,
+       (select count(*) from public.nir_kelas k where k.periode_id = p.id and k.muat_id = p.muat_id) as kelas_tertulis
+from public.nir_periode p join public.nir_sekolah s on s.school_id = p.school_id
+where s.kode_akun = ${teksSql(kodeAkun)} and p.kode = ${teksSql(kode)};
+` });
+
+  // Siswa dibagi ke beberapa berkas supaya tiap berkas tetap ringan di editor SQL.
+  const potongan = [];
+  let kini = [];
+  let ukuran = 0;
+  for (const s of tulis.siswa_periode) {
+    const b = Buffer.byteLength(JSON.stringify(s)) + 1;
+    if (kini.length && ukuran + b > batasBerkas) {
+      potongan.push(kini);
+      kini = [];
+      ukuran = 0;
+    }
+    kini.push(s);
+    ukuran += b;
+  }
+  if (kini.length) potongan.push(kini);
+  potongan.forEach((bagian, idx) => {
+    const ke = idx + 1;
+    berkas.push({ nama: `03-siswa-${ke}-dari-${potongan.length}.sql`, isi: `${kepala(`siswa bagian ${ke} dari ${potongan.length} (${bagian.length} siswa)`, "Aman dijalankan ulang selama 02-draf-mulai.sql tidak dijalankan lagi sesudahnya.", tanggal)}
+do $seed$
+declare
+  v_admin   uuid;
+  v_school  text;
+  v_periode uuid;
+  v_muat    uuid;
+  v_siswa   jsonb := ${json(bagian)};
+  v_baris   jsonb;
+  i         int;
+begin
+${blokPelaku(kodeAkun, template)}
+${blokPeriodeDraf(kode)}
+  -- kelas_id diambil dari kelas draf ini menurut kelas_kunci.
+  select jsonb_agg(e.s || jsonb_build_object('kelas_id', k.id) order by e.o) into v_baris
+  from jsonb_array_elements(v_siswa) with ordinality as e(s, o)
+  left join public.nir_kelas k on k.periode_id = v_periode and k.muat_id = v_muat and k.kelas_kunci = e.s -> 'data' ->> 'kelas_kunci';
+  if exists (select 1 from jsonb_array_elements(v_baris) b where b ->> 'kelas_id' is null) then
+    raise exception 'Kelas siswa belum tertulis di upaya simpan ini. Jalankan ulang 02-draf-mulai.sql lalu semua 03-siswa-* berurutan.';
+  end if;
+
+  i := 0;
+  while i < jsonb_array_length(v_baris) loop
+    perform public.nir_simpan_draf_batch(v_muat, 'siswa_periode',
+      (select jsonb_agg(e.s order by e.o) from jsonb_array_elements(v_baris) with ordinality as e(s, o)
+       where e.o > i and e.o <= i + ${UKURAN_BATCH}));
+    i := i + ${UKURAN_BATCH};
+  end loop;
+end $seed$;
+
+select ${bagian.length} as siswa_bagian_ini,
+       (select count(*) from public.nir_siswa_periode x where x.periode_id = p.id and x.muat_id = p.muat_id) as siswa_tertulis_total
+from public.nir_periode p join public.nir_sekolah s on s.school_id = p.school_id
+where s.kode_akun = ${teksSql(kodeAkun)} and p.kode = ${teksSql(kode)};
+` });
+  });
+
+  berkas.push({ nama: "04-tutup-draf.sql", isi: `${kepala("tutup draf", "Sesudah ini buka CMS > Rapor Karakter (NIR) > Penarikan Periode, periksa pratinjau, jalankan V5 runbook, lalu tekan Terbitkan.", tanggal)}
+do $seed$
+declare
+  v_admin   uuid;
+  v_school  text;
+  v_periode uuid;
+  v_muat    uuid;
+begin
+${blokPelaku(kodeAkun, template)}
+${blokPeriodeDraf(kode)}
+  perform public.nir_tutup_draf(v_periode, v_muat, ${tulis.kelas.length}, ${tulis.siswa_periode.length});
+end $seed$;
+
+-- Angka acuan: ${p.jumlah_siswa} siswa, ${p.jumlah_kelas} kelas, Terbaik ${p.jumlah_terbaik}, Perlu Perhatian ${p.jumlah_perlu_perhatian}, Belum Lengkap ${p.jumlah_belum_lengkap}, PDF ditahan ${p.jumlah_pdf_ditahan}.
+select p.label, p.status, p.draf_lengkap, p.jumlah_kelas, p.jumlah_siswa,
+       a.ringkasan ->> 'jumlah_terbaik' as terbaik,
+       a.ringkasan ->> 'jumlah_perlu_perhatian' as perlu_perhatian,
+       a.ringkasan ->> 'jumlah_belum_lengkap' as belum_lengkap,
+       (select count(*) from public.nir_siswa_periode x where x.periode_id = p.id and x.pdf_ditahan) as pdf_ditahan,
+       (select count(*) from public.nir_kelas k where k.periode_id = p.id and length(trim(k.wali_kelas_nama)) > 0) as kelas_dengan_wali_kelas
+from public.nir_periode p
+join public.nir_periode_admin a on a.periode_id = p.id
+join public.nir_sekolah s on s.school_id = p.school_id
+where s.kode_akun = ${teksSql(kodeAkun)} and p.kode = ${teksSql(kode)};
+` });
+
+  return berkas;
+}
+
+/** Teks panduan singkat untuk folder keluaran. */
+export function teksBaca(berkas, kodeAkun) {
+  return `Seed NIR SMA Telkom Bandung. BERISI DATA SISWA: jangan di-commit, jangan dibagikan, hapus sesudah dipakai.
+
+Prasyarat: tiga migration NIR sudah jalan (runbook bagian 1).
+
+1. Buka Supabase > SQL Editor. Untuk tiap berkas di bawah, buka berkasnya di editor teks, salin
+   seluruh isi, tempel ke SQL Editor, tekan Run, dan pastikan tidak ada galat sebelum lanjut.
+${berkas.map((b, i) => `   ${String(i + 1).padStart(2, " ")}. ${b.nama}`).join("\n")}
+2. Sesudah 01-setup.sql, unggah logo sekolah di Admin CMS > Rapor Karakter (NIR) > Sekolah bila
+   kolom ada_logo masih false. 02-draf-mulai.sql menolak jalan tanpa logo.
+3. Sesudah 04-tutup-draf.sql, cocokkan angka di hasilnya dengan baris "Angka acuan" di berkas itu.
+4. Buka Admin CMS > Rapor Karakter (NIR) > Penarikan Periode. Periode November 2026 berstatus Draf.
+   Periksa pratinjau, jalankan V5 runbook, lalu tekan Terbitkan: CMS membuat akun wali kelas
+   (username ${kodeAkun}.<nama>, PIN 6 angka), Excel username dan PIN diunduh sekali, lalu
+   Ikat akun dan terbitkan.
+
+Bila satu berkas gagal: baca pesan galatnya. Menjalankan ulang 02-draf-mulai.sql berarti semua
+03-siswa-* dan 04-tutup-draf.sql juga dijalankan ulang sesudahnya.
+`;
+}
+
+async function jalankanCli() {
+  const { adaBundle, DIR_BUNDLE, muatBundle, SEKOLAH_NAMA } = await import("./bundle.js");
+  if (!adaBundle()) {
+    console.error("Bundle tidak ditemukan di web/nir-data-lokal/2_data_masukan. Salin Paket Programmer ke folder itu dulu.");
+    process.exit(1);
+  }
+  const argv = process.argv.slice(2);
+  const iKode = argv.indexOf("--kode-akun");
+  const kodeAkun = iKode >= 0 ? argv[iKode + 1] : KODE_AKUN_BAWAAN;
+  const iBatas = argv.indexOf("--batas-kb");
+  const batasBerkas = iBatas >= 0 ? Number(argv[iBatas + 1]) * 1000 : BATAS_BERKAS;
+
+  const { template, sumber, master, galatKelengkapan } = muatBundle();
+  const bahan = siapkanSeed({ template, sumber, master, galatKelengkapan, sekolahNama: SEKOLAH_NAMA });
+
+  // Uji teks terpanjang (sama dengan syarat aktivasi template di CMS): PDF siswa ekstrem tidak luber.
+  const { fontPaket, masukanEkstrem } = await import("../../src/pages/nir/pdf/__uji__/bantuPdf.js");
+  const { susunPdf } = await import("../../src/pages/nir/pdf/gambarPdf.js");
+  const font = fontPaket();
+  if (!font) throw new Error("Paket @fontsource/google-sans-flex belum terpasang; jalankan npm install.");
+  const { luber } = await susunPdf(masukanEkstrem(template), { font, logoContoh: true });
+  if (luber.length) throw new Error(`Uji teks terpanjang gagal: ${luber.join(", ")}`);
+
+  const berkas = susunSeed(bahan, { sekolahNama: SEKOLAH_NAMA, kodeAkun, batasBerkas });
+  const dir = path.join(DIR_BUNDLE, "seed");
+  fs.rmSync(dir, { recursive: true, force: true });
+  fs.mkdirSync(dir, { recursive: true });
+  for (const b of berkas) fs.writeFileSync(path.join(dir, b.nama), b.isi, "utf8");
+  fs.writeFileSync(path.join(dir, "00-BACA.txt"), teksBaca(berkas, kodeAkun), "utf8");
+
+  const p = bahan.dataset.periode;
+  console.log(`Siswa ${p.jumlah_siswa}, kelas ${p.jumlah_kelas}, Terbaik ${p.jumlah_terbaik}, Perlu Perhatian ${p.jumlah_perlu_perhatian}, Belum Lengkap ${p.jumlah_belum_lengkap}, PDF ditahan ${p.jumlah_pdf_ditahan}.`);
+  console.log(`Master tindak lanjut ${bahan.master.length} kunci. Uji teks terpanjang lolos.`);
+  for (const b of berkas) console.log(`  ${b.nama}  ${(Buffer.byteLength(b.isi) / 1024).toFixed(0)} KB`);
+  console.log(`Ditulis ke ${path.relative(process.cwd(), dir)}. Baca 00-BACA.txt untuk urutannya.`);
+}
+
+const jalanLangsung = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (jalanLangsung) {
+  jalankanCli().catch((e) => {
+    console.error(e?.message ?? e);
+    process.exit(1);
+  });
+}

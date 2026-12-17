@@ -4,6 +4,7 @@
 --   supabase/migrations/20261216100000_nir_tabel.sql
 --   supabase/migrations/20261216110000_nir_rls.sql
 --   supabase/migrations/20261216120000_nir_fungsi.sql
+--   supabase/migrations/20261217100000_nir_tutup_baca_modul_lain.sql (langkah 2b)
 --
 -- PERINGATAN: langkah 3 dan 4 MENGHAPUS seluruh data modul nir (template, periode, nilai siswa,
 -- token tautan orang tua, master tindak lanjut, log, penghitung batas laju). Tidak bisa
@@ -35,6 +36,16 @@ order by s.school_id, username;
 
 -- ── Langkah 2. Cabut entitlement modul ────────────────────────────────────────────────────
 delete from public.school_modules where modul = 'nir';
+
+-- ── Langkah 2b. Kembalikan policy modul lain (RA2) ───────────────────────────────────────
+-- Policy karakter_summary dan mi_input memanggil nir_akun_rapor_saja(); kembalikan ke bentuk
+-- semula di produksi sebelum fungsi itu dihapus di langkah 4. Lewati bila migration 20261217100000
+-- belum pernah dijalankan.
+alter policy karakter_summary_baca on public.karakter_summary
+  using ((sekolah_id = public.my_school_id()) and (status = 'disetujui'::text));
+alter policy mi_input_baca on public.mi_input
+  using (sekolah_id = public.my_school_id());
+drop function if exists public.nir_akun_rapor_saja();
 
 -- ── Langkah 3. Hapus tabel ────────────────────────────────────────────────────────────────
 -- Tabel dihapus SEBELUM fungsi: policy (memanggil helper nir_*_saya dan nir_boleh_kelola) dan
