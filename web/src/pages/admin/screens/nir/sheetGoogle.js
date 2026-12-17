@@ -69,6 +69,29 @@ export async function simpanSumberSheet(klien, templateKode, cakupan, sheetId, d
 }
 
 /**
+ * Tab yang dibaca saat menarik dari Google Sheet. Berbeda dari pilihSheet (unggah Excel), tidak ada
+ * cadangan "tab pertama": spreadsheet master memuat satu tab per sekolah dan banyak sekolah memakai
+ * teks indikator yang sama, jadi tab sekolah lain bisa terbaca tanpa galat.
+ * @param {string[]} daftar nama tab di spreadsheet
+ * @param {string|null|undefined} diminta sumber.tindak_lanjut.sheet dari template
+ * @returns {{ nama: string } | { galat: string }}
+ */
+export function tabSheetGoogle(daftar, diminta) {
+  const tab = daftar ?? [];
+  const cari = String(diminta ?? "").trim();
+  if (!cari) {
+    if (tab.length === 1) return { nama: tab[0] };
+    return { galat: `Template belum menyebut nama tab, sedangkan spreadsheet ini punya ${tab.length} tab. Isi nama sheet tindak lanjut di template (Versi baru dari ini), lalu tarik lagi.` };
+  }
+  if (tab.includes(cari)) return { nama: cari };
+  const mirip = tab.find((t) => t.trim().toLowerCase() === cari.toLowerCase());
+  if (mirip) return { nama: mirip };
+  const awal = tab.slice(0, 5).map((t) => `"${t}"`).join(", ");
+  const sebut = tab.length > 5 ? `${awal}, dan ${tab.length - 5} lainnya` : awal || "(kosong)";
+  return { galat: `Tab "${cari}" tidak ada di spreadsheet ini, jadi tidak ada yang dibaca. Tab yang ada: ${sebut}. Samakan nama tab di spreadsheet atau di template, lalu tarik lagi.` };
+}
+
+/**
  * Daftar perubahan untuk dialog konfirmasi: satu baris per kunci yang baru atau teksnya berubah,
  * paling banyak `maks` baris lalu "dan N lainnya".
  * @param {Array<{indikator, kategori, versi}>} tulis keluaran masterPerluDitulis

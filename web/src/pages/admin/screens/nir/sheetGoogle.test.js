@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { ambilSheetGoogle, daftarPerubahan, idSheetDariTautan, POLA_SHEET, simpanSumberSheet, tautanDariIdSheet } from "./sheetGoogle.js";
+import { ambilSheetGoogle, daftarPerubahan, idSheetDariTautan, POLA_SHEET, simpanSumberSheet, tabSheetGoogle, tautanDariIdSheet } from "./sheetGoogle.js";
 import { buatSupabaseTiruan } from "../../../nir/bersama/supabaseTiruan.js";
 import { ADMIN_TIRUAN } from "../../../nir/bersama/semaiTiruan.js";
 
@@ -106,4 +106,24 @@ test("migration nir_sumber_sheet: RLS aktif, hanya Admin Fammi, anon dicabut", (
 test("Edge Function yang belum di-deploy memberi pesan yang menunjuk runbook", async () => {
   const klien = buatSupabaseTiruan({ pengguna: ADMIN_TIRUAN });
   await assert.rejects(ambilSheetGoogle(klien, ID), /belum dipasang/);
+});
+
+test("tarikan Google Sheet hanya membaca tab milik template, tanpa cadangan tab pertama", () => {
+  const tab = ["SMK Telkom Contoh", "SMA Telkom Contoh", "PAUD Contoh", "SD Contoh", "TK Contoh", "KB Contoh", "RA Contoh"];
+  assert.deepEqual(tabSheetGoogle(tab, "SMA Telkom Contoh"), { nama: "SMA Telkom Contoh" });
+  assert.deepEqual(tabSheetGoogle(tab, "  sma telkom contoh "), { nama: "SMA Telkom Contoh" });
+  // Tab yang diminta tidak ada: berhenti dan menyebut tab yang ada, bukan membaca tab pertama.
+  const hilang = tabSheetGoogle(tab, "Tindak Lanjut");
+  assert.equal(hilang.nama, undefined);
+  assert.match(hilang.galat, /Tab "Tindak Lanjut" tidak ada/);
+  assert.match(hilang.galat, /"SMK Telkom Contoh", .*, dan 2 lainnya/);
+  // Template tanpa nama tab: hanya boleh bila spreadsheet berisi satu tab.
+  assert.deepEqual(tabSheetGoogle(["Satu"], null), { nama: "Satu" });
+  assert.match(tabSheetGoogle(tab, null).galat, /belum menyebut nama tab/);
+  assert.match(tabSheetGoogle([], "X").galat, /\(kosong\)/);
+  // Layar memakai pemilih ketat ini di jalur tarik, pilihSheet hanya untuk unggah berkas.
+  const layar = readFileSync(join(import.meta.dirname, "LayarTindakLanjut.jsx"), "utf8");
+  const tarik = layar.slice(layar.indexOf("async function tarikSheet"), layar.indexOf("// Tulis kunci yang baru"));
+  assert.match(tarik, /tabSheetGoogle\(bk\.sheet, acuan\.sumber\.tindak_lanjut\.sheet\)/);
+  assert.doesNotMatch(tarik, /pilihSheet|unggahExcel/);
 });
