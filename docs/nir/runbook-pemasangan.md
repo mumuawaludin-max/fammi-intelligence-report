@@ -550,6 +550,12 @@ npm run nir:seed-paket -- --paket nir-data-lokal/ashfiya-paket --kode-akun KB=kb
 
 Diuji pada PGlite dengan paket Ashfiya (2 sekolah, 4 rubrik, 67 siswa): keempat subfolder dua putaran, 67 murid dengan token tetap, 240 master disetujui, rata-rata kelas sama dengan paket.
 
+**Paket berskema SMA, satu rubrik untuk semua kelas** (bentuk TK Telkom Makassar, 2026-12-18: `rubrik` dan `karakter` di tingkat atas, tanpa `kelompok_rubrik`; `kelas[].jenjang` berisi TK A atau TK B). Seed membacanya sebagai satu kelompok rubrik `tunggal`: kode template sama dengan kode akun (`tktelkommks`), nama template tanpa keterangan rubrik, dan periodenya periode biasa tanpa akhiran (`2026-11`, "November 2026"). Hanya satu subfolder seed. Jenjang tetap dari `kelas[].jenjang` lewat `peta_kelas`. Tanpa `--sheet-tindak-lanjut`, master dibaca dari satu-satunya CSV di `tindak_lanjut/` apa pun namanya.
+
+```
+npm run nir:seed-paket -- --paket nir-data-lokal/tkmks-paket --kode-akun tktelkommks --sheet-tindak-lanjut "<link spreadsheet master tindak lanjut>"
+```
+
 ## 7d. Tindak lanjut untuk semua indikator di draf yang sudah tertanam (2026-12-17)
 
 Template Telkom versi 2 memberi tindak lanjut ke setiap indikator yang sudah dinilai: panduan penguatan untuk Belum dan Kadang Muncul, praktik baik untuk Sering dan Konsisten Muncul (panduan admin bagian 7). Draf November 2026 yang ditanam dengan versi 1 hanya menyimpan tindak lanjut perlu perhatian per siswa. Daftar itu dihitung saat penarikan, jadi drafnya wajib ditarik ulang.

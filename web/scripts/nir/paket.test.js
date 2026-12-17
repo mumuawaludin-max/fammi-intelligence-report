@@ -235,3 +235,43 @@ test("paket lembaga: tab tindak lanjut dicari per rubrik lewat teks indikator, w
   assert.throws(() => cocokkanTabRubrik(tab, t(rubrikKb), cfg), /harus tepat satu, ditemukan: "Sekolah Lain" Kelas "SMA", "KB TK Contoh" Kelas "KB"/);
   assert.throws(() => cocokkanTabRubrik(tab.slice(0, 1), t(rubrikAbk), cfg), /ditemukan: tidak ada/);
 });
+
+test("paket skema SMA (rubrik di tingkat atas): satu template berkode akun, periode tanpa akhiran", () => {
+  const sma = {
+    sekolah: "TK Contoh", periode: "November 2026", tempat: "Kota Contoh", tanggal: "19 Desember 2026",
+    kepala_sekolah: "Kepala Contoh, S.Pd.", aturan: paket.aturan,
+    rubrik: rubrikA.rubrik, karakter: rubrikA.karakter,
+    kelas: [{ jenjang: "TK A", kelas: "Kelas Bulan", wali_kelas: "Guru Satu" }, { jenjang: "TK B", kelas: "Kelas Bintang", wali_kelas: "Guru Dua, S.Pd." }],
+    siswa: [{ kelas: "Kelas Bulan", nama: "Anak Satu" }, { kelas: "Kelas Bulan", nama: "Anak Dua" }, { kelas: "Kelas Bintang", nama: "Anak Tiga" }],
+  };
+  const [{ id, paket: p }] = pecahPaketSekolah(sma);
+  assert.equal(id, null);
+  const [rubrik] = p.kelompok_rubrik;
+  assert.equal(p.kelompok_rubrik.length, 1);
+  assert.equal(rubrik.tunggal, true);
+  assert.deepEqual(rubrik.kelas, ["Kelas Bulan", "Kelas Bintang"]);
+  assert.ok(p.siswa.every((s) => s.kelompok_rubrik === rubrik.id));
+  // Paket yang sudah berkelompok rubrik tidak diubah.
+  assert.deepEqual(pecahPaketSekolah(paket)[0].paket, paket);
+
+  const csvPerKelas = {
+    "Kelas Bulan": csv(rubrikA, "Kelas Bulan", [["Anak Satu", 1, 1, 1], ["Anak Dua", 0.5, 0.25, 0.75]]),
+    "Kelas Bintang": csv(rubrikA, "Kelas Bintang", [["Anak Tiga", 1, 0.75, 1]]),
+  };
+  const template = templateDariPaket({ paket: p, rubrik, dasar, kodeAkun: "tkcontoh", judulCsv: judulCsv(csvPerKelas) });
+  assert.equal(template.kode, "tkcontoh");
+  assert.equal(template.nama, "Rapor Karakter TK Contoh");
+  assert.deepEqual(validasiTemplate(template).galat, []);
+  assert.deepEqual(template.sumber.jenjang, { cara: "peta_kelas", peta: { "KELAS|BULAN": "TK|A", "KELAS|BINTANG": "TK|B" }, urutan: ["TK|A", "TK|B"] });
+  assert.deepEqual(periodeRubrik(p, rubrik, "2026-11"), { kode: "2026-11", label: "November 2026" });
+
+  const sumber = sumberDariPaket(p, rubrik, csvPerKelas);
+  const master = bacaMasterTindakLanjut(bacaCsv(masterCsv(rubrikA)).baris, template);
+  const bahan = siapkanSeed({ template, sumber, master, sekolahNama: p.sekolah, label: "November 2026" });
+  assert.equal(bahan.dataset.siswa.length, 3);
+  assert.equal(bahan.dataset.kelas.length, 2);
+  const banding = bandingkanDenganPaket(bahan.dataset, p, rubrik);
+  assert.equal(banding.cocok, 3);
+  assert.equal(banding.selisih.tidak_ada_di_paket, undefined);
+  assert.equal(banding.selisih.tidak_ada_di_mesin, undefined);
+});
