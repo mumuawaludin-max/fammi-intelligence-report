@@ -55,6 +55,16 @@ export function namaBerkasZip(template, { kelas_label = "", periode_label = "" }
 }
 
 /**
+ * Nama berkas PDF versi cetak satu kelas (semua siswa dalam satu PDF): dasar sama dengan ZIP,
+ * diakhiri " Cetak" supaya tidak tertukar dengan PDF per siswa.
+ */
+export function namaBerkasCetak(template, { kelas_label = "", periode_label = "" } = {}) {
+  const judul = template?.tampilan?.judul_pdf ?? "Laporan";
+  const dasar = namaBerkasAman([judul, kelas_label, periode_label, "Cetak"].filter(Boolean).join(" "), "Laporan.pdf");
+  return rapikanNamaBerkas(dasar, ".pdf");
+}
+
+/**
  * Pisahkan siswa yang dibuatkan PDF dari yang dilewati. Dilewati: `pdf_ditahan` (A1) dan siswa
  * tanpa token sah atau dengan token nonaktif (`aktif === false`; tautan dipegang wali kelas
  * periode terbaru, C14). Urutan masukan dipertahankan.

@@ -11,7 +11,7 @@ import { daftarWaliKelas, teksWaliKelas, waliKelasUtama } from "../lib/teks.js";
 import { varNir } from "../bersama/warna.js";
 import { formatPersen } from "../lib/tampil.js";
 import { useNirWalas } from "./useNirWalas.js";
-import { PDF_TERSEDIA, unduhPdfSiswa, unduhZipKelas } from "./pdfAksi.js";
+import { PDF_TERSEDIA, unduhCetakKelas, unduhPdfSiswa, unduhZipKelas } from "./pdfAksi.js";
 import { LABEL_LENCANA, bolehBagikan, bolehPdf, lencanaSiswa, potongHalaman, saringSiswa, teksAlasanTahan, warnaNilai } from "./walasAlat.js";
 import ModalWhatsApp from "./ModalWhatsApp.jsx";
 import DialogTautan from "./DialogTautan.jsx";
@@ -88,6 +88,71 @@ function Kepala({ periode, session, onKeluar, onTtd }) {
           {onKeluar && (
             <Tombol gaya="garis" ikon="arrow_back" role="menuitem" onClick={onKeluar}>Keluar</Tombol>
           )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// Dua versi Download All (permintaan pemilik produk 2026-12-17): cetak untuk dicetak sekolah,
+// kirim untuk dibagikan ke tiap orang tua.
+const PILIHAN_UNDUH = [
+  { id: "cetak", ikon: "print", judul: "Versi Cetak", ket: "1 PDF berisi semua siswa, siap dicetak" },
+  { id: "kirim", ikon: "send", judul: "Versi Kirim ke Orang Tua", ket: "1 PDF per siswa, dalam satu ZIP" },
+];
+
+function UnduhSemua({ disabled, title, kemajuan, onPilih }) {
+  const [buka, setBuka] = useState(false);
+  const ref = useRef(null);
+  const opsi = useRef([]);
+
+  useEffect(() => {
+    if (!buka) return undefined;
+    opsi.current[0]?.focus();
+    const tutup = (e) => {
+      if (e.type === "keydown" ? e.key === "Escape" : !ref.current?.contains(e.target)) setBuka(false);
+    };
+    document.addEventListener("pointerdown", tutup);
+    document.addEventListener("keydown", tutup);
+    return () => {
+      document.removeEventListener("pointerdown", tutup);
+      document.removeEventListener("keydown", tutup);
+    };
+  }, [buka]);
+
+  const geser = (e, i) => {
+    const n = PILIHAN_UNDUH.length;
+    const ke = e.key === "ArrowDown" ? (i + 1) % n : e.key === "ArrowUp" ? (i - 1 + n) % n : e.key === "Home" ? 0 : e.key === "End" ? n - 1 : null;
+    if (ke === null) return;
+    e.preventDefault();
+    opsi.current[ke]?.focus();
+  };
+
+  return (
+    <div className={css.unduhSemuaWadah} ref={ref}>
+      <Tombol gaya="isi" ikon="download" className={css.unduhSemua} aria-haspopup="menu" aria-expanded={buka}
+        onClick={() => setBuka((b) => !b)} disabled={disabled} title={title}>
+        {kemajuan ? (
+          <span className={css.kemajuan}>{kemajuan.selesai}/{kemajuan.total}</span>
+        ) : (
+          <>
+            <span>Download All</span>
+            <Ikon nama="expand_more" ukuran={20} />
+          </>
+        )}
+      </Tombol>
+      {buka && (
+        <div className={css.menuUnduh} role="menu" aria-label="Pilih versi Download All">
+          {PILIHAN_UNDUH.map((p, i) => (
+            <button key={p.id} ref={(el) => { opsi.current[i] = el; }} type="button" role="menuitem" className={css.menuUnduhOpsi}
+              onKeyDown={(e) => geser(e, i)} onClick={() => { setBuka(false); onPilih(p.id); }}>
+              <IkonKotak nama={p.ikon} nada="lembut" />
+              <span className={css.menuUnduhTeks}>
+                <span className={css.menuUnduhJudul}>{p.judul}</span>
+                <span className={css.menuUnduhKet}>{p.ket}</span>
+              </span>
+            </button>
+          ))}
         </div>
       )}
     </div>
@@ -226,23 +291,24 @@ export default function DashboardWalas({ klien, session, onKeluar }) {
     }
   };
 
-  const unduhSemua = async () => {
+  const unduhSemua = async (versi) => {
     if (!PDF_TERSEDIA) {
       tampilToast(PESAN_PDF_BELUM);
       return;
     }
+    const cetak = versi === "cetak";
     setSibuk(true);
     try {
-      const h = await unduhZipKelas(
+      const h = await (cetak ? unduhCetakKelas : unduhZipKelas)(
         { periode: p, kelas: d.kelasObj, siswa: d.siswa, tindakLanjut: d.tindakLanjut, ttd: d.ttd.gambar },
         (k) => setKemajuan({ selesai: k.selesai, total: k.total }),
       );
       if (h?.ok) {
         const lewat = h.dilewati?.length ? ` ${h.dilewati.length} siswa dilewati (PDF ditahan atau tanpa tautan).` : "";
-        tampilToast(`${h.jumlah} PDF terunduh dalam satu ZIP.${lewat}`);
+        tampilToast(cetak ? `${h.jumlah} siswa terunduh dalam satu PDF siap cetak.${lewat}` : `${h.jumlah} PDF terunduh dalam satu ZIP.${lewat}`);
       } else tampilToast("Tidak ada PDF yang bisa diunduh.");
     } catch {
-      tampilToast("ZIP belum bisa dibuat. Coba lagi.");
+      tampilToast(cetak ? "PDF cetak belum bisa dibuat. Coba lagi." : "ZIP belum bisa dibuat. Coba lagi.");
     } finally {
       setSibuk(false);
       setKemajuan(null);
@@ -346,10 +412,8 @@ export default function DashboardWalas({ klien, session, onKeluar }) {
                 </label>
                 <Tombol ikon="arrow_back" ikonSaja disabled={potong.awal} onClick={() => setHalaman(potong.halaman - 1)}>Halaman sebelumnya</Tombol>
                 <Tombol ikon="arrow_forward" ikonSaja disabled={potong.akhir} onClick={() => setHalaman(potong.halaman + 1)}>Halaman berikutnya</Tombol>
-                <Tombol gaya="isi" ikon="download" className={css.unduhSemua} onClick={unduhSemua} disabled={sibuk || memuat || d.jumlahPdf === 0}
-                  title={PDF_TERSEDIA ? `${d.jumlahPdf} PDF` : PESAN_PDF_BELUM}>
-                  {kemajuan ? <span className={css.kemajuan}>{kemajuan.selesai}/{kemajuan.total}</span> : "Download All"}
-                </Tombol>
+                <UnduhSemua onPilih={unduhSemua} disabled={sibuk || memuat || d.jumlahPdf === 0} kemajuan={kemajuan}
+                  title={PDF_TERSEDIA ? `${d.jumlahPdf} PDF` : PESAN_PDF_BELUM} />
               </div>
             </div>
 

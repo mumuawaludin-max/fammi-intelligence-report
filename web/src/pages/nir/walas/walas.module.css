@@ -335,8 +335,65 @@ button.nama:hover {
   color: var(--nir-tinta-2);
 }
 
+.unduhSemuaWadah {
+  position: relative;
+  display: flex;
+}
+
 .unduhSemua {
   min-width: 150px;
+}
+
+/* Menu dua versi Download All, rata kanan di bawah tombolnya. */
+.menuUnduh {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 6;
+  width: min(320px, calc(100vw - 32px));
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: var(--nir-putih);
+  border-radius: var(--nir-radius);
+  box-shadow: var(--nir-bayangan);
+  border: 1px solid var(--nir-abu);
+}
+
+.menuUnduhOpsi {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border-radius: var(--nir-radius-kecil);
+}
+
+.menuUnduhOpsi:hover {
+  background: var(--nir-ungu-muda);
+}
+
+.menuUnduhOpsi:focus-visible {
+  box-shadow: var(--nir-fokus);
+}
+
+.menuUnduhTeks {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.menuUnduhJudul {
+  font-weight: 600;
+}
+
+.menuUnduhKet {
+  font-size: 12px;
+  color: var(--nir-tinta-2);
 }
 
 .kemajuan {
@@ -599,6 +656,7 @@ button.nama:hover {
     width: 100%;
   }
 
+  .unduhSemuaWadah,
   .unduhSemua {
     flex: 1;
   }

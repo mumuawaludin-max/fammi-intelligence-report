@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { BATAS_DASAR_NAMA, namaBerkasPdf, namaBerkasZip, namaEntriUnik, rapikanNamaBerkas, saringSiswaZip } from "./berkas.js";
+import { BATAS_DASAR_NAMA, namaBerkasCetak, namaBerkasPdf, namaBerkasZip, namaEntriUnik, rapikanNamaBerkas, saringSiswaZip } from "./berkas.js";
 import { FIXTURE, TOKEN_UJI, bacaJson } from "./__uji__/bantuPdf.js";
 import { templateTampil } from "../lib/template.js";
 
@@ -130,4 +130,11 @@ test("rapikanNamaBerkas idempoten dan tidak pernah kosong", () => {
     assert.equal(rapikanNamaBerkas(sekali, ".pdf"), sekali, n);
     assert.ok(sekali.length > 4 && sekali.length <= BATAS_DASAR_NAMA + 4, n);
   }
+});
+
+test("namaBerkasCetak: dasar sama dengan ZIP, berakhiran Cetak.pdf, lewat daftar putih", () => {
+  const t = { tampilan: { judul_pdf: "Laporan Karakter" } };
+  assert.equal(namaBerkasCetak(t, { kelas_label: "X - 9", periode_label: "Desember 2026" }), "Laporan Karakter X - 9 Desember 2026 Cetak.pdf");
+  assert.match(namaBerkasCetak(t, { kelas_label: "X/9:<>" }), /^[A-Za-z0-9 ._-]+\.pdf$/);
+  assert.ok(namaBerkasCetak(t, { kelas_label: "W".repeat(400) }).length <= 124);
 });
