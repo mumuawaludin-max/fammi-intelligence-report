@@ -2,7 +2,7 @@
   "skema": "nir-template/1",
   "kode": "mcp-karakter-bulanan-walas",
   "nama": "Rapor Karakter Bulanan Wali Kelas (MCP SMA Telkom Bandung)",
-  "versi": 1,
+  "versi": 2,
   "catatan": "Contoh nyata dari bundle Paket Programmer 16 Des 2026. Tanpa data siswa. Nilai siswa, wali kelas, dan master tindak lanjut tidak disimpan di template.",
   "sumber": {
     "jalur": ["superhuman", "csv"],
@@ -173,7 +173,7 @@
   "tindak_lanjut": {
     "aktif": true,
     "kunci": ["indikator", "kategori"],
-    "untuk": "perlu_perhatian",
+    "untuk": "semua",
     "jumlah_tahap": 3,
     "wajib_disetujui": true
   },
@@ -197,9 +197,11 @@
       "perlu_perhatian_web": "Perilaku yang Perlu Perhatian",
       "perlu_perhatian_kosong": "Belum ada indikator yang perlu perhatian.",
       "pembuka_tindak_lanjut": "Lakukan tindak lanjut di rumah secara bertahap, mulai dari Tahap 1.",
-      "ringkas_tindak_lanjut": "Tindak lanjut {n} tahap",
+      "ringkas_tindak_lanjut": "Panduan Penguatan {n} Tahap",
+      "ringkas_praktik_baik": "Panduan Menjaga Konsistensi",
       "tahap": "Tahap {n}",
-      "lihat_tindak_lanjut": "Lihat tindak lanjut",
+      "lihat_tindak_lanjut": "Lihat panduan penguatan",
+      "lihat_praktik_baik": "Lihat praktik baik",
       "arti_penilaian": "Arti Penilaian",
       "keterangan_periode": "Penilaian wali kelas periode {periode} · {tempat}, {tanggal}",
       "scan_qr": "Scan QR",

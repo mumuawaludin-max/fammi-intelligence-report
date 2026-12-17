@@ -38,6 +38,7 @@ import csvTelkomP2X from "../../../nir/lib/__fixtures__/telkom-sintetis-p2-X.csv
 import csvTelkomP2XI from "../../../nir/lib/__fixtures__/telkom-sintetis-p2-XI.csv?raw";
 import csvVariasiA from "../../../nir/lib/__fixtures__/variasi-a.csv?raw";
 import csvVariasiB from "../../../nir/lib/__fixtures__/variasi-b.csv?raw";
+import { NAMA_FUNGSI_SHEET, POLA_SHEET } from "./sheetGoogle.js";
 
 const SEKOLAH = "SMA-PRATINJAU";
 const DATA = [
@@ -144,6 +145,16 @@ async function siapkan(data, mulai) {
     ruang.folder.push(kedua.folder[0]);
   }
   let klien = null;
+  // Google Sheet tiruan: id apa pun yang sah dijawab dengan berkas master pratinjau.
+  let masterSheetTiruan = null;
+  const sheetTindakLanjut = async (body) => {
+    if (!POLA_SHEET.test(String(body?.sheet_id ?? ""))) return { status: 400, badan: { ok: false, kode: "masukan_salah", error: "Permintaan tidak sah." } };
+    if (!masterSheetTiruan) return { status: 404, badan: { ok: false, kode: "tidak_ada", error: "Pratinjau ini tidak punya berkas master." } };
+    const bita = new Uint8Array(masterSheetTiruan);
+    let biner = "";
+    for (let i = 0; i < bita.length; i += 0x8000) biner += String.fromCharCode(...bita.subarray(i, i + 0x8000));
+    return { ok: true, xlsx_base64: btoa(biner), ukuran: bita.length };
+  };
   const adminActions = async (body) => {
     const t = klien.tiruan;
     if (body?.action === "toggle-module") {
@@ -165,7 +176,7 @@ async function siapkan(data, mulai) {
   };
   klien = buatSupabaseTiruan({
     pengguna: ADMIN_TIRUAN,
-    fungsi: { "nir-superhuman": buatTiruanSuperhuman(ruang), "admin-actions": adminActions },
+    fungsi: { "nir-superhuman": buatTiruanSuperhuman(ruang), "admin-actions": adminActions, [NAMA_FUNGSI_SHEET]: sheetTindakLanjut },
   });
   const t = klien.tiruan;
   t.tanam("schools", [{ id: SEKOLAH, nama: r.nama, logo_url: LOGO_TIRUAN }, { id: "SD-PRATINJAU-LAIN", nama: "SD Pratinjau Lain", logo_url: null }]);
@@ -205,6 +216,7 @@ async function siapkan(data, mulai) {
     kelengkapanXlsx: r.kelengkapanXlsx ?? (r.kel ? await bukuKerja(template.sumber?.kelengkapan?.sheet ?? "KELENGKAPAN", barisKelengkapan(r.kel, template)) : null),
     masterXlsx: r.masterXlsx ?? (r.masterSheet ? await bukuKerja(template.sumber.tindak_lanjut.sheet, r.masterSheet) : null),
   };
+  masterSheetTiruan = berkasContoh.masterXlsx;
   const catatanMaster = mulai === "awal" && template.sumber?.tindak_lanjut?.jalur !== "xlsx"
     ? "Template ini mengisi tindak lanjut lewat CMS; isi manual di layar Tindak Lanjut." : null;
   const catatanB = data === "variasi-b" && mulai === "siap" ? "Satu master tindak lanjut variasi B sengaja masih menunggu persetujuan, sehingga terbit diblokir sampai disetujui." : null;

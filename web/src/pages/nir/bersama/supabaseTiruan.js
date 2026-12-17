@@ -38,6 +38,7 @@ const KOLOM = {
   nir_template_wa: { profile_id: null, isi: null, diperbarui_pada: SEKARANG },
   nir_ttd_walas: { profile_id: null, gambar: null, diperbarui_pada: SEKARANG },
   nir_kepsek: { school_id: null, profile_id: null, username: null, ttd: null, diperbarui_pada: SEKARANG },
+  nir_sumber_sheet: { template_kode: null, cakupan: null, sheet_id: null, ditarik_pada: null, diperbarui_pada: SEKARANG },
   nir_akses_log: { id: null, waktu: SEKARANG, jenis: null, klien: null, school_id: null, murid_id: null, periode_id: null, pelaku: null },
   nir_rahasia: { id: true, pepper: null },
   profiles: { id: UUID, username: null, nama: null, peran: null, school_id: null, cakupan: null, murid_id: null },
@@ -50,7 +51,7 @@ export const TABEL_TIRUAN = Object.freeze(Object.keys(KOLOM));
 const KUNCI_UTAMA = {
   nir_template: ["id"], nir_sekolah: ["school_id"], nir_periode: ["id"], nir_periode_admin: ["periode_id"],
   nir_kelas: ["id"], nir_murid: ["id"], nir_murid_alias: ["id"], nir_siswa_periode: ["periode_id", "murid_id"],
-  nir_tindak_lanjut: ["id"], nir_template_wa: ["profile_id"], nir_ttd_walas: ["profile_id"], nir_kepsek: ["school_id"], nir_akses_log: ["id"], nir_rahasia: ["id"],
+  nir_tindak_lanjut: ["id"], nir_template_wa: ["profile_id"], nir_ttd_walas: ["profile_id"], nir_kepsek: ["school_id"], nir_sumber_sheet: ["template_kode", "cakupan"], nir_akses_log: ["id"], nir_rahasia: ["id"],
   profiles: ["id"], schools: ["id"], school_modules: ["school_id", "modul"],
 };
 
@@ -82,6 +83,7 @@ const WAJIB = {
   nir_template_wa: ["profile_id", "isi"],
   nir_ttd_walas: ["profile_id", "gambar"],
   nir_kepsek: ["school_id"],
+  nir_sumber_sheet: ["template_kode", "cakupan", "sheet_id"],
   nir_akses_log: ["id", "jenis"],
   profiles: ["id"], schools: ["id"], school_modules: ["school_id", "modul", "aktif"],
 };
@@ -171,6 +173,10 @@ const CEK = {
   nir_ttd_walas: [
     ["nir_ttd_walas_gambar_check", (b) => panjangAntara(b.gambar, 100, 200000) && b.gambar.startsWith("data:image/png;base64,") && /^[A-Za-z0-9+/]+={0,2}$/.test(b.gambar.slice(22))],
   ],
+  nir_sumber_sheet: [
+    ["nir_sumber_sheet_cakupan_check", (b) => /^[A-Za-z0-9_-]{1,64}$/.test(b.cakupan)],
+    ["nir_sumber_sheet_sheet_id_check", (b) => /^[A-Za-z0-9_-]{25,100}$/.test(b.sheet_id)],
+  ],
   nir_kepsek: [
     ["nir_kepsek_ttd_check", (b) => b.ttd == null || (panjangAntara(b.ttd, 100, 200000) && b.ttd.startsWith("data:image/png;base64,") && /^[A-Za-z0-9+/]+={0,2}$/.test(b.ttd.slice(22)))],
   ],
@@ -248,6 +254,7 @@ const HAK = {
   nir_template_wa: { select: "*", insert: "*", update: "*", delete: true },
   nir_ttd_walas: { select: "*", insert: "*", update: "*", delete: true },
   nir_kepsek: { select: "*", delete: true },
+  nir_sumber_sheet: { select: "*", insert: "*", update: "*", delete: true },
   nir_akses_log: { select: "*" },
   nir_rahasia: {},
   profiles: { select: "*", insert: "*", update: "*", delete: true },
@@ -255,7 +262,7 @@ const HAK = {
   school_modules: { select: "*", insert: "*", update: "*", delete: true },
 };
 
-const TABEL_SENTUH = new Set(["nir_template", "nir_sekolah", "nir_periode", "nir_periode_admin", "nir_siswa_periode", "nir_template_wa", "nir_ttd_walas", "nir_kepsek"]);
+const TABEL_SENTUH = new Set(["nir_template", "nir_sekolah", "nir_periode", "nir_periode_admin", "nir_siswa_periode", "nir_template_wa", "nir_ttd_walas", "nir_kepsek", "nir_sumber_sheet"]);
 
 // ── Galat ────────────────────────────────────────────────────────────────────────────────────
 
@@ -499,7 +506,7 @@ export function buatSupabaseTiruan(opsi = {}) {
     switch (tabel) {
       case "nir_rahasia": return false;
       case "nir_akses_log": return h.admin;
-      case "nir_template": case "nir_sekolah": case "nir_periode_admin": case "nir_murid_alias": return h.admin;
+      case "nir_template": case "nir_sekolah": case "nir_periode_admin": case "nir_murid_alias": case "nir_sumber_sheet": return h.admin;
       case "nir_periode": return h.admin || h.periodeSaya().has(b.id);
       case "nir_kelas": return h.admin || h.kelasSaya().has(b.id);
       case "nir_siswa_periode": return h.admin || h.kelasSaya().has(b.kelas_id);

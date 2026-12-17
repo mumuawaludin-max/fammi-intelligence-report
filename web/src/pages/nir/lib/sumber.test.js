@@ -15,10 +15,10 @@ test("master_tindak_lanjut: awalan tahap, baris kosong, indikator tak dikenal (k
   for (const p of v.harapan.galat_wajib_ada) assert.ok(adaIsu(hasil.galat, p), p);
 });
 
-test("master tindak lanjut fixture Telkom: 32 baris tanpa galat, tanpa awalan", () => {
+test("master tindak lanjut fixture Telkom: 64 baris (16 indikator x 4 rubrik) tanpa galat, tanpa awalan", () => {
   const { baris, galat } = bacaMasterTindakLanjut(bacaJson("telkom-sintetis.tindak-lanjut.json"), telkom);
   assert.deepEqual(galat, []);
-  assert.equal(baris.length, 32);
+  assert.equal(baris.length, 64);
   for (const b of baris) {
     assert.equal(b.tahap.length, telkom.tindak_lanjut.jumlah_tahap);
     for (const t of b.tahap) assert.ok(!/^Tahap/i.test(t) && t === t.trim(), t);

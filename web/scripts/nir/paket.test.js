@@ -57,11 +57,20 @@ function judulCsv(csvPerKelas) {
 }
 
 function masterCsv(rubrik) {
-  const label = ["Belum Muncul", "Kadang Muncul", "Sering Muncul"];
+  const label = ["Belum Muncul", "Kadang Muncul", "Sering Muncul", "Konsisten Muncul"];
   const baris = Object.entries(rubrik.rubrik).flatMap(([kode, teks]) => label.map((kat) =>
     `${kode},x,"${teks}",${kat},Agustus,Langkah satu ${kode}.,Langkah dua ${kode}.,Langkah tiga ${kode}.`));
   return ["Kode Indikator,Karakter,Indikator,Kategori,Bulan di pustaka,Tahap 1,Tahap 2,Tahap 3", ...baris].join("\n");
 }
+
+test("paket: --versi-template mengganti versi template tanpa mengubah isi lain", () => {
+  const judul = judulCsv(CSV_A);
+  const v1 = templateDariPaket({ paket, rubrik: rubrikA, dasar, kodeAkun: "contoh", judulCsv: judul });
+  const v2 = templateDariPaket({ paket, rubrik: rubrikA, dasar, kodeAkun: "contoh", judulCsv: judul, versi: 2 });
+  assert.equal(v1.versi, 1);
+  assert.equal(v2.versi, 2);
+  assert.deepEqual({ ...v2, versi: 1 }, v1);
+});
 
 function siapkan(rubrik, csvPerKelas) {
   const template = templateDariPaket({ paket, rubrik, dasar, kodeAkun: "contoh", judulCsv: judulCsv(csvPerKelas) });

@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import {
   JUDUL_HALAMAN, META_RAPOR, daftarPerluPerhatian, keadaanDariJawaban, karakterBelumDinilai, nilaiLabelPeriode,
-  opsiPeriode, pecahLabelJumlah, pilihPeriode, tingkatArti, urutanKartu, warnaKarakter,
+  opsiPeriode, pecahLabelJumlah, pilihPeriode, tindakLanjutIndikator, tingkatArti, urutanKartu, warnaKarakter,
 } from "./raporAlat.js";
 import { bentukRaporPublik } from "../lib/pratinjau.js";
 import { bangunDataset } from "../lib/dataset.js";
@@ -194,4 +194,20 @@ test("judul bagian tidak tebal", () => {
       assert.doesNotMatch(m[2], /font-weight:\s*(600|700|bold)/, `${f}: .${m[1]}`);
     }
   }
+});
+
+test("tindak lanjut per indikator: praktik baik untuk tingkat positif, penguatan untuk perlu perhatian", () => {
+  const skala = { tingkat: [
+    { kode: "konsisten", perlu_perhatian: false }, { kode: "kadang", perlu_perhatian: true }, { kode: "belum_dinilai", belum_dinilai: true },
+  ] };
+  const periode = {
+    template: { skala, tindak_lanjut: { aktif: true } },
+    siswa: { tindak_lanjut: [{ indikator: "A", kategori: "kadang" }, { indikator: "B", kategori: "konsisten" }, { indikator: "C", kategori: "konsisten" }] },
+    tindak_lanjut: { "A|kadang": ["a1", "a2"], "B|konsisten": ["b1"] },
+  };
+  const peta = tindakLanjutIndikator(periode);
+  assert.deepEqual(peta.get("A"), { tahap: ["a1", "a2"], positif: false });
+  assert.deepEqual(peta.get("B"), { tahap: ["b1"], positif: true });
+  assert.equal(peta.has("C"), false, "tanpa master disetujui tidak tampil");
+  assert.equal(tindakLanjutIndikator({ ...periode, template: { skala, tindak_lanjut: { aktif: false } } }).size, 0);
 });

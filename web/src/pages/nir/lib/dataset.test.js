@@ -53,7 +53,13 @@ for (const nama of FIXTURE) {
       for (const tl of s.tindak_lanjut) {
         const i = s.indikator.find((x) => x.kode === tl.indikator);
         assert.equal(i.kategori, tl.kategori);
-        assert.ok(i.perlu_perhatian);
+        // "semua": setiap indikator yang sudah dinilai; selain itu hanya perlu perhatian.
+        if (template.tindak_lanjut.untuk === "semua") assert.ok(!i.belum_dinilai && i.nilai != null);
+        else assert.ok(i.perlu_perhatian);
+      }
+      if (template.tindak_lanjut.aktif && template.tindak_lanjut.untuk === "semua") {
+        assert.equal(s.tindak_lanjut.length, s.indikator.filter((i) => !i.belum_dinilai && i.nilai != null).length);
+        assert.deepEqual(s.tindak_lanjut.slice(0, s.perlu_perhatian.length).map((t) => t.indikator), s.perlu_perhatian);
       }
       assert.equal(s.murid_id, null);
     }

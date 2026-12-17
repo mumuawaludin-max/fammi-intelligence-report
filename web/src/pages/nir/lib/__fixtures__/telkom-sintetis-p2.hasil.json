@@ -43,7 +43,7 @@
       "jumlah_perlu_perhatian": 5,
       "jumlah_belum_lengkap": 3,
       "jumlah_pdf_ditahan": 1,
-      "jumlah_tindak_lanjut": 20
+      "jumlah_tindak_lanjut": 206
     },
     "kelas": [
       { "kelas_kunci": "X|1", "urutan": 1, "total_siswa": 7, "rata_rata_persen": 64.54, "jumlah_terbaik": 2, "jumlah_perlu_perhatian": 4 },

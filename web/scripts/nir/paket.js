@@ -48,16 +48,17 @@ export function periksaAturanPaket(paket, dasar) {
 
 /**
  * Template NIR untuk satu kelompok rubrik paket.
- * @param {{ paket: object, rubrik: object, dasar: object, kodeAkun: string, judulCsv: Record<string, string[]> }} m
+ * @param {{ paket: object, rubrik: object, dasar: object, kodeAkun: string, judulCsv: Record<string, string[]>, versi?: number }} m
  *   judulCsv = judul kolom CSV per kelas, untuk memetakan kolom karakter ("K1 Bilingual").
  */
-export function templateDariPaket({ paket, rubrik, dasar, kodeAkun, judulCsv }) {
+export function templateDariPaket({ paket, rubrik, dasar, kodeAkun, judulCsv, versi = 1 }) {
   const galatAturan = periksaAturanPaket(paket, dasar);
   if (galatAturan.length) throw new Error(`Aturan paket tidak sama dengan template dasar: ${galatAturan.join("; ")}.`);
   const t = structuredClone(dasar);
   delete t.sidik_formula;
   t.kode = `${kodeAkun}-${slugKode(rubrik.id)}`;
-  t.versi = 1;
+  // Versi baru dipakai bila versi sebelumnya sudah tertanam dengan isi lain (--versi-template).
+  t.versi = versi;
   t.nama = `Rapor Karakter ${paket.sekolah} (${rubrik.nama})`;
   t.catatan = `Diturunkan dari paket data ${paket.sekolah} ${paket.periode}, kelompok rubrik ${rubrik.id}. Tanpa data siswa.`;
 

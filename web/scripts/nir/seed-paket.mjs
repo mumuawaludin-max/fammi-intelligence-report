@@ -3,7 +3,7 @@
 // rubrik (satu template dan satu periode per rubrik, panduan admin bagian 3a).
 //
 //   npm run nir:seed-paket -- --paket nir-data-lokal/<folder paket> --kode-akun <kode>
-//     [--kode-bulan 2026-11] [--tanpa-gelar] [--batas-kb 250]
+//     [--kode-bulan 2026-11] [--tanpa-gelar] [--batas-kb 250] [--versi-template 2]
 //
 // Paket berisi nama siswa: hanya boleh di web/nir-data-lokal/ (gitignored). Keluaran di
 // <paket>/seed/<nn-rubrik>/ dengan berkas 01 sampai 04 yang sama dengan nir:seed-sql (runbook 7b),
@@ -54,6 +54,11 @@ ${daftar}
 
 Bila 01-setup.sql meminta p_school_id: isi id sekolah dari Admin CMS > Sekolah & Modul di baris
 atas berkas itu, untuk SEMUA folder.
+
+Data paket berubah sesudah seed lama dijalankan: Tarik terbit dulu bila periodenya sudah terbit, lalu
+jalankan seed baru ini seperti di atas. Murid yang sudah tercatat dipakai ulang lewat nama, jadi
+tautan orang tua tetap. Bila 01-setup.sql menolak karena template sudah ada dengan isi berbeda, buat
+ulang seed dengan --versi-template sesuai angka di pesan galat (runbook 7e).
 `;
 }
 
@@ -67,6 +72,8 @@ async function jalankanCli() {
     throw new Error("Folder paket wajib di dalam web/nir-data-lokal/ (gitignored), karena berisi nama siswa.");
   }
   const tanpaGelar = argv.includes("--tanpa-gelar");
+  const versiTemplate = nilai("--versi-template") ? Number(nilai("--versi-template")) : 1;
+  if (!Number.isInteger(versiTemplate) || versiTemplate < 1) throw new Error("--versi-template harus bilangan bulat 1 atau lebih.");
   const batasBerkas = nilai("--batas-kb") ? Number(nilai("--batas-kb")) * 1000 : undefined;
 
   const paket = JSON.parse(baca(dirPaket, "laporan_karakter.json"));
@@ -84,7 +91,7 @@ async function jalankanCli() {
   for (const [i, rubrik] of paket.kelompok_rubrik.entries()) {
     const csvPerKelas = Object.fromEntries(rubrik.kelas.map((k) => [k, baca(dirPaket, "csv", berkasCsvKelas(k))]));
     const judulCsv = Object.fromEntries(Object.entries(csvPerKelas).map(([k, teks]) => [k, bacaCsv(teks).judul]));
-    const template = templateDariPaket({ paket, rubrik, dasar, kodeAkun, judulCsv });
+    const template = templateDariPaket({ paket, rubrik, dasar, kodeAkun, judulCsv, versi: versiTemplate });
     const sumber = sumberDariPaket(paket, rubrik, csvPerKelas);
     const master = bacaMasterTindakLanjut(bacaCsv(baca(dirPaket, "tindak_lanjut", `${rubrik.id}.csv`)).baris, template);
     const { kode, label } = periodeRubrik(paket, rubrik, kodeBulan);
