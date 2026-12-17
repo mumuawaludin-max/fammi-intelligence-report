@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { beriBantalan, kecerahanLatar, kotakIsi, latarJadiBening, periksaBerkasTtd, TTD_MAKS_DATA_URL, TTD_PIKSEL, ukuranPas, RASIO_TTD } from "./ttdAlat.js";
+import { beriBantalan, kecerahanLatar, kotakIsi, latarJadiBening, periksaBerkasTtd, sudahBening, TTD_MAKS_DATA_URL, TTD_PIKSEL, ukuranPas, RASIO_TTD } from "./ttdAlat.js";
 import { bytesTtd } from "../pdf/index.js";
 
 /** Citra RGBA kertas abu terang dengan satu garis tinta biru tua di baris `yTinta`. */
@@ -18,6 +18,15 @@ test("periksaBerkasTtd: hanya PNG, JPG, WEBP sampai 5 MB", () => {
   assert.equal(periksaBerkasTtd({ type: "application/pdf", size: 10 }), "jenis");
   assert.equal(periksaBerkasTtd({ type: "image/png", size: 5 * 1024 * 1024 + 1 }), "besar_berkas");
   assert.equal(periksaBerkasTtd(null), "jenis");
+});
+
+test("sudahBening: PNG berlatar bening tidak dibersihkan ulang", () => {
+  assert.equal(sudahBening(citraKertas(16, 10)), false, "foto kertas");
+  const bening = citraKertas(16, 10);
+  for (let i = 3; i < bening.length; i += 4) bening[i] = 0;
+  for (let x = 3; x <= 12; x++) bening[(5 * 16 + x) * 4 + 3] = 255;
+  assert.equal(sudahBening(bening), true);
+  assert.deepEqual(kotakIsi(bening, 16, 10), { x: 3, y: 5, w: 10, h: 1 }, "tinta utuh tanpa dibersihkan");
 });
 
 test("latarJadiBening: kertas abu jadi bening, tinta tetap pekat", () => {

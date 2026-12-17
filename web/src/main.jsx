@@ -85,6 +85,15 @@ if (import.meta.env.DEV) {
       </Suspense>
     );
   };
+  // Admin CMS > Tempel TTD Rapor (?preview=ttd-rapor), tanpa Supabase.
+  const TtdRaporPreview = lazy(() => import("./pages/admin/screens/ttdRapor/TtdRaporPreview.jsx"));
+  PREVIEWS["ttd-rapor"] = function PratinjauTtdRapor() {
+    return (
+      <Suspense fallback={null}>
+        <TtdRaporPreview />
+      </Suspense>
+    );
+  };
   // New Intelligence Report (?preview=nir-rapor|nir-walas|nir-kepsek|nir-pdf|nir-cms). Lewat glob supaya
   // pratinjau yang berkasnya belum ada tidak memecahkan dev server.
   const PRATINJAU_NIR = {

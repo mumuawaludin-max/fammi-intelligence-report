@@ -167,6 +167,13 @@ export function IconRapor(props) {
   </>);
 }
 
+export function IconTtd(props) {
+  return base(props, <>
+    <path d="M3 17c2.5-6 4.5-9 6-9s-1 9 1 9 3-6 4.5-6-.5 5 1 5 2-2 3.5-2" />
+    <path d="M3 21h18" />
+  </>);
+}
+
 export function IconBook(props) {
   return base(props, <>
     <path d="M4 19.5V5a2 2 0 0 1 2-2h14v15H6.5A2.5 2.5 0 0 0 4 20.5" />

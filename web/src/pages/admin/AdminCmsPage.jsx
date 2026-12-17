@@ -25,6 +25,8 @@ import { KodeDemo } from './screens/KodeDemo';
 import { KatalogBuku } from './screens/KatalogBuku';
 // Rapor Karakter (NIR) dimuat saat menunya dibuka, supaya layar CMS lain tidak ikut mengunduhnya.
 const NirCms = lazy(() => import('./screens/nir/NirCms.jsx'));
+// Tempel TTD Rapor memuat pdf.js dan pdf-lib, jadi ikut dimuat saat menunya dibuka saja.
+const TtdRapor = lazy(() => import('./screens/ttdRapor/TtdRapor.jsx').then((m) => ({ default: m.TtdRapor })));
 
 function Screen({ name }) {
   switch (name) {
@@ -41,6 +43,7 @@ function Screen({ name }) {
     case 'kode-demo': return <KodeDemo />;
     case 'katalog-buku': return <KatalogBuku />;
     case 'nir': return <Suspense fallback={null}><NirCms /></Suspense>;
+    case 'ttd-rapor': return <Suspense fallback={null}><TtdRapor /></Suspense>;
     default: return <Dashboard />;
   }
 }
