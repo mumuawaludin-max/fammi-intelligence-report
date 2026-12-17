@@ -131,6 +131,34 @@ export function Centang({ label, nilai, onUbah, disabled }) {
   );
 }
 
+/**
+ * Pilihan gelar nama kepala sekolah dan wali kelas: dua tombol bergeser (radio), dengan contoh
+ * nama supaya admin melihat akibatnya sebelum memilih.
+ */
+export function PilihanGelar({ tanpaGelar, onUbah, catatan }) {
+  const pilihan = [
+    { nilai: false, label: "Tampilkan gelar", contoh: "Ratna Fiktif, S.Pd." },
+    { nilai: true, label: "Hapus gelar", contoh: "Ratna Fiktif" },
+  ];
+  return (
+    <div className={c.gelar}>
+      <div>
+        <p className={c.label} id="nir-pilihan-gelar">Gelar di nama</p>
+        <p className={`${c.kecil} ${c.redup}`}>{catatan ?? "Berlaku untuk kepala sekolah dan wali kelas di rapor web dan PDF."}</p>
+      </div>
+      <div className={c.gelarPilihan} role="radiogroup" aria-labelledby="nir-pilihan-gelar">
+        {pilihan.map((p) => (
+          <button key={p.label} type="button" role="radio" aria-checked={tanpaGelar === p.nilai} className={c.gelarTombol}
+            data-aktif={tanpaGelar === p.nilai || undefined} onClick={() => tanpaGelar !== p.nilai && onUbah(p.nilai)}>
+            <span>{p.label}</span>
+            <span className={c.gelarContoh}>{p.contoh}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function Kosong({ children }) {
   return <div className={c.kosong}>{children}</div>;
 }

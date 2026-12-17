@@ -11,15 +11,22 @@ import { penghalangLabelPeriode, peringatanLabelPeriode, pesanGalatNir } from ".
 import { templateUntukKelengkapan } from "./pemetaan.js";
 import { bukaBukuKerja, pilihSheet } from "./xlsx.js";
 import { gabungKelas, galatKelengkapan, kelasDiData, kelengkapanBawaan, rapikanKelengkapan } from "./periode.js";
-import { Chip, DaftarIsu, Isian, Kartu, Pesan, Unggah } from "./ui.jsx";
+import { buangGelar, gabungSimpanan, kembalikanGelar } from "./gelar.js";
+import { Chip, DaftarIsu, Isian, Kartu, Pesan, PilihanGelar, Unggah } from "./ui.jsx";
 import c from "./nirCms.module.css";
 
 export default function PeriodeKelengkapan({ template, sekolah, alur, daftarPeriode = [], onSelesai, onSimpanBawaan }) {
   const { klien, beriTahu, berkasContoh } = useNir();
   const diData = useMemo(() => kelasDiData(alur.sumber, template), [alur.sumber, template]);
+  // Pilihan gelar: dari langkah ini sebelumnya bila admin kembali, selain itu dari pengaturan sekolah.
+  const [tanpaGelar, setTanpaGelar] = useState(() => alur.tanpaGelar ?? !!sekolah.nir?.kelengkapan_bawaan?.tanpa_gelar);
+  const [simpananGelar, setSimpananGelar] = useState(null);
   const [form, setForm] = useState(() => {
     const awal = alur.kelengkapan ?? kelengkapanBawaan(sekolah.nir, alur.label);
-    return { periode: { ...awal.periode, label: awal.periode.label || alur.label }, kelas: gabungKelas(awal.kelas, diData) };
+    const f = { periode: { ...awal.periode, label: awal.periode.label || alur.label }, kelas: gabungKelas(awal.kelas, diData) };
+    if (!tanpaGelar) return f;
+    const b = buangGelar({ kepala: f.periode.kepala_sekolah, kelas: f.kelas });
+    return { periode: { ...f.periode, kepala_sekolah: b.kepala }, kelas: b.kelas };
   });
   const [galatSheet, setGalatSheet] = useState([]);
   const jalurXlsx = template.sumber?.kelengkapan?.jalur === "xlsx";
@@ -31,13 +38,33 @@ export default function PeriodeKelengkapan({ template, sekolah, alur, daftarPeri
   const labelKembar = penghalangLabelPeriode({ kode: alur.kode, label: rapi.periode.label, daftar: daftarPeriode });
 
   const setP = (k) => (v) => setForm((f) => ({ ...f, periode: { ...f.periode, [k]: v } }));
+  function ubahGelar(nilai) {
+    const nama = { kepala: form.periode.kepala_sekolah, kelas: form.kelas };
+    let hasil;
+    if (nilai) {
+      hasil = buangGelar(nama);
+      setSimpananGelar((s) => gabungSimpanan(s, hasil.simpanan));
+    } else {
+      hasil = kembalikanGelar(nama, simpananGelar);
+    }
+    setTanpaGelar(nilai);
+    setForm((f) => ({ ...f, periode: { ...f.periode, kepala_sekolah: hasil.kepala }, kelas: hasil.kelas }));
+  }
+
   const setK = (i, k, v) => setForm((f) => ({ ...f, kelas: f.kelas.map((x, j) => (j === i ? { ...x, [k]: v } : x)) }));
 
   async function bacaSheet(buffer) {
     try {
       const bk = await bukaBukuKerja(buffer);
       const nama = pilihSheet(bk.sheet, tKel.sumber.kelengkapan.sheet);
-      const { kelengkapan, galat: g } = bacaKelengkapan(bk.baris(nama) ?? [], tKel);
+      const dibaca = bacaKelengkapan(bk.baris(nama) ?? [], tKel);
+      const g = dibaca.galat;
+      let kelengkapan = dibaca.kelengkapan;
+      if (tanpaGelar) {
+        const b = buangGelar({ kepala: kelengkapan.periode.kepala_sekolah, kelas: kelengkapan.kelas });
+        setSimpananGelar((s) => gabungSimpanan(s, b.simpanan));
+        kelengkapan = { ...kelengkapan, periode: { ...kelengkapan.periode, kepala_sekolah: b.kepala }, kelas: b.kelas };
+      }
       setGalatSheet(g);
       setForm((f) => ({
         periode: {
@@ -57,7 +84,11 @@ export default function PeriodeKelengkapan({ template, sekolah, alur, daftarPeri
   async function simpanBawaan() {
     try {
       await pastikan(klien.from("nir_sekolah").update({
-        kelengkapan_bawaan: { periode: { tempat: rapi.periode.tempat, tanggal: rapi.periode.tanggal, kepala_sekolah: rapi.periode.kepala_sekolah }, kelas: rapi.kelas },
+        kelengkapan_bawaan: {
+          periode: { tempat: rapi.periode.tempat, tanggal: rapi.periode.tanggal, kepala_sekolah: rapi.periode.kepala_sekolah },
+          kelas: rapi.kelas,
+          ...(tanpaGelar ? { tanpa_gelar: true } : {}),
+        },
       }).eq("school_id", sekolah.id));
       beriTahu("Tersimpan sebagai isian bawaan sekolah.", "aman");
       onSimpanBawaan?.();
@@ -70,7 +101,7 @@ export default function PeriodeKelengkapan({ template, sekolah, alur, daftarPeri
     if (galat.length) return beriTahu(galat[0], "bahaya");
     if (labelKembar) return beriTahu(labelKembar, "bahaya");
     if (galatSheet.length) return beriTahu("Sheet kelengkapan masih punya galat.", "bahaya");
-    onSelesai(rapi);
+    onSelesai(rapi, tanpaGelar);
   }
 
   const kurang = form.kelas.filter((k) => !k.tanpaSiswa && !k.wali_kelas.trim()).length;
@@ -90,6 +121,7 @@ export default function PeriodeKelengkapan({ template, sekolah, alur, daftarPeri
         <Isian label="Tanggal tanda tangan" nilai={form.periode.tanggal} onUbah={setP("tanggal")} placeholder="mis. 5 Desember 2026" />
         <Isian label="Kepala sekolah" nilai={form.periode.kepala_sekolah} onUbah={setP("kepala_sekolah")} />
       </div>
+      <PilihanGelar tanpaGelar={tanpaGelar} onUbah={ubahGelar} />
       {labelKembar && <Pesan nada="bahaya" judul="Label periode kembar">{labelKembar}</Pesan>}
       {peringatanLabel.length > 0 && <Pesan nada="peringatan" judul={`Periksa label periode ${alur.kode}`}>{peringatanLabel.join(" ")}</Pesan>}
       <div className={c.barisAntara}>

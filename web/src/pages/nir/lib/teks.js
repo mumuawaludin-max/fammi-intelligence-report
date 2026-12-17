@@ -163,3 +163,17 @@ export function waliKelasUtama(teks) {
 export function teksWaliKelas(teks) {
   return daftarWaliKelas(teks).join(" dan ");
 }
+
+/** Gelar di depan nama: Haji/Hajjah, doktor, insinyur, profesor, kiai haji. */
+const GELAR_DEPAN = /^(?:(?:h|hj|dr|drs|dra|ir|prof|kh)\.\s*)+/i;
+
+/**
+ * Nama tanpa gelar: bagian sesudah koma pertama dan gelar depan dibuang, tiap wali kelas bila
+ * satu kelas punya dua. "HJ. SRI CONTOH, S.Pd." -> "SRI CONTOH". Pilihan per sekolah, bukan
+ * aturan tetap: sebagian sekolah ingin gelar tetap tercetak (pemilik produk 2026-12-17).
+ * @param {string} teks
+ * @returns {string}
+ */
+export function hapusGelar(teks) {
+  return gabungWaliKelas(daftarWaliKelas(teks).map((n) => namaTanpaGelar(n).replace(GELAR_DEPAN, "").trim() || namaTanpaGelar(n)));
+}
