@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import { PDFDict, PDFDocument, PDFName } from "pdf-lib";
 import { susunPdf, susunPdfKelas } from "./gambarPdf.js";
 import { FIXTURE, bacaJson, fontPaket, masukanEkstrem, masukanFixture } from "./__uji__/bantuPdf.js";
+import { BATAS } from "../lib/kontrak.js";
 
 const font = fontPaket();
 const lewati = font ? false : "paket @fontsource/google-sans-flex belum terpasang";
@@ -25,6 +26,23 @@ async function periksaPdf(pdf, pesan) {
   const deskriptor = doc.context.enumerateIndirectObjects().filter(([, o]) => o instanceof PDFDict && o.has(PDFName.of("FontFile2")));
   assert.equal(deskriptor.length, 3, `${pesan}: tiga font tertanam`);
   return doc;
+}
+
+// Batas panjang teks indikator aman untuk kalimat biasa: 6 dan 8 karakter, semua indikator
+// sepanjang batas, data ekstrem di slot lain. Bila batas dinaikkan dan uji ini gagal, turunkan lagi.
+for (const [jumlahKarakter, perKarakter] of [[6, 6], [8, 5]]) {
+  test(`PDF teks indikator sepanjang batas: ${jumlahKarakter} karakter x ${perKarakter} indikator muat`, { skip: lewati }, async () => {
+    const kalimat = "Mendengarkan pendapat orang lain sampai selesai sebelum menanggapi dengan bahasa yang santun dan jelas kepada teman sekelas. ";
+    const t = bacaJson("template-telkom.json");
+    delete t.sidik_formula;
+    t.instrumen.karakter = Array.from({ length: jumlahKarakter }, (_, i) => ({
+      kode: `K${i + 1}`, nama: "Independent", nama_sumber: "Independent",
+      indikator: Array.from({ length: perKarakter }, (_, j) => ({ kode: `K${i + 1}P${j + 1}`, teks: kalimat.repeat(3).slice(0, BATAS.panjang_teks_indikator).trim() })),
+    }));
+    const { pdf, luber } = await susunPdf(masukanEkstrem(t), { font, logoContoh: true });
+    assert.deepEqual(luber, []);
+    await periksaPdf(pdf, `batas ${jumlahKarakter} karakter`);
+  });
 }
 
 for (const f of FIXTURE) {

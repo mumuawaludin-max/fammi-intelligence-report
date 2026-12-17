@@ -162,6 +162,56 @@ export function penghalangLabelPeriode({ kode, label, daftar = [] }) {
   return kembar ? `Label "${String(label).trim()}" sudah dipakai periode ${kembar.kode}. Ganti label supaya orang tua bisa membedakan keduanya.` : null;
 }
 
+// ── Template per periode ─────────────────────────────────────────────────────────────────────
+// Satu sekolah boleh punya lebih dari satu rubrik (mis. KB-TK A dan TK B), masing-masing satu
+// template. Template ditetapkan per PERIODE (nir_periode.template_kode); template di nir_sekolah
+// hanya bawaan yang terpilih saat penarikan dibuka. Server hanya mensyaratkan template aktif.
+
+export const kunciTemplate = (t) => `${t?.kode ?? t?.template_kode}@${Number(t?.versi ?? t?.template_versi)}`;
+
+/**
+ * Template aktif yang bisa dipakai menarik periode sekolah, urut: bawaan sekolah, lalu yang
+ * pernah dipakai periode sekolah ini, lalu sisanya menurut kode dan versi terbaru.
+ * @returns {Array<{ kunci: string, template: object, bawaan: boolean, pernah: boolean }>}
+ */
+export function pilihanTemplatePeriode({ daftarTemplate = [], nirSekolah = null, daftarPeriode = [] }) {
+  const kunciBawaan = nirSekolah ? kunciTemplate(nirSekolah) : null;
+  const kodePernah = new Set((daftarPeriode ?? []).map((p) => p.template_kode));
+  const peringkat = (x) => (x.bawaan ? 0 : x.pernah ? 1 : 2);
+  return (daftarTemplate ?? [])
+    .filter((t) => t.status === "aktif")
+    .map((t) => ({ kunci: kunciTemplate(t), template: t, bawaan: kunciTemplate(t) === kunciBawaan, pernah: kodePernah.has(t.kode) }))
+    .sort((a, b) => peringkat(a) - peringkat(b)
+      || String(a.template.kode).localeCompare(String(b.template.kode))
+      || Number(b.template.versi) - Number(a.template.versi));
+}
+
+/**
+ * Template awal sebuah alur penarikan: template periode yang ditarik ulang bila masih aktif,
+ * lalu bawaan sekolah, lalu pilihan pertama. Null bila tidak ada template aktif.
+ */
+export function templateAwalPeriode(pilihan, periodeLama = null) {
+  if (periodeLama) {
+    const sama = pilihan.find((x) => x.kunci === kunciTemplate(periodeLama))
+      ?? pilihan.find((x) => x.template.kode === periodeLama.template_kode);
+    if (sama) return sama.kunci;
+  }
+  return (pilihan.find((x) => x.bawaan) ?? pilihan[0])?.kunci ?? null;
+}
+
+/**
+ * Penghalang: kode periode sudah dipakai periode sekolah ini dengan template LAIN. Satu kode
+ * hanya untuk satu template, karena menyimpan draf berkode sama menimpa periode itu. Versi lain
+ * dari template yang sama tetap boleh (koreksi rubrik). Mengembalikan pesan, atau null.
+ */
+export function penghalangTemplatePeriode({ kode, template, daftar = [] }) {
+  if (!template) return null;
+  const bentrok = (daftar ?? []).find((p) => p.kode === String(kode ?? "").trim() && p.template_kode !== template.kode);
+  if (!bentrok) return null;
+  const dasar = /^[0-9]{4}-[0-9]{2}/.exec(bentrok.kode)?.[0] ?? bentrok.kode;
+  return `Kode ${bentrok.kode} sudah dipakai periode ${bentrok.label} dengan template ${bentrok.template_kode}. Satu kode hanya untuk satu template: beri akhiran, mis. ${dasar}-b, dan label yang berbeda.`;
+}
+
 // ── Username wali kelas (D4, D5) ──────────────────────────────────────────────────────────────
 
 /** Slug username (D5): huruf kecil tanpa diakritik, pemisah '-', maks 24. */

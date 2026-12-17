@@ -1,7 +1,7 @@
 // Uji alat murni layar Penarikan Periode dan pratinjau PDF CMS nir.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { denganTahanManual, gabungKelas, penghalangLain, siswaContoh } from "./periode.js";
+import { denganTahanManual, gabungKelas, kelasUntukBawaan, penghalangLain, siswaContoh } from "./periode.js";
 import { petaTindakLanjut } from "./pdfAlat.js";
 
 test("gabungKelas menandai kelas tanpa siswa dan menambah kelas yang hanya ada di data", () => {
@@ -9,6 +9,21 @@ test("gabungKelas menandai kelas tanpa siswa dan menambah kelas yang hanya ada d
   assert.deepEqual(hasil.map((k) => [k.kunci, k.tanpaSiswa]), [["X|1", false], ["X|2", true], ["XI|MIGEO|1", false]]);
   assert.equal(hasil[2].label, "XI MIGEO 1");
   assert.equal(hasil[2].wali_kelas, "");
+});
+
+test("kelasUntukBawaan menyimpan kelas rubrik lain yang tidak ikut ditarik", () => {
+  const form = {
+    periode: { label: "November 2026", tempat: "Kota", tanggal: "1 Desember 2026", kepala_sekolah: "Kepala Fiktif" },
+    kelas: [
+      { kunci: "KB", label: "KB", wali_kelas: "Wali Satu", tanpaSiswa: true },
+      { kunci: "TK|B", label: "TK B", wali_kelas: "Wali Dua", tanpaSiswa: false },
+      { kunci: "", label: "  ", wali_kelas: "", tanpaSiswa: true },
+    ],
+  };
+  assert.deepEqual(kelasUntukBawaan(form, null), [
+    { kunci: "KB", label: "KB", wali_kelas: "Wali Satu" },
+    { kunci: "TK|B", label: "TK B", wali_kelas: "Wali Dua" },
+  ]);
 });
 
 test("penghalangLain membuang kelas_tanpa_akun saja", () => {

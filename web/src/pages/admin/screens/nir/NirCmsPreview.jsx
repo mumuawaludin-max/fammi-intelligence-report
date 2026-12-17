@@ -184,6 +184,10 @@ async function siapkan(data, mulai) {
   t.tanam("nir_template", { kode: isi.kode, versi: isi.versi, nama: isi.nama, status: mulai === "siap" ? "aktif" : "draf", isi, diaktifkan_pada: mulai === "siap" ? new Date().toISOString() : null });
 
   if (mulai === "siap") {
+    // Template aktif kedua yang bukan bawaan sekolah, supaya pilihan Template per periode
+    // (sekolah dengan dua rubrik) bisa dicoba di langkah Sumber.
+    const lain = isi.kode === templateVariasiA.kode ? templateVariasiB : templateVariasiA;
+    t.tanam("nir_template", { kode: lain.kode, versi: lain.versi, nama: lain.nama, status: "aktif", isi: lain, diaktifkan_pada: new Date().toISOString() });
     t.tanam("school_modules", { school_id: SEKOLAH, modul: "nir", aktif: true });
     const kb = r.kel ? { periode: { tempat: r.kel.periode.tempat, tanggal: r.kel.periode.tanggal, kepala_sekolah: r.kel.periode.kepala_sekolah }, kelas: r.kel.kelas.map((k) => ({ kunci: k.kunci, label: k.label, wali_kelas: k.wali_kelas })) } : {};
     t.tanam("nir_sekolah", { school_id: SEKOLAH, template_kode: isi.kode, template_versi: isi.versi, kode_akun: r.kodeAkun, identitas: { nama_tampil: r.nama }, kelengkapan_bawaan: kb });

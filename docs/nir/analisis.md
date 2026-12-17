@@ -289,7 +289,7 @@ Nilai ini konstanta mesin, bukan isi template. Template yang melanggar ditolak s
 | tingkat skala selain belum dinilai | 2 sampai 6 | legenda Arti Penilaian dua kolom |
 | `jumlah_tahap` | 1 sampai 5 | |
 | panjang nama karakter | 40 karakter | satu baris di kartu Top PDF; Telkom terpanjang 32 |
-| panjang teks indikator | 120 karakter | maksimal dua baris di baris perlu perhatian PDF; Telkom terpanjang 76 |
+| panjang teks indikator | 140 karakter (120 sampai 2026-12-17) | kalimat biasa sepanjang 140 tetap muat di PDF untuk 6 sampai 8 karakter; Telkom terpanjang 76, rubrik PAUD pertama 131 |
 | panjang label tingkat | 20 karakter | label kecil di kanan baris PDF |
 | panjang `keterangan` tingkat | 40 karakter | satu baris di legenda dua kolom |
 | panjang nama siswa tampil | 60 karakter | Telkom terpanjang 39 |
