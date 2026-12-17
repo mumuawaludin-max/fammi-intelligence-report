@@ -36,6 +36,7 @@ const KOLOM = {
   nir_siswa_periode: { periode_id: null, murid_id: null, kelas_id: null, school_id: null, kunci_sumber: null, no: null, data: null, pdf_ditahan: false, alasan_tahan: null, muat_id: null, diperbarui_pada: SEKARANG },
   nir_tindak_lanjut: { id: UUID, template_kode: null, school_id: null, indikator: null, kategori: null, versi: null, tahap: null, status: "menunggu_persetujuan", sumber: null, catatan_peninjau: null, dibuat_oleh: null, dibuat_pada: SEKARANG, ditinjau_oleh: null, ditinjau_pada: null, diganti_pada: null },
   nir_template_wa: { profile_id: null, isi: null, diperbarui_pada: SEKARANG },
+  nir_ttd_walas: { profile_id: null, gambar: null, diperbarui_pada: SEKARANG },
   nir_akses_log: { id: null, waktu: SEKARANG, jenis: null, klien: null, school_id: null, murid_id: null, periode_id: null, pelaku: null },
   nir_rahasia: { id: true, pepper: null },
   profiles: { id: UUID, username: null, nama: null, peran: null, school_id: null, cakupan: null, murid_id: null },
@@ -48,7 +49,7 @@ export const TABEL_TIRUAN = Object.freeze(Object.keys(KOLOM));
 const KUNCI_UTAMA = {
   nir_template: ["id"], nir_sekolah: ["school_id"], nir_periode: ["id"], nir_periode_admin: ["periode_id"],
   nir_kelas: ["id"], nir_murid: ["id"], nir_murid_alias: ["id"], nir_siswa_periode: ["periode_id", "murid_id"],
-  nir_tindak_lanjut: ["id"], nir_template_wa: ["profile_id"], nir_akses_log: ["id"], nir_rahasia: ["id"],
+  nir_tindak_lanjut: ["id"], nir_template_wa: ["profile_id"], nir_ttd_walas: ["profile_id"], nir_akses_log: ["id"], nir_rahasia: ["id"],
   profiles: ["id"], schools: ["id"], school_modules: ["school_id", "modul"],
 };
 
@@ -78,6 +79,7 @@ const WAJIB = {
   nir_siswa_periode: ["periode_id", "murid_id", "kelas_id", "school_id", "kunci_sumber", "no", "data", "pdf_ditahan", "muat_id"],
   nir_tindak_lanjut: ["id", "template_kode", "indikator", "kategori", "versi", "tahap", "status", "sumber"],
   nir_template_wa: ["profile_id", "isi"],
+  nir_ttd_walas: ["profile_id", "gambar"],
   nir_akses_log: ["id", "jenis"],
   profiles: ["id"], schools: ["id"], school_modules: ["school_id", "modul", "aktif"],
 };
@@ -153,6 +155,9 @@ const CEK = {
   nir_template_wa: [
     ["nir_template_wa_isi_check", (b) => panjangAntara(b.isi, 1, 2000) && pesanWaSah(b.isi)],
   ],
+  nir_ttd_walas: [
+    ["nir_ttd_walas_gambar_check", (b) => panjangAntara(b.gambar, 100, 200000) && b.gambar.startsWith("data:image/png;base64,") && /^[A-Za-z0-9+/]+={0,2}$/.test(b.gambar.slice(22))],
+  ],
   nir_akses_log: [
     ["nir_akses_log_jenis_check", (b) => ["buka_ok", "buka_gagal", "ganti_token", "murid_aktif", "murid_nonaktif", "terbit", "tarik_terbit"].includes(b.jenis)],
   ],
@@ -173,6 +178,7 @@ const FK = {
   ],
   nir_tindak_lanjut: [["nir_tindak_lanjut_school_id_fkey", ["school_id"], "nir_sekolah", ["school_id"]]],
   nir_template_wa: [["nir_template_wa_profile_id_fkey", ["profile_id"], "profiles", ["id"]]],
+  nir_ttd_walas: [["nir_ttd_walas_profile_id_fkey", ["profile_id"], "profiles", ["id"]]],
 };
 
 /** Relasi untuk embed select `tabel(kolom)`: [anak, kolom anak, induk, kolom induk]. */
@@ -223,6 +229,7 @@ const HAK = {
     delete: true,
   },
   nir_template_wa: { select: "*", insert: "*", update: "*", delete: true },
+  nir_ttd_walas: { select: "*", insert: "*", update: "*", delete: true },
   nir_akses_log: { select: "*" },
   nir_rahasia: {},
   profiles: { select: "*", insert: "*", update: "*", delete: true },
@@ -230,7 +237,7 @@ const HAK = {
   school_modules: { select: "*", insert: "*", update: "*", delete: true },
 };
 
-const TABEL_SENTUH = new Set(["nir_template", "nir_sekolah", "nir_periode", "nir_periode_admin", "nir_siswa_periode", "nir_template_wa"]);
+const TABEL_SENTUH = new Set(["nir_template", "nir_sekolah", "nir_periode", "nir_periode_admin", "nir_siswa_periode", "nir_template_wa", "nir_ttd_walas"]);
 
 // ── Galat ────────────────────────────────────────────────────────────────────────────────────
 
@@ -475,7 +482,7 @@ export function buatSupabaseTiruan(opsi = {}) {
       case "nir_murid": return h.admin || h.muridSaya().has(b.id);
       case "nir_tindak_lanjut":
         return h.admin || (b.status === "disetujui" && h.templateSaya().some((x) => x.template_kode === b.template_kode && (b.school_id == null || b.school_id === x.school_id)));
-      case "nir_template_wa": return h.admin || b.profile_id === h.uid;
+      case "nir_template_wa": case "nir_ttd_walas": return h.admin || b.profile_id === h.uid;
       case "profiles": return h.admin || b.id === h.uid;
       case "schools": return h.admin || b.id === h.prof?.school_id;
       case "school_modules": return h.admin || b.school_id === h.prof?.school_id;
@@ -486,7 +493,7 @@ export function buatSupabaseTiruan(opsi = {}) {
   /** Policy tulis: using (update/delete) dan with check (insert/update). */
   function bolehTulis(tabel, b, h, cek) {
     if (h.anon) return false;
-    if (tabel === "nir_template_wa") return h.admin || (b.profile_id === h.uid && (!cek || h.kelasSaya().size > 0));
+    if (tabel === "nir_template_wa" || tabel === "nir_ttd_walas") return h.admin || (b.profile_id === h.uid && (!cek || h.kelasSaya().size > 0));
     if (tabel === "nir_akses_log" || tabel === "nir_rahasia") return false;
     return h.admin;
   }

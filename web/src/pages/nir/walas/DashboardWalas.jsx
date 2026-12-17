@@ -7,7 +7,7 @@ import Ikon from "../bersama/Ikon.jsx";
 import { BarPersen, IkonKotak, KeadaanPesan, Kerangka, Lencana, Pemilih, Tombol } from "../bersama/Ui.jsx";
 import tokens from "../nirTokens.module.css";
 import { logoAman, tautanRapor } from "../bersama/tautan.js";
-import { teksWaliKelas } from "../lib/teks.js";
+import { daftarWaliKelas, teksWaliKelas, waliKelasUtama } from "../lib/teks.js";
 import { varNir } from "../bersama/warna.js";
 import { formatPersen } from "../lib/tampil.js";
 import { useNirWalas } from "./useNirWalas.js";
@@ -15,6 +15,7 @@ import { PDF_TERSEDIA, unduhPdfSiswa, unduhZipKelas } from "./pdfAksi.js";
 import { LABEL_LENCANA, bolehBagikan, bolehPdf, lencanaSiswa, potongHalaman, saringSiswa, teksAlasanTahan, warnaNilai } from "./walasAlat.js";
 import ModalWhatsApp from "./ModalWhatsApp.jsx";
 import DialogTautan from "./DialogTautan.jsx";
+import DialogTtd from "./DialogTtd.jsx";
 import css from "./walas.module.css";
 
 const PESAN_PDF_BELUM = "Pembuat PDF belum tersedia di versi ini.";
@@ -47,7 +48,7 @@ async function salinTeks(teks) {
   t.remove();
 }
 
-function Kepala({ periode, session, onKeluar }) {
+function Kepala({ periode, session, onKeluar, onTtd }) {
   const [buka, setBuka] = useState(false);
   const ref = useRef(null);
   const logo = logoAman(periode?.identitas?.logo_url);
@@ -81,6 +82,9 @@ function Kepala({ periode, session, onKeluar }) {
         <div className={css.menu} role="menu">
           <span className={css.menuNama}>{session?.nama ?? ""}</span>
           <span className={css.menuKet}>Wali Kelas</span>
+          {onTtd && (
+            <Tombol gaya="garis" ikon="draw" role="menuitem" onClick={() => { setBuka(false); onTtd(); }}>Tanda Tangan Digital</Tombol>
+          )}
           {onKeluar && (
             <Tombol gaya="garis" ikon="arrow_back" role="menuitem" onClick={onKeluar}>Keluar</Tombol>
           )}
@@ -173,6 +177,7 @@ export default function DashboardWalas({ klien, session, onKeluar }) {
   const [halaman, setHalaman] = useState(1);
   const [wa, setWa] = useState(null);
   const [tautan, setTautan] = useState(null);
+  const [bukaTtd, setBukaTtd] = useState(false);
   const [sibuk, setSibuk] = useState(false);
   const [kemajuan, setKemajuan] = useState(null);
   const [toast, tampilToast] = useToast();
@@ -211,7 +216,7 @@ export default function DashboardWalas({ klien, session, onKeluar }) {
     }
     setSibuk(true);
     try {
-      const h = await unduhPdfSiswa({ periode: p, kelas: d.kelasObj, siswa: s, tindakLanjut: d.tindakLanjut });
+      const h = await unduhPdfSiswa({ periode: p, kelas: d.kelasObj, siswa: s, tindakLanjut: d.tindakLanjut, ttd: d.ttd.gambar });
       if (!h?.ok) tampilToast(h?.kode === "pdf_ditahan" ? "PDF siswa ini ditahan admin." : "Siswa ini belum punya tautan rapor.");
       else if (h.luber?.length) tampilToast("PDF terunduh, tetapi sebagian teks terpotong. Laporkan ke admin.");
     } catch {
@@ -229,7 +234,7 @@ export default function DashboardWalas({ klien, session, onKeluar }) {
     setSibuk(true);
     try {
       const h = await unduhZipKelas(
-        { periode: p, kelas: d.kelasObj, siswa: d.siswa, tindakLanjut: d.tindakLanjut },
+        { periode: p, kelas: d.kelasObj, siswa: d.siswa, tindakLanjut: d.tindakLanjut, ttd: d.ttd.gambar },
         (k) => setKemajuan({ selesai: k.selesai, total: k.total }),
       );
       if (h?.ok) {
@@ -270,7 +275,7 @@ export default function DashboardWalas({ klien, session, onKeluar }) {
     <div className={`${tokens.scope} ${css.halaman}`}>
       <main className={css.bungkus}>
         <div className={css.atas}>
-          <Kepala periode={p} session={session} onKeluar={onKeluar} />
+          <Kepala periode={p} session={session} onKeluar={onKeluar} onTtd={() => setBukaTtd(true)} />
           {d.periode.length > 0 && (
             <div className={css.pemilihGrup}>
               <div className={css.kotak}>
@@ -296,6 +301,19 @@ export default function DashboardWalas({ klien, session, onKeluar }) {
                   />
                 </div>
               )}
+              <button type="button" className={`${css.kotak} ${css.ttdKotak}`} onClick={() => setBukaTtd(true)} aria-haspopup="dialog">
+                {d.ttd.gambar ? (
+                  <span className={css.ttdMini}><img src={d.ttd.gambar} alt="" /></span>
+                ) : (
+                  <IkonKotak nama="draw" nada="lembut" />
+                )}
+                <span className={css.ttdKotakTeks}>
+                  <span className={css.ttdKotakJudul}>Tanda Tangan</span>
+                  <span className={css.ttdKotakStatus} data-ada={d.ttd.gambar ? "ya" : undefined}>
+                    {d.ttd.status === "memuat" ? "Memuat…" : d.ttd.gambar ? "Tercetak di PDF" : "Belum ada, unggah"}
+                  </span>
+                </span>
+              </button>
             </div>
           )}
         </div>
@@ -405,6 +423,18 @@ export default function DashboardWalas({ klien, session, onKeluar }) {
           onSalin={salin}
           onGanti={d.gantiToken}
           onTutup={() => setTautan(null)}
+          onToast={tampilToast}
+        />
+      )}
+      {bukaTtd && (
+        <DialogTtd
+          ttd={d.ttd}
+          label={l.ttd_wali_kelas ?? "Wali Kelas"}
+          nama={waliKelasUtama(d.kelasObj?.wali_kelas_nama) || session?.nama || ""}
+          duaWaliKelas={daftarWaliKelas(d.kelasObj?.wali_kelas_nama).length > 1}
+          onSimpan={d.simpanTtd}
+          onHapus={d.hapusTtd}
+          onTutup={() => setBukaTtd(false)}
           onToast={tampilToast}
         />
       )}

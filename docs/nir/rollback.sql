@@ -54,6 +54,7 @@ drop function if exists public.nir_akun_rapor_saja();
 -- modul lain; urutan di bawah mengikuti arah foreign key.
 drop table if exists public.nir_laju_klien;
 drop table if exists public.nir_akses_log;
+drop table if exists public.nir_ttd_walas;
 drop table if exists public.nir_template_wa;
 drop table if exists public.nir_siswa_periode;
 drop table if exists public.nir_murid_alias;

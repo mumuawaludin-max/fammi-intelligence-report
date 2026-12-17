@@ -14,7 +14,8 @@ import { SUMBER_PRATINJAU, siapkanPratinjau } from "../bersama/SemaiPreview.js";
 import { tautanRapor } from "../bersama/tautan.js";
 import tokens from "../nirTokens.module.css";
 import cssPreview from "../bersama/preview.module.css";
-import { buatPdfSiswa, namaBerkasPdf, saringSiswaZip, simpanBerkas, ujiEkstrem, unduhZipKelas } from "./index.js";
+import { siapkanTtd } from "../walas/ttdAlat.js";
+import { buatPdfSiswa, bytesTtd, namaBerkasPdf, saringSiswaZip, simpanBerkas, ujiEkstrem, unduhZipKelas } from "./index.js";
 import css from "./pdfPreview.module.css";
 
 function pilihSiswa(dataset, param) {
@@ -44,6 +45,7 @@ export default function PdfPreview() {
   const [siap, setSiap] = useState(null);
   const [galat, setGalat] = useState(null);
   const [logo, setLogo] = useState(null);
+  const [ttd, setTtd] = useState(null);
   const [hasil, setHasil] = useState(null);
   const [kemajuan, setKemajuan] = useState(null);
   const [pesan, setPesan] = useState(null);
@@ -78,6 +80,7 @@ export default function PdfPreview() {
             siswa: { nama: siswa.nama, data: siswa },
             tautan: token ? tautanRapor(token) : null,
             logo,
+            ttd: bytesTtd(ttd),
           });
           const nama = namaBerkasPdf(siap.template, { nama: siswa.nama, kelas_label: konteks.kelas.label, periode_label: konteks.periode.label });
           return { ...r, nama };
@@ -96,13 +99,22 @@ export default function PdfPreview() {
     return () => {
       batal = true;
     };
-  }, [siap, siswa, token, ekstrem, logo]);
+  }, [siap, siswa, token, ekstrem, logo, ttd]);
 
   useEffect(() => () => urlRef.current && URL.revokeObjectURL(urlRef.current), []);
 
   async function pilihLogo(e) {
     const f = e.target.files?.[0];
     setLogo(f ? new Uint8Array(await f.arrayBuffer()) : null);
+  }
+
+  // Tanda tangan uji diolah sama persis dengan dashboard wali kelas (siapkanTtd).
+  async function pilihTtd(e) {
+    const f = e.target.files?.[0];
+    if (!f) return setTtd(null);
+    const h = await siapkanTtd(f);
+    if (h.ok) setTtd(h.gambar);
+    else setPesan(`Tanda tangan uji ditolak: ${h.kode}`);
   }
 
   async function unduhKelas() {
@@ -113,7 +125,7 @@ export default function PdfPreview() {
     setPesan(null);
     setKemajuan({ selesai: 0, total: saringSiswaZip(daftar).masuk.length, tahap: "pdf" });
     try {
-      const r = await unduhZipKelas(daftar, konteks, { onKemajuan: setKemajuan });
+      const r = await unduhZipKelas(daftar, { ...konteks, ttdWaliKelas: ttd }, { onKemajuan: setKemajuan });
       setPesan(r.ok ? `ZIP ${r.nama}: ${r.jumlah} PDF, ${r.dilewati.length} dilewati (${r.dilewati.map((d) => d.alasan).join(", ") || "tidak ada"}).` : `ZIP gagal: ${r.kode}`);
     } catch (e) {
       setPesan(`ZIP gagal: ${String(e?.message ?? e)}`);
@@ -168,6 +180,12 @@ export default function PdfPreview() {
               <span>Logo uji (PNG/JPEG)</span>
               <input type="file" accept="image/png,image/jpeg" onChange={pilihLogo} />
             </label>
+            {!ekstrem && (
+              <label className={css.logo}>
+                <span>Tanda tangan wali kelas uji (PNG/JPEG/WEBP)</span>
+                <input type="file" accept="image/png,image/jpeg,image/webp" onChange={pilihTtd} />
+              </label>
+            )}
             <div className={css.tombol}>
               <button type="button" className={css.utama} disabled={!hasil} onClick={() => simpanBerkas(hasil.blob, hasil.nama)}>
                 Unduh PDF

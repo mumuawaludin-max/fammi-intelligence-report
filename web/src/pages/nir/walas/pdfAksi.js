@@ -6,7 +6,8 @@
 // Yang dipakai dari pages/nir/pdf/index.js:
 //   unduhPdf(siswa, konteks) -> { ok, nama, luber } | { ok: false, kode }
 //   unduhZipKelas(daftarSiswa, konteks, { onKemajuan }) -> { ok, nama, jumlah, dilewati } | { ok: false, kode }
-// konteks = { template, periode: { label, tempat, tanggal, kepala_sekolah, identitas }, kelas, tindakLanjut }
+// konteks = { template, periode: { label, tempat, tanggal, kepala_sekolah, identitas }, kelas, tindakLanjut,
+//   ttdWaliKelas } (ttdWaliKelas: data URL PNG tanda tangan akun ini, atau null)
 
 const MODUL_PDF = import.meta.glob("../pdf/index.js");
 
@@ -20,7 +21,7 @@ async function muatModul() {
 }
 
 /** Konteks PDF dari periode dan kelas dashboard (bentuk DashboardWalas, arsitektur 9.4). */
-export function konteksPdf(periode, kelas, tindakLanjut) {
+export function konteksPdf(periode, kelas, tindakLanjut, ttdWaliKelas = null) {
   return {
     template: periode.template,
     periode: {
@@ -29,13 +30,14 @@ export function konteksPdf(periode, kelas, tindakLanjut) {
     },
     kelas: { label: kelas.label, wali_kelas_nama: kelas.wali_kelas_nama },
     tindakLanjut: tindakLanjut ?? {},
+    ttdWaliKelas,
   };
 }
 
 /** Buat dan unduh PDF satu siswa. */
-export async function unduhPdfSiswa({ periode, kelas, siswa, tindakLanjut }) {
+export async function unduhPdfSiswa({ periode, kelas, siswa, tindakLanjut, ttd }) {
   const m = await muatModul();
-  return m.unduhPdf(siswa, konteksPdf(periode, kelas, tindakLanjut));
+  return m.unduhPdf(siswa, konteksPdf(periode, kelas, tindakLanjut, ttd));
 }
 
 /**
@@ -43,7 +45,7 @@ export async function unduhPdfSiswa({ periode, kelas, siswa, tindakLanjut }) {
  * tautan dilewati oleh modul PDF.
  * @param {(k: { selesai: number, total: number, tahap: string }) => void} [kemajuan]
  */
-export async function unduhZipKelas({ periode, kelas, siswa, tindakLanjut }, kemajuan) {
+export async function unduhZipKelas({ periode, kelas, siswa, tindakLanjut, ttd }, kemajuan) {
   const m = await muatModul();
-  return m.unduhZipKelas(siswa, konteksPdf(periode, kelas, tindakLanjut), { onKemajuan: kemajuan });
+  return m.unduhZipKelas(siswa, konteksPdf(periode, kelas, tindakLanjut, ttd), { onKemajuan: kemajuan });
 }
