@@ -79,6 +79,10 @@ test("PDF dengan tanda tangan wali kelas menanam gambarnya; byte rusak tetap jad
   assert.deepEqual(a.luber, []);
   const b = await susunPdf({ ...m, ttd: Uint8Array.from([0xff, 0xd8, 0xff, 1]) }, { font });
   await periksaPdf(b.pdf, "ttd jpeg ditolak");
+  const c = await susunPdf({ ...m, ttd: PNG_KECIL, ttdKepsek: PNG_KECIL }, { font });
+  const docC = await periksaPdf(c.pdf, "ttd walas dan kepsek");
+  const gambarC = docC.context.enumerateIndirectObjects().filter(([, o]) => o?.dict?.get?.(PDFName.of("Subtype")) === PDFName.of("Image"));
+  assert.equal(gambarC.length, 2, "dua tanda tangan tertanam");
 });
 
 test("PDF kelas versi cetak: satu halaman A4 per siswa, font dan logo ditanam sekali", { skip: lewati }, async () => {

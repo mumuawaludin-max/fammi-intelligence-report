@@ -5,6 +5,15 @@
 --   supabase/migrations/20261216110000_nir_rls.sql
 --   supabase/migrations/20261216120000_nir_fungsi.sql
 --   supabase/migrations/20261217100000_nir_tutup_baca_modul_lain.sql (langkah 2b)
+--   supabase/migrations/20261217110000_nir_ttd_walas.sql
+--   supabase/migrations/20261217120000_nir_kepsek_nama.sql
+--
+-- Membatalkan HANYA berkas 20261217120000 (akun kepala sekolah dan ganti nama), data lain utuh:
+--   drop table if exists public.nir_kepsek;
+--   lalu jalankan blok "Fungsi akun kepala sekolah" di langkah 4, dan jalankan ulang definisi
+--   nir_saya() dan nir_jaga_terbit() dari 20261216120000_nir_fungsi.sql (versi tanpa kepsek dan
+--   tanpa izin ganti nama). Akun kepala sekolah (cakupan {nir:kepsek}) tidak terhapus; sesudah
+--   itu ia masuk sebagai wali kelas tanpa kelas. Hapus lewat Admin CMS > Pengguna bila perlu.
 --
 -- PERINGATAN: langkah 3 dan 4 MENGHAPUS seluruh data modul nir (template, periode, nilai siswa,
 -- token tautan orang tua, master tindak lanjut, log, penghitung batas laju). Tidak bisa
@@ -54,6 +63,7 @@ drop function if exists public.nir_akun_rapor_saja();
 -- modul lain; urutan di bawah mengikuti arah foreign key.
 drop table if exists public.nir_laju_klien;
 drop table if exists public.nir_akses_log;
+drop table if exists public.nir_kepsek;
 drop table if exists public.nir_ttd_walas;
 drop table if exists public.nir_template_wa;
 drop table if exists public.nir_siswa_periode;
@@ -86,6 +96,18 @@ drop function if exists public.nir_atur_murid_aktif(uuid, boolean, text);
 drop function if exists public.nir_setujui_tindak_lanjut(uuid[]);
 drop function if exists public.nir_tolak_tindak_lanjut(uuid[], text);
 drop function if exists public.nir_tindak_lanjut_tinjauan(uuid[]);
+
+-- Fungsi akun kepala sekolah dan ganti nama (20261217120000).
+drop function if exists public.nir_ikat_kepsek(text, uuid, text);
+drop function if exists public.nir_ttd_kepsek(uuid);
+drop function if exists public.nir_kepsek_saya();
+drop function if exists public.nir_kepsek_ubah_nama(text);
+drop function if exists public.nir_kepsek_simpan_ttd(text);
+drop function if exists public.nir_walas_ubah_nama(text);
+drop function if exists public.nir_kepsek_sekolah();
+drop function if exists public.nir_kepsek_nama_kini(text);
+drop function if exists public.nir_kunci_walas(text);
+drop function if exists public.nir_nama_sah(text);
 
 -- Helper RLS.
 drop function if exists public.nir_template_saya();

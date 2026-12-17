@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import {
-  bolehBagikan, bolehPdf, hitungPdf, lencanaSiswa, normalCari, pesanGalat, petaTindakLanjut, potongHalaman, saringSiswa, teksAlasanTahan, warnaNilai,
+  bolehBagikan, bolehPdf, hitungPdf, periksaNama, lencanaSiswa, normalCari, pesanGalat, petaTindakLanjut, potongHalaman, saringSiswa, teksAlasanTahan, warnaNilai,
 } from "./walasAlat.js";
 import { pulihkanFokus } from "./fokus.js";
 
@@ -132,4 +132,11 @@ test("tombol aksi per baris punya nama aksesibel yang memuat nama siswa dan teks
   const daftar = [...sel.matchAll(/<Tombol\b[\s\S]*?<\/Tombol>/g)].map((m) => m[0]);
   assert.ok(daftar.length >= 4);
   for (const tag of daftar) assert.match(tag, /s\.nama/, tag);
+});
+
+test("periksaNama: spasi dirapikan, satu nama, 1 sampai 80 karakter", () => {
+  assert.deepEqual(periksaNama("  Budi   Santoso, S.Pd. "), { ok: true, nama: "Budi Santoso, S.Pd." });
+  for (const salah of ["", "   ", "A; B", "A & B", "<b>", "x".repeat(81)]) assert.equal(periksaNama(salah).ok, false, salah);
+  assert.equal(periksaNama("x".repeat(80)).ok, true);
+  assert.equal(periksaNama("Budi&Ani").ok, true);
 });

@@ -405,9 +405,10 @@ function ikonKotak(x, y, nama, latar, warna) {
  * @param {ReturnType<typeof isiPdf>} isi
  * @param {(t: string, berat: number, ukuran: number) => number} ukur lebar teks (mm)
  * @param {{ logo?: { lebar: number, tinggi: number } | null, matriksQr?: boolean[][] | null,
- *   ttd?: { lebar: number, tinggi: number } | null }} [opsi]
- *   logo, ttd: ukuran asli gambar (piksel atau satuan apa pun, hanya rasionya yang dipakai). ttd
- *   dipasang di kolom wali kelas pertama, di dalam bingkai RASIO_TTD.
+ *   ttd?: { lebar: number, tinggi: number } | null, ttdKepsek?: { lebar: number, tinggi: number } | null }} [opsi]
+ *   logo, ttd, ttdKepsek: ukuran asli gambar (piksel atau satuan apa pun, hanya rasionya yang
+ *   dipakai). ttd dipasang di kolom wali kelas pertama, ttdKepsek di kolom kepala sekolah,
+ *   keduanya di dalam bingkai RASIO_TTD.
  * @returns {{ gambar: object[], luber: string[], tinggiIsi: number, kerapatan: number }}
  */
 export function susunHalaman(isi, ukur, opsi = {}) {
@@ -692,10 +693,15 @@ function susunDengan(isi, ukur, opsi, rapat) {
   // ---- Tanda tangan, menempel di bawah halaman
   const kolomTtd = isi.ttd.length;
   const wTtd = (LEBAR_ISI - (kolomTtd - 1) * celah) / kolomTtd;
-  // Tanda tangan digital hanya di kolom wali kelas pertama (pemilik akun wali kelas kelas itu).
-  const ttdGambar = opsi.ttd && opsi.ttd.lebar > 0 && opsi.ttd.tinggi > 0 ? opsi.ttd : null;
-  const iTtdGambar = ttdGambar ? isi.ttd.findIndex((c) => c.slot === "wali_kelas") : -1;
-  const ruangKolom = (n) => (n === iTtdGambar ? Math.max(rapat.ruang, rapat.gambarTtd) : rapat.ruang);
+  // Tanda tangan digital: wali kelas di kolom wali kelas pertama (pemilik akun wali kelas kelas
+  // itu), kepala sekolah di kolom kepala sekolah. Kolom tanpa gambar tetap kosong untuk tanda tangan basah.
+  const ukuranSah = (u) => (u && u.lebar > 0 && u.tinggi > 0 ? u : null);
+  const gambarKolom = new Map();
+  for (const [slot, ukuran, sumber] of [["wali_kelas", ukuranSah(opsi.ttd), "walas"], ["kepala_sekolah", ukuranSah(opsi.ttdKepsek), "kepsek"]]) {
+    const n = ukuran ? isi.ttd.findIndex((c) => c.slot === slot) : -1;
+    if (n >= 0) gambarKolom.set(n, { ukuran, sumber });
+  }
+  const ruangKolom = (n) => (gambarKolom.has(n) ? Math.max(rapat.ruang, rapat.gambarTtd) : rapat.ruang);
   const ttd = isi.ttd.map((c) => {
     const hLabel = pas(c.label, "ttd_label", wTtd - 6, c.idLabel);
     const hNm = pas(c.nama, "ttd_nama", wTtd - 6, c.slot);
@@ -709,7 +715,9 @@ function susunDengan(isi, ukur, opsi, rapat) {
     tulisBlok(c.hLabel, x0 + 3, yTtd + GARIS + 5, H("tinta"), { rata: "tengah", lebar: wTtd - 6 });
     const yNama = yTtd + tTtd - GARIS - 4.5 - tinggiBlok(c.hNm);
     tulisBlok(c.hNm, x0 + 3, yNama, H("tinta"), { rata: "tengah", lebar: wTtd - 6 });
-    if (n === iTtdGambar) {
+    const gk = gambarKolom.get(n);
+    if (gk) {
+      const ttdGambar = gk.ukuran;
       const hB = rapat.gambarTtd;
       const wB = Math.min(wTtd - 6, hB * RASIO_TTD);
       const skala = Math.min(wB / ttdGambar.lebar, hB / ttdGambar.tinggi);
@@ -717,7 +725,7 @@ function susunDengan(isi, ukur, opsi, rapat) {
       const h = ttdGambar.tinggi * skala;
       // Bawah bingkai menempel di atas nama, bingkai di tengah kolom. Tinggi bingkai tidak pernah
       // melebihi ruang kolom ini, jadi gambar tidak menimpa label di atasnya.
-      gambar.push({ jenis: "ttd", x: x0 + (wTtd - w) / 2, y: yNama - h, w, h });
+      gambar.push({ jenis: "ttd", sumber: gk.sumber, x: x0 + (wTtd - w) / 2, y: yNama - h, w, h });
     }
   });
 

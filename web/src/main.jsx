@@ -85,17 +85,19 @@ if (import.meta.env.DEV) {
       </Suspense>
     );
   };
-  // New Intelligence Report (?preview=nir-rapor|nir-walas|nir-pdf|nir-cms). Lewat glob supaya
+  // New Intelligence Report (?preview=nir-rapor|nir-walas|nir-kepsek|nir-pdf|nir-cms). Lewat glob supaya
   // pratinjau yang berkasnya belum ada tidak memecahkan dev server.
   const PRATINJAU_NIR = {
     "nir-rapor": "./pages/nir/rapor/RaporPreview.jsx",
     "nir-walas": "./pages/nir/walas/WalasPreview.jsx",
+    "nir-kepsek": "./pages/nir/kepsek/KepsekPreview.jsx",
     "nir-pdf": "./pages/nir/pdf/PdfPreview.jsx",
     "nir-cms": "./pages/admin/screens/nir/NirCmsPreview.jsx",
   };
   const berkasNir = import.meta.glob([
     "./pages/nir/rapor/RaporPreview.jsx",
     "./pages/nir/walas/WalasPreview.jsx",
+    "./pages/nir/kepsek/KepsekPreview.jsx",
     "./pages/nir/pdf/PdfPreview.jsx",
     "./pages/admin/screens/nir/NirCmsPreview.jsx",
   ]);

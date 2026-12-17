@@ -8,7 +8,7 @@
 //   unduhZipKelas(daftarSiswa, konteks, { onKemajuan }) -> { ok, nama, jumlah, dilewati } | { ok: false, kode }
 //   unduhPdfKelas(daftarSiswa, konteks, { onKemajuan }) -> sama, satu PDF berisi semua siswa (versi cetak)
 // konteks = { template, periode: { label, tempat, tanggal, kepala_sekolah, identitas }, kelas, tindakLanjut,
-//   ttdWaliKelas } (ttdWaliKelas: data URL PNG tanda tangan akun ini, atau null)
+//   ttdWaliKelas, ttdKepalaSekolah } (data URL PNG tanda tangan akun ini dan kepala sekolah, atau null)
 
 const MODUL_PDF = import.meta.glob("../pdf/index.js");
 
@@ -22,7 +22,7 @@ async function muatModul() {
 }
 
 /** Konteks PDF dari periode dan kelas dashboard (bentuk DashboardWalas, arsitektur 9.4). */
-export function konteksPdf(periode, kelas, tindakLanjut, ttdWaliKelas = null) {
+export function konteksPdf(periode, kelas, tindakLanjut, ttdWaliKelas = null, ttdKepalaSekolah = null) {
   return {
     template: periode.template,
     periode: {
@@ -32,19 +32,20 @@ export function konteksPdf(periode, kelas, tindakLanjut, ttdWaliKelas = null) {
     kelas: { label: kelas.label, wali_kelas_nama: kelas.wali_kelas_nama },
     tindakLanjut: tindakLanjut ?? {},
     ttdWaliKelas,
+    ttdKepalaSekolah,
   };
 }
 
 /** Buat dan unduh PDF satu siswa. */
-export async function unduhPdfSiswa({ periode, kelas, siswa, tindakLanjut, ttd }) {
+export async function unduhPdfSiswa({ periode, kelas, siswa, tindakLanjut, ttd, ttdKepsek }) {
   const m = await muatModul();
-  return m.unduhPdf(siswa, konteksPdf(periode, kelas, tindakLanjut, ttd));
+  return m.unduhPdf(siswa, konteksPdf(periode, kelas, tindakLanjut, ttd, ttdKepsek));
 }
 
 /** Download All versi cetak: semua siswa satu kelas dalam satu PDF, satu halaman per siswa. */
-export async function unduhCetakKelas({ periode, kelas, siswa, tindakLanjut, ttd }, kemajuan) {
+export async function unduhCetakKelas({ periode, kelas, siswa, tindakLanjut, ttd, ttdKepsek }, kemajuan) {
   const m = await muatModul();
-  return m.unduhPdfKelas(siswa, konteksPdf(periode, kelas, tindakLanjut, ttd), { onKemajuan: kemajuan });
+  return m.unduhPdfKelas(siswa, konteksPdf(periode, kelas, tindakLanjut, ttd, ttdKepsek), { onKemajuan: kemajuan });
 }
 
 /**
@@ -52,7 +53,7 @@ export async function unduhCetakKelas({ periode, kelas, siswa, tindakLanjut, ttd
  * tautan dilewati oleh modul PDF.
  * @param {(k: { selesai: number, total: number, tahap: string }) => void} [kemajuan]
  */
-export async function unduhZipKelas({ periode, kelas, siswa, tindakLanjut, ttd }, kemajuan) {
+export async function unduhZipKelas({ periode, kelas, siswa, tindakLanjut, ttd, ttdKepsek }, kemajuan) {
   const m = await muatModul();
-  return m.unduhZipKelas(siswa, konteksPdf(periode, kelas, tindakLanjut, ttd), { onKemajuan: kemajuan });
+  return m.unduhZipKelas(siswa, konteksPdf(periode, kelas, tindakLanjut, ttd, ttdKepsek), { onKemajuan: kemajuan });
 }

@@ -79,6 +79,10 @@ export function useNirWalas(klien, session, { periodeId = null, kelasId = null }
     };
   }, [klien, userId]);
 
+  // Tanda tangan kepala sekolah untuk PDF periode terpilih (nir_ttd_kepsek, migration
+  // 20261217120000). Galat atau fungsi belum ada berarti kolom kepala sekolah tanpa gambar.
+  const [ttdKepsek, setTtdKepsek] = useState({ periodeId: null, gambar: null });
+
   const periodeAktif = useMemo(
     () => dasar.periode.find((p) => p.id === periodeId) ?? dasar.periode[0] ?? null,
     [dasar.periode, periodeId],
@@ -98,6 +102,17 @@ export function useNirWalas(klien, session, { periodeId = null, kelasId = null }
       batal = true;
     };
   }, [klien, periodeAktif, putaran]);
+
+  useEffect(() => {
+    if (!periodeAktif) return undefined;
+    let batal = false;
+    Promise.resolve(klien.rpc("nir_ttd_kepsek", { p_periode: periodeAktif.id }))
+      .then((r) => !batal && setTtdKepsek({ periodeId: periodeAktif.id, gambar: r?.error ? null : (typeof r?.data === "string" ? r.data : null) }),
+        () => !batal && setTtdKepsek({ periodeId: periodeAktif.id, gambar: null }));
+    return () => {
+      batal = true;
+    };
+  }, [klien, periodeAktif]);
 
   const kelasAktif = useMemo(() => {
     if (kelasState.periodeId !== periodeAktif?.id) return null;
@@ -151,6 +166,13 @@ export function useNirWalas(klien, session, { periodeId = null, kelasId = null }
     return r;
   }, [klien, userId]);
 
+  /** Ganti nama wali kelas akun ini di semua kelas terbitnya (nir_walas_ubah_nama). */
+  const ubahNama = useCallback(async (nama) => {
+    const r = await klien.rpc("nir_walas_ubah_nama", { p_nama: nama });
+    if (!r.error) setPutaran((n) => n + 1);
+    return r;
+  }, [klien]);
+
   /** Ganti token satu murid; baris siswa di layar diperbarui dengan token baru dari server. */
   const gantiToken = useCallback(async (muridId) => {
     const r = await klien.rpc("nir_ganti_token", { p_murid: muridId });
@@ -190,6 +212,8 @@ export function useNirWalas(klien, session, { periodeId = null, kelasId = null }
     ttd,
     simpanTtd,
     hapusTtd,
+    ttdKepsek: ttdKepsek.periodeId === periodeAktif?.id ? ttdKepsek.gambar : null,
+    ubahNama,
     gantiToken,
     muatUlang,
   };

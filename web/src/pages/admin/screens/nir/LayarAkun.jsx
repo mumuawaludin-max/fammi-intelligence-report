@@ -1,5 +1,5 @@
 // Layar Akun & Tautan (arsitektur 7.4): siswa dan tautan rapornya (salin, ganti, nonaktifkan,
-// alias, tahan PDF), serta akun wali kelas sekolah dengan Reset PIN. PIN hasil reset hanya
+// alias, tahan PDF), serta akun wali kelas dan akun kepala sekolah dengan Reset PIN. PIN hasil reset hanya
 // ditampilkan sekali di memori halaman dan bisa diunduh sebagai Excel.
 
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -11,6 +11,7 @@ import { ambilSemua, detailGalatFungsi, KOLOM, muatPeriode, pastikan } from "./d
 import { pesanGalatNir, potong } from "./alat.js";
 import { PERINGATAN_RAHASIA, unduhPin } from "./eksporPin.js";
 import PemilihSekolah from "./PemilihSekolah.jsx";
+import KartuKepsek from "./KartuKepsek.jsx";
 import { Chip, DialogSalinManual, Isian, Kartu, Kosong, Pesan, PilihBidang } from "./ui.jsx";
 import { salinTeks } from "./salin.js";
 import { Pilih } from "../katalogBuku/Pilih";
@@ -278,6 +279,8 @@ function IsiAkun() {
               </div>
             )}
           </Kartu>
+
+          <KartuKepsek kini={kini} />
         </>
       )}
       <DialogSalinManual isi={salinManual} onTutup={tutupSalinManual} />

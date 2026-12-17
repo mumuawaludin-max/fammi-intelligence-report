@@ -135,6 +135,9 @@ export function olahTeks(teks, langkah = []) {
 /** Pemisah baku dua nama wali kelas dalam satu isian (kolom nir_kelas.wali_kelas_nama). */
 export const PEMISAH_WALI_KELAS = "; ";
 
+/** Batas panjang nama yang diketik sendiri wali kelas atau kepala sekolah; sama dengan nir_nama_sah (migration 20261217120000). */
+export const NAMA_MAKS = 80;
+
 /**
  * Daftar nama wali kelas dari satu isian. Satu kelas boleh punya dua wali kelas (keputusan pemilik
  * produk 2026-12-17). Di sel Excel atau isian CMS keduanya dipisah titik koma, baris baru, atau

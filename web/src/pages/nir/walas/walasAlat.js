@@ -3,6 +3,9 @@
 // yang dikerjakan di sini hanya saringan, halaman, dan hitung baris (C15).
 
 import { tokenSah } from "../bersama/tautan.js";
+import { NAMA_MAKS } from "../lib/teks.js";
+
+export { NAMA_MAKS };
 
 /** Urutan tampil lencana; kode lain dari data diabaikan. */
 export const URUTAN_LENCANA = ["terbaik", "perlu_perhatian", "belum_lengkap"];
@@ -125,4 +128,22 @@ export function pesanGalat(error, cadangan = "Terjadi kendala. Coba lagi beberap
   if (kode === "nir:tidak_berizin") return "Anda tidak berwenang untuk aksi ini.";
   if (error?.code === "23514") return "Pesan wajib memuat [NAMA_SISWA] dan [LINK_LAPORAN], tanpa [USERNAME] atau [PASSWORD], paling panjang 2.000 karakter.";
   return cadangan;
+}
+
+
+/**
+ * Rapikan dan periksa nama yang diketik sendiri oleh wali kelas atau kepala sekolah. Aturannya
+ * sama dengan fungsi nir_nama_sah di Postgres (yang tetap memeriksa ulang): spasi dirapikan,
+ * 1 sampai 80 karakter, tanpa titik koma, " & ", atau tanda < >, karena tiga yang pertama
+ * dibaca sebagai pemisah dua wali kelas.
+ * @param {string} teks
+ * @returns {{ ok: true, nama: string } | { ok: false, pesan: string }}
+ */
+export function periksaNama(teks) {
+  const nama = String(teks ?? "").trim().replace(/\s+/g, " ");
+  if (!nama) return { ok: false, pesan: "Nama belum diisi." };
+  if (nama.length > NAMA_MAKS) return { ok: false, pesan: `Nama paling panjang ${NAMA_MAKS} karakter.` };
+  if (/;|\s&\s/.test(nama)) return { ok: false, pesan: "Tulis satu nama saja, tanpa titik koma atau tanda &." };
+  if (/[<>]/.test(nama)) return { ok: false, pesan: "Nama tidak boleh memuat tanda < atau >." };
+  return { ok: true, nama };
 }

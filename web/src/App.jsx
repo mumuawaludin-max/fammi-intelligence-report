@@ -33,6 +33,7 @@ const RaporYayasanApp = lazy(() => import("./pages/assaadah/RaporYayasanApp"));
 // Dashboard wali kelas New Intelligence Report (arsitektur 8.2), dimuat hanya untuk akun yang
 // terikat ke kelas nir supaya pustaka PDF/QR tidak ikut ke shell lain.
 const NirWalasApp = lazy(() => import("./pages/nir/walas/NirWalasApp.jsx"));
+const NirKepsekApp = lazy(() => import("./pages/nir/kepsek/NirKepsekApp.jsx"));
 
 function periodeLabel(periodeId) {
   if (!periodeId) return "";
@@ -285,6 +286,16 @@ export default function App() {
   // Wali kelas yang diikat ke kelas New Intelligence Report masuk shell dashboard nir secara
   // eksklusif (session.nir dari nir_saya(), lib/auth.js). Wali kelas modul lain di sekolah yang
   // sama tidak terikat, jadi tetap di shell lamanya.
+  // Akun kepala sekolah rapor (nir_ikat_kepsek): perannya WaliKelas supaya tidak mewarisi akses
+  // seluruh sekolah peran KepalaSekolah di modul lain; dashboard-nya hanya nama dan tanda tangan.
+  if (session.peran === "WaliKelas" && session.nir?.kepsek) {
+    return tampil(
+      <Suspense fallback={null}>
+        <NirKepsekApp session={session} onLogout={handleLogout} />
+      </Suspense>,
+    );
+  }
+
   if (session.peran === "WaliKelas" && session.nir?.walas) {
     return tampil(
       <Suspense fallback={null}>
