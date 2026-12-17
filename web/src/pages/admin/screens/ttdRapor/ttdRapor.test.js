@@ -7,10 +7,11 @@ import assert from "node:assert/strict";
 import { PDFDocument, StandardFonts, concatTransformationMatrix } from "pdf-lib";
 import * as pdfjs from "pdfjs-dist/legacy/build/pdf.mjs";
 import {
-  MAKS_BERKAS, cariKolomTtd, hitungSudahAda, tandaiTtdAda, jenisJudul, lengkapiPerkiraan, letakTtd, namaPerSlot, rangkaiBaris, rencanaTempel, saringMasukan, slotTerpakai,
+  MAKS_BERKAS, areaSetelahNama, cariKolomTtd, hitungSudahAda, tandaiTtdAda, jenisJudul, lengkapiPerkiraan, letakTtd, namaPerSlot,
+  periksaNip, rangkaiBaris, rencanaTempel, saringMasukan, slotTerpakai, susunNama,
 } from "./ttdRaporAlat.js";
 import { pindaiPdf } from "./bacaPdf.js";
-import { gabungkanPdf, tempelTtd } from "./tempelPdf.js";
+import { buatPengukur, gabungkanPdf, tempelTtd } from "./tempelPdf.js";
 import { bytesTtd as bytePng } from "../../../nir/pdf/index.js";
 import { susunPdf } from "../../../nir/pdf/gambarPdf.js";
 import { fontPaket, masukanFixture } from "../../../nir/pdf/__uji__/bantuPdf.js";
@@ -127,6 +128,78 @@ test("model 2 empat kolom sempit: nama yang terbungkus dua baris dibaca utuh, ar
     walas2: ["Budi Contoh, S. Pd., Gr"],
     kepsek: ["Hj. Sri Contoh, M. Pd., Gr.", "Nama Lain"],
   });
+});
+
+// Pengukur sintetis: tiap huruf selebar setengah ukuran.
+const ukurSintetis = (teks, ukuran) => teks.length * ukuran * 0.5;
+
+test("baris NIP di bawah nama dicatat terpisah, bukan bagian nama", () => {
+  const baris = rangkaiBaris([
+    { teks: "Wali Kelas", x: 276, y: 118.1, w: 43.2, ukuran: 9.5 },
+    { teks: "Ratna Fiktif, S.Pd.", x: 260.4, y: 60, w: 74.5, ukuran: 9 },
+    { teks: "NIP. 1987 0101", x: 268, y: 49.6, w: 60, ukuran: 9 },
+    { teks: "Kepala Sekolah", x: 443.1, y: 118.1, w: 64.8, ukuran: 9.5 },
+    { teks: "Hj. Sri Contoh, M.Pd.", x: 431.8, y: 49.6, w: 87.3, ukuran: 9 },
+  ]);
+  const { kolom } = cariKolomTtd(baris, A4);
+  assert.deepEqual(kolom.map((k) => [k.nama, k.nip, k.namaBaris.length]), [
+    ["Ratna Fiktif, S.Pd.", "1987 0101", 2],
+    ["Hj. Sri Contoh, M.Pd.", null, 1],
+  ]);
+});
+
+test("susunNama: ganti nama tanpa NIP, tanpa garis bawah, menutup nama lama", () => {
+  const { kolom } = cariKolomTtd(barisTigaKolom(), A4);
+  const kepsek = kolom[1];
+  const s = susunNama(kepsek, { nama: "Dr. Baru Fiktif", nip: "" }, ukurSintetis);
+  assert.equal(s.baris.length, 1);
+  assert.deepEqual(s.baris.map((b) => [b.teks, b.garisBawah]), [["Dr. Baru Fiktif", false]]);
+  assert.equal(s.baris[0].y, 49.6, "garis dasar sama dengan nama lama");
+  assert.ok(Math.abs(s.baris[0].x + s.baris[0].w / 2 - (431.8 + 87.3 / 2)) < 1e-9, "di tengah nama lama");
+  assert.ok(s.tutup.x <= 431.8 && s.tutup.x + s.tutup.w >= 431.8 + 87.3, "kotak putih menutup nama lama");
+  assert.ok(s.tutup.y < 49.6 && s.tutup.y + s.tutup.h > 49.6 + 9 * 0.7);
+});
+
+test("susunNama: dengan NIP, nama digaris bawahi dan NIP di baris terbawah, blok tumbuh ke atas", () => {
+  const { kolom } = cariKolomTtd(barisTigaKolom(), A4);
+  const kepsek = kolom[1];
+  const s = susunNama(kepsek, { nama: "", nip: " 0986  0074 " }, ukurSintetis);
+  assert.deepEqual(s.baris.map((b) => [b.teks, b.garisBawah]), [
+    ["Hj. Sri Contoh, M.Pd.", true],
+    ["NIP. 0986 0074", false],
+  ], "nama kosong berarti nama dari PDF tetap dipakai");
+  assert.equal(s.baris[1].y, 49.6, "NIP di garis dasar nama lama");
+  assert.ok(Math.abs(s.baris[0].y - (49.6 + 9 * 1.15)) < 1e-9, "nama satu baris di atasnya");
+  // Area tanda tangan naik mengikuti blok nama.
+  const area = areaSetelahNama(kepsek, s);
+  assert.ok(area.y > s.atas && area.y + area.h === kepsek.area.y + kepsek.area.h);
+  const rencana = rencanaTempel({ halaman: [{ indeks: 0, kolom }] }, { kepsek: UKURAN_TTD }, {}, { isian: { kepsek: { nama: "", nip: "0986" } }, ukur: ukurSintetis });
+  assert.deepEqual(rencana.map((r) => [r.slot, r.nama ? "nama" : "gambar"]), [["kepsek", "nama"], ["kepsek", "gambar"]]);
+  assert.ok(rencana[1].kotak.y > rencana[0].nama.atas, "tanda tangan di atas blok nama");
+});
+
+test("susunNama: kolom yang sudah bertanda tangan tumbuh ke bawah, tidak menimpa tanda tangan", () => {
+  const { kolom } = cariKolomTtd(barisTigaKolom(), A4);
+  const walas = { ...kolom[0], sudahAda: true };
+  const s = susunNama(walas, { nama: "", nip: "1987" }, ukurSintetis);
+  assert.equal(s.baris[0].y, 49.6, "nama tetap di garis dasar lama");
+  assert.ok(Math.abs(s.baris[1].y - (49.6 - 9 * 1.15)) < 1e-9, "NIP di bawahnya");
+  assert.ok(s.atas <= walas.area.y, "tidak masuk ke ruang tanda tangan");
+});
+
+test("susunNama: tanpa perubahan, NIP tidak sah, atau letak perkiraan tidak menulis apa pun", () => {
+  const { kolom } = cariKolomTtd(barisTigaKolom(), A4);
+  assert.equal(susunNama(kolom[1], { nama: "Hj. Sri Contoh, M.Pd.", nip: "" }, ukurSintetis), null);
+  assert.equal(susunNama(kolom[1], { nama: "", nip: "12a" }, ukurSintetis), null);
+  assert.equal(susunNama({ ...kolom[1], perkiraan: true }, { nama: "Baru", nip: "" }, ukurSintetis), null);
+  assert.equal(susunNama(kolom[1], null, ukurSintetis), null);
+  assert.equal(periksaNip("1987 0101"), null);
+  assert.equal(periksaNip(""), null);
+  assert.equal(periksaNip("NIP 12"), "NIP hanya berisi angka.");
+  // Nama panjang dipecah sesuai lebar kolom.
+  const panjang = susunNama(kolom[1], { nama: "Prof. Dr. Hj. Nama Yang Sangat Panjang Sekali, S.Pd., M.Pd.", nip: "1" }, ukurSintetis);
+  assert.ok(panjang.baris.length >= 3);
+  for (const b of panjang.baris) assert.ok(b.w <= kolom[1].area.w - 12 + 1e-9 || !b.teks.includes(" "));
 });
 
 test("nama kepala sekolah kosong: area bawaan di bawah judul dan dicatat", () => {
@@ -247,6 +320,35 @@ test("PDF rapor NIR model 1: tanda tangan menempel di kolom, teks asli tetap", {
   });
   const dokHasil = await PDFDocument.load(hasil);
   assert.equal(dokHasil.getPageCount(), 1);
+});
+
+test("PDF rapor NIR: ganti nama kepala sekolah dan tambah NIP tertulis di kolomnya", { skip: lewati }, async () => {
+  const asli = await pdfNir("Ratna Fiktif, S.Pd.");
+  const pindai = await pindaiPdf(pdfjs, asli);
+  const kepsek = pindai.halaman[0].kolom.find((k) => k.peran === "kepsek");
+  const ukur = await buatPengukur(font[600]);
+  const isian = { kepsek: { nama: "Dr. Baru Fiktif, M.Pd.", nip: "09860074" } };
+  const rencana = rencanaTempel(pindai, {}, {}, { isian, ukur });
+  assert.deepEqual(rencana.map((r) => r.slot), ["kepsek"]);
+  await assert.rejects(() => tempelTtd(asli, rencana, {}), /ttd:font_nama/, "tanpa font, tidak diam-diam melewatkan nama");
+  const hasil = await tempelTtd(asli, rencana, {}, { font: font[600] });
+
+  // Tulisan baru terbaca di kolom kepala sekolah, NIP di bawah nama, dengan garis dasar dari rencana.
+  const tugas = pdfjs.getDocument({ data: hasil.slice(), isEvalSupported: false, verbosity: 0 });
+  const doc = await tugas.promise;
+  const isi = (await (await doc.getPage(1)).getTextContent()).items.filter((x) => x.str.trim());
+  await tugas.destroy();
+  const cari = (teks) => isi.find((x) => x.str === teks);
+  const nama = cari("Dr. Baru Fiktif, M.Pd.");
+  const nip = cari("NIP. 09860074");
+  assert.ok(nama && nip, "nama dan NIP baru tertulis");
+  assert.ok(nama.transform[5] > nip.transform[5], "NIP di bawah nama");
+  const [rNama, rNip] = rencana[0].nama.baris;
+  assert.ok(Math.abs(nama.transform[5] - rNama.y) < 0.01 && Math.abs(nip.transform[5] - rNip.y) < 0.01);
+  for (const x of [nama, nip]) {
+    assert.ok(x.transform[4] >= kepsek.area.x && x.transform[4] + x.width <= kepsek.area.x + kepsek.area.w, `${x.str} di dalam kolom`);
+  }
+  assert.ok(Math.abs(nama.width - rNama.w) < 0.05, "lebar tulisan sama dengan yang diukur pratinjau");
 });
 
 test("PDF rapor NIR yang sudah memuat TTD wali kelas: hanya kolom kepala sekolah ditempel", { skip: lewati }, async () => {

@@ -2,14 +2,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowCounterClockwise, CaretLeft, CaretRight, CheckCircle, CircleNotch, DownloadSimple, FilePdf, FileZip, Printer,
-  Info, ShieldCheck, Signature, Trash, UploadSimple, WarningCircle, X,
+  Info, PencilSimple, ShieldCheck, Signature, Trash, UploadSimple, WarningCircle, X,
 } from '@phosphor-icons/react';
 import c from '../katalogBuku/katalog.module.css';
 import t from './ttdRapor.module.css';
 import { useKonfirmasi } from '../katalogBuku/Konfirmasi';
 import { PESAN_TTD, siapkanTtd } from '../../../nir/walas/ttdAlat.js';
 import {
-  MAKS_BERKAS, MAKS_UKURAN_PDF, PESAN_STATUS, hitungSudahAda, lengkapiPerkiraan, namaPerSlot, slotKolom, rencanaTempel, saringMasukan, slotTerpakai,
+  MAKS_BERKAS, MAKS_UKURAN_PDF, PESAN_STATUS, hitungSudahAda, lengkapiPerkiraan, namaPerSlot, periksaNip, slotKolom, rencanaTempel, saringMasukan, slotTerpakai,
 } from './ttdRaporAlat.js';
 import { muatPdfjs } from './pdfjsBrowser.js';
 
@@ -18,7 +18,7 @@ import { muatPdfjs } from './pdfjsBrowser.js';
  *
  * Admin memilih PDF rapor satu kelas (paling banyak 40) yang sudah jadi, mengunggah gambar tanda
  * tangan wali kelas dan kepala sekolah, lalu mengunduh PDF yang sama dengan tanda tangan di
- * kolomnya. Isi PDF tidak diubah: yang ditambahkan hanya gambar. Kolom dicari dari tulisan
+ * kolomnya. Isi PDF tidak diubah: yang ditambahkan hanya gambar, dan nama atau NIP baru bila admin menggantinya (nama lama ditutup kotak putih). Kolom dicari dari tulisan
  * "Wali Kelas" dan "Kepala Sekolah" di halaman (ttdRaporAlat.js), jadi tinggi kartu yang berbeda
  * per siswa tidak masalah. Semua proses di browser ini: PDF dan tanda tangan tidak dikirim ke
  * server dan hilang saat halaman ditutup.
@@ -42,6 +42,10 @@ export function TtdRapor() {
   const [ttdSibuk, setTtdSibuk] = useState(null);
   const [ttdGalat, setTtdGalat] = useState({});
   const [atur, setAtur] = useState({ walas: ATUR_AWAL, walas2: ATUR_AWAL, kepsek: ATUR_AWAL });
+  // Ganti nama / tambah NIP per slot; null = tidak diubah.
+  const [isian, setIsian] = useState({ walas: null, walas2: null, kepsek: null });
+  const [huruf, setHuruf] = useState(null); // { font, ukur } dimuat saat isian nama pertama dibuka
+  const [hurufGalat, setHurufGalat] = useState(false);
   const [pilih, setPilih] = useState(null);
   const [pesan, setPesan] = useState(null); // { jenis: 'galat'|'info', teks }
   const [unduh, setUnduh] = useState(null); // { jenis, selesai, total }
@@ -60,7 +64,20 @@ export function TtdRapor() {
   const namaSlot = useMemo(() => namaPerSlot(daftar), [daftar]);
   const duaWalas = slotAda.has('walas2') || !!ttd.walas2;
   const ukuranTtd = useMemo(() => Object.fromEntries(SLOT.map((s) => [s.id, ttd[s.id] ? { lebar: ttd[s.id].lebar, tinggi: ttd[s.id].tinggi } : null])), [ttd]);
-  const rencana = useMemo(() => new Map(daftar.map((d) => [d.id, BISA_DITEMPEL.has(d.status) ? rencanaTempel(d, ukuranTtd, atur) : []])), [daftar, ukuranTtd, atur]);
+  const adaIsian = SLOT.some((s) => isian[s.id]);
+  useEffect(() => {
+    if (!adaIsian || huruf) return undefined;
+    let batal = false;
+    (async () => {
+      const [{ buatPengukur }, { muatFontPdf }] = await Promise.all([import('./tempelPdf.js'), import('../../../nir/pdf/fontPdf.js')]);
+      const font = (await muatFontPdf())[600];
+      const ukur = await buatPengukur(font);
+      if (!batal) setHuruf({ font, ukur });
+    })().catch(() => { if (!batal) setHurufGalat(true); });
+    return () => { batal = true; };
+  }, [adaIsian, huruf]);
+  const namaBaru = useMemo(() => ({ isian, ukur: huruf?.ukur }), [isian, huruf]);
+  const rencana = useMemo(() => new Map(daftar.map((d) => [d.id, BISA_DITEMPEL.has(d.status) ? rencanaTempel(d, ukuranTtd, atur, namaBaru) : []])), [daftar, ukuranTtd, atur, namaBaru]);
   const siapUnduh = daftar.filter((d) => (rencana.get(d.id) ?? []).length > 0);
   const membaca = daftar.some((d) => d.status === 'membaca');
   const terpilih = daftar.find((d) => d.id === pilih) ?? daftar.find((d) => BISA_DITEMPEL.has(d.status)) ?? null;
@@ -143,7 +160,7 @@ export function TtdRapor() {
     const hasil = [];
     setUnduh({ jenis, selesai: 0, total: siapUnduh.length });
     for (const d of siapUnduh) {
-      hasil.push({ nama: d.nama, isi: await tempelTtd(d.data, rencana.get(d.id), png) });
+      hasil.push({ nama: d.nama, isi: await tempelTtd(d.data, rencana.get(d.id), png, { font: huruf?.font }) });
       setUnduh((u) => ({ ...u, selesai: u.selesai + 1 }));
     }
     return { hasil, gabungkanPdf, simpanBerkas };
@@ -181,7 +198,7 @@ export function TtdRapor() {
     const [{ tempelTtd }, { bytesTtd, simpanBerkas }] = await Promise.all([import('./tempelPdf.js'), import('../../../nir/pdf/index.js')]);
     const png = Object.fromEntries(SLOT.map((s) => [s.id, ttd[s.id] ? bytesTtd(ttd[s.id].gambar) : null]));
     try {
-      const pdf = await tempelTtd(d.data, rencana.get(d.id), png);
+      const pdf = await tempelTtd(d.data, rencana.get(d.id), png, { font: huruf?.font });
       simpanBerkas(new Blob([pdf], { type: 'application/pdf' }), d.nama);
     } catch {
       setPesan({ jenis: 'galat', teks: `${d.nama} gagal ditempeli tanda tangan.` });
@@ -204,7 +221,7 @@ export function TtdRapor() {
         <div>
           <p className={c.eyebrow}>Rapor</p>
           <h1 className={c.judulLayar}>Tempel TTD Rapor</h1>
-          <p className={c.subjudul}>Pilih PDF rapor satu kelas, unggah tanda tangan wali kelas dan kepala sekolah, lalu unduh lagi. Isi PDF tidak berubah, hanya ditambah gambar tanda tangan di kolomnya.</p>
+          <p className={c.subjudul}>Pilih PDF rapor satu kelas, unggah tanda tangan wali kelas dan kepala sekolah, lalu unduh lagi. Isi PDF tidak berubah. Yang ditambahkan hanya tanda tangan, dan nama atau NIP bila Anda menggantinya.</p>
         </div>
         <p className={t.privasi}><ShieldCheck size={16} weight="fill" aria-hidden="true" /> Diproses di browser ini. Tidak ada yang disimpan di server.</p>
       </header>
@@ -282,6 +299,9 @@ export function TtdRapor() {
                   key={s.id}
                   slot={duaWalas && s.id !== 'kepsek' ? { ...s, label: s.id === 'walas' ? 'Wali Kelas 1' : 'Wali Kelas 2' } : s}
                   nama={namaSlot[s.id] ?? []}
+                  isian={isian[s.id]}
+                  hurufGalat={hurufGalat}
+                  onIsian={(v) => setIsian((x) => ({ ...x, [s.id]: v }))}
                   terisiSemua={!slotPerlu.has(s.id) && !!sudahAda[s.id]}
                   isi={ttd[s.id]}
                   sibuk={ttdSibuk === s.id}
@@ -410,7 +430,7 @@ function KotakPdf({ onPilih, jumlah, disabled }) {
 }
 
 /** Satu slot gambar tanda tangan. */
-function SlotTtd({ slot, nama, isi, sibuk, galat, disabled, terisiSemua, onPilih, onHapus }) {
+function SlotTtd({ slot, nama, isian, hurufGalat, onIsian, isi, sibuk, galat, disabled, terisiSemua, onPilih, onHapus }) {
   const [diatas, setDiatas] = useState(false);
   const id = `ttd-rapor-${slot.id}`;
   return (
@@ -463,6 +483,62 @@ function SlotTtd({ slot, nama, isi, sibuk, galat, disabled, terisiSemua, onPilih
       </div>
       {galat && <p className={t.slotGalat} role="alert">{galat}</p>}
       {terisiSemua && !galat && <p className={t.slotKet}>Sudah tercetak di semua PDF, tidak perlu diunggah.</p>}
+      <IsianNama slot={slot} namaPdf={nama[0] ?? ''} isian={isian} hurufGalat={hurufGalat} disabled={disabled} onIsian={onIsian} />
+    </div>
+  );
+}
+
+/** Ganti nama di bawah kolom dan tambah NIP. Bila NIP diisi, nama digaris bawahi di PDF. */
+function IsianNama({ slot, namaPdf, isian, hurufGalat, disabled, onIsian }) {
+  if (!isian) {
+    return (
+      <button type="button" className={t.tombolTeks} onClick={() => onIsian({ nama: '', nip: '' })} disabled={disabled}>
+        <PencilSimple size={14} weight="bold" aria-hidden="true" /> Ganti nama atau tambah NIP
+      </button>
+    );
+  }
+  const galatNip = periksaNip(isian.nip);
+  const id = `ttd-nama-${slot.id}`;
+  return (
+    <div className={t.namaIsian}>
+      <label className={t.namaBidang} htmlFor={`${id}-nama`}>
+        <span className={c.label}>Nama baru <span className={t.opsional}>(kosongkan bila tetap)</span></span>
+        <input
+          id={`${id}-nama`}
+          className={c.isian}
+          value={isian.nama}
+          placeholder={namaPdf || 'Nama lengkap dan gelar'}
+          maxLength={120}
+          disabled={disabled}
+          onChange={(e) => onIsian({ ...isian, nama: e.target.value })}
+        />
+      </label>
+      <label className={t.namaBidang} htmlFor={`${id}-nip`}>
+        <span className={c.label}>NIP <span className={t.opsional}>(boleh kosong)</span></span>
+        <input
+          id={`${id}-nip`}
+          className={c.isian}
+          value={isian.nip}
+          inputMode="numeric"
+          placeholder="Contoh: 09860074"
+          maxLength={40}
+          disabled={disabled}
+          aria-invalid={galatNip ? true : undefined}
+          onChange={(e) => onIsian({ ...isian, nip: e.target.value })}
+        />
+      </label>
+      {galatNip ? (
+        <p className={t.slotGalat} role="alert">{galatNip}</p>
+      ) : hurufGalat ? (
+        <p className={t.slotGalat} role="alert">Huruf rapor gagal dimuat. Muat ulang halaman lalu coba lagi.</p>
+      ) : (
+        <p className={t.slotKet}>
+          {isian.nama.trim() ? 'Nama di semua PDF diganti nama ini.' : 'Nama dari tiap PDF tetap dipakai.'} Bila NIP diisi, nama digaris bawahi.
+        </p>
+      )}
+      <button type="button" className={t.tombolTeks} onClick={() => onIsian(null)} disabled={disabled}>
+        <ArrowCounterClockwise size={14} weight="bold" aria-hidden="true" /> Batalkan perubahan nama
+      </button>
     </div>
   );
 }
@@ -551,7 +627,26 @@ function Pratinjau({ berkas, rencana, ttd, atur, onAtur }) {
       <div className={t.halaman} style={{ height: tinggi || undefined }} data-siap={siap || undefined}>
         <canvas ref={kanvas} className={t.kanvas} aria-label={`Pratinjau ${berkas.nama}`} role="img" />
         {!siap && <span className={t.halamanMuat}><CircleNotch size={22} weight="bold" className={c.putar} aria-hidden="true" /></span>}
-        {siap && skala > 0 && rencana.filter((r) => r.halaman === indeks).map((r) => (
+        {siap && skala > 0 && rencana.some((r) => r.halaman === indeks && r.nama) && (
+          // Nama baru digambar dalam satuan PDF, jadi letak dan lebarnya sama dengan hasil unduhan.
+          <svg className={t.lapisNama} viewBox={`0 0 ${kotakHal.lebar} ${kotakHal.tinggi}`} aria-hidden="true">
+            {rencana.filter((r) => r.halaman === indeks && r.nama).map(({ slot, nama: s }) => {
+              const y = (v) => kotakHal.y0 + kotakHal.tinggi - v;
+              return (
+                <g key={slot}>
+                  {s.tutup && <rect x={s.tutup.x - kotakHal.x0} y={y(s.tutup.y + s.tutup.h)} width={s.tutup.w} height={s.tutup.h} fill="#fff" />}
+                  {s.baris.map((b, i) => (
+                    <g key={i}>
+                      <text x={b.x - kotakHal.x0} y={y(b.y)} fontSize={s.ukuran} textLength={b.w} lengthAdjust="spacingAndGlyphs">{b.teks}</text>
+                      {b.garisBawah && <rect x={b.x - kotakHal.x0} y={y(b.y - s.ukuran * 0.16)} width={b.w} height={Math.max(0.5, s.ukuran * 0.07)} />}
+                    </g>
+                  ))}
+                </g>
+              );
+            })}
+          </svg>
+        )}
+        {siap && skala > 0 && rencana.filter((r) => r.halaman === indeks && r.kotak).map((r) => (
           <img
             key={r.slot}
             src={ttd[r.slot]?.gambar}

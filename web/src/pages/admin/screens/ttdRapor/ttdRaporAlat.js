@@ -75,6 +75,12 @@ export function rangkaiBaris(potongan) {
 
 const tengah = (b) => b.x + b.w / 2;
 
+/** Isi NIP dari baris "NIP. 1234 5678" (tanpa awalan), atau null bila baris itu bukan baris NIP. */
+function barisNipDari(teks) {
+  const m = /^\s*nip\s*[.:]?\s*([0-9][0-9 ]*)\s*$/i.exec(String(teks ?? ""));
+  return m ? m[1].replace(/\s+/g, " ").trim() : null;
+}
+
 /**
  * Cari kolom tanda tangan di satu halaman.
  * @param {Array} baris keluaran rangkaiBaris
@@ -133,20 +139,25 @@ export function cariKolomTtd(baris, halaman) {
       catatan.push(`nama_kosong_${j.peran}`);
     }
     // Nama panjang terbungkus jadi beberapa baris; baris lanjutan ikut selama jaraknya rapat.
-    const namaUtuh = [];
+    // Baris "NIP. ..." di bawah nama dicatat terpisah, bukan bagian nama.
+    const blok = [];
     for (const b of bawahJudul) {
-      const sebelum = namaUtuh.at(-1);
+      const sebelum = blok.at(-1);
       if (sebelum && sebelum.y - b.y > sebelum.ukuran * 1.7) break;
-      namaUtuh.push(b);
-      if (namaUtuh.length === 3) break;
+      blok.push(b);
+      if (blok.length === 4) break;
     }
+    const barisNip = blok.find((b) => barisNipDari(b.teks) !== null);
+    const barisNama = blok.filter((b) => b !== barisNip).slice(0, 3);
     const urutan = j.peran === "walas" ? urutanWalas++ : 0;
     kolom.push({
       peran: j.peran,
       urutan,
       area: { x: kiri, y: bawah, w: kanan - kiri, h: atas - bawah },
       pusatX: tengah(j),
-      nama: namaUtuh.length ? namaUtuh.map((b) => b.teks).join(" ") : null,
+      nama: barisNama.length ? barisNama.map((b) => b.teks).join(" ") : null,
+      nip: barisNip ? barisNipDari(barisNip.teks) : null,
+      namaBaris: [...barisNama, ...(barisNip ? [barisNip] : [])].map(({ x, y, w, ukuran }) => ({ x, y, w, ukuran })),
     });
   });
   for (const k of kolom) if (k.area.h < TINGGI_AREA_MIN) catatan.push(`sempit_${k.peran}`);
@@ -280,6 +291,9 @@ export function lengkapiPerkiraan(daftar) {
       },
       pusatX: median(ks.map((k) => k.pusatX)),
       nama: null,
+      nip: null,
+      namaBaris: [],
+      perkiraan: true,
       sudahAda: false,
     }));
     return { ...d, status: "perkiraan", halaman: [{ indeks: 0, kolom, catatan: [] }, ...d.halaman.slice(1).map((h) => ({ ...h, kolom: [] }))] };
@@ -293,21 +307,122 @@ export function median(angka) {
   return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2;
 }
 
+// ---------- Ganti nama dan NIP ----------
+
+/** Warna tulisan nama di rapor NIR (`tinta` di nir/bersama/warna.js). */
+export const WARNA_NAMA = "#1A1A1A";
+/** Jarak antarbaris nama terhadap ukuran huruf, sama dengan rapor NIR. */
+const LH_NAMA = 1.15;
+/** Tinggi huruf di atas dan di bawah garis dasar, per ukuran huruf. */
+const NAIK = 0.78;
+const TURUN = 0.24;
+
+export function rapikanNip(nip) {
+  return String(nip ?? "").replace(/\s+/g, " ").trim();
+}
+
+/** Pesan galat NIP, atau null bila sah (boleh kosong). NIP berisi angka, boleh dipisah spasi. */
+export function periksaNip(nip) {
+  const t = rapikanNip(nip);
+  if (!t) return null;
+  if (!/^[0-9 ]+$/.test(t)) return "NIP hanya berisi angka.";
+  if (t.replace(/ /g, "").length > 30) return "NIP paling panjang 30 angka.";
+  return null;
+}
+
+/** Pecah teks jadi baris yang lebarnya muat `lebar` menurut `ukur`. Kata yang terlalu panjang tetap utuh. */
+export function pecahBaris(teks, lebar, ukur) {
+  const baris = [];
+  for (const kata of String(teks).split(/\s+/).filter(Boolean)) {
+    const coba = baris.length ? `${baris.at(-1)} ${kata}` : kata;
+    if (baris.length && ukur(coba) <= lebar) baris[baris.length - 1] = coba;
+    else baris.push(kata);
+  }
+  return baris;
+}
+
 /**
- * Daftar tempelan satu berkas: tiap kolom yang punya gambar di `gambar` (slot -> ukuran).
+ * Susun nama baru, dan NIP bila diisi, untuk satu kolom. Tulisan lama ditutup kotak putih lalu
+ * ditimpa. Blok baru berdiri di garis dasar baris terbawah tulisan lama dan tumbuh ke atas, jadi
+ * jarak ke tepi bawah kotak kolom tidak berubah; kecuali di kolom yang sudah bertanda tangan,
+ * yang blok-nya tumbuh ke bawah supaya tidak menimpa tanda tangan. Bila NIP diisi, nama digaris bawahi.
+ * @param {{ area: Area, pusatX?: number, nama?: string|null, nip?: string|null, namaBaris?: Array, perkiraan?: boolean }} kolom
+ * @param {{ nama?: string, nip?: string } | null} isian
+ * @param {(teks: string, ukuran: number) => number} ukur lebar teks (pt) dengan font tebal rapor
+ * @returns {null | { tutup: Area|null, baris: Array<{ teks: string, x: number, y: number, w: number, garisBawah: boolean }>, ukuran: number, atas: number }}
+ *   null bila tidak ada yang berubah atau kolom ini tidak bisa ditulisi.
+ */
+export function susunNama(kolom, isian, ukur) {
+  if (!isian || !ukur || kolom.perkiraan) return null;
+  const nama = String(isian.nama ?? "").replace(/\s+/g, " ").trim() || kolom.nama || "";
+  const nip = rapikanNip(isian.nip);
+  if (!nama || periksaNip(nip)) return null;
+  if (nama === (kolom.nama ?? "") && nip === (kolom.nip ?? "")) return null;
+
+  const lama = kolom.namaBaris ?? [];
+  const lebar = Math.max(24, kolom.area.w - 12);
+  let ukuran = lama[0]?.ukuran ?? 9;
+  let barisNama = pecahBaris(nama, lebar, (t) => ukur(t, ukuran));
+  while (barisNama.length > 3 && ukuran > 6) {
+    ukuran -= 0.5;
+    barisNama = pecahBaris(nama, lebar, (t) => ukur(t, ukuran));
+  }
+  const semua = [
+    ...barisNama.map((teks) => ({ teks, garisBawah: !!nip })),
+    ...(nip ? [{ teks: `NIP. ${nip}`, garisBawah: false }] : []),
+  ];
+  const lh = ukuran * LH_NAMA;
+  const cx = lama.length ? tengah(lama[0]) : (Number.isFinite(kolom.pusatX) ? kolom.pusatX : kolom.area.x + kolom.area.w / 2);
+  // Kolom yang sudah memuat gambar tanda tangan: tanda tangan itu duduk tepat di atas nama, jadi
+  // blok tidak boleh naik. Baris pertama tetap di garis dasar nama lama dan NIP turun ke bawahnya
+  // (rapor NIR menyisakan sekitar 15 pt di bawah nama sampai tepi kotak).
+  const turun = !!kolom.sudahAda && lama.length > 0;
+  const dasar = lama.length ? Math.min(...lama.map((b) => b.y)) : kolom.area.y + ukuran * TURUN + 2;
+  const atasLama = lama.length ? Math.max(...lama.map((b) => b.y)) : dasar;
+  const baris = semua.map((b, i) => {
+    const w = ukur(b.teks, ukuran);
+    const y = turun ? atasLama - i * lh : dasar + (semua.length - 1 - i) * lh;
+    return { ...b, x: cx - w / 2, y, w };
+  });
+  let tutup = null;
+  if (lama.length) {
+    const x0 = Math.min(...lama.map((b) => b.x)) - 1.5;
+    const x1 = Math.max(...lama.map((b) => b.x + b.w)) + 1.5;
+    const y0 = Math.min(...lama.map((b) => b.y - b.ukuran * TURUN)) - 1;
+    const y1 = Math.max(...lama.map((b) => b.y + b.ukuran * NAIK)) + 1;
+    tutup = { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+  }
+  return { tutup, baris, ukuran, atas: baris[0].y + ukuran * NAIK };
+}
+
+/** Area tanda tangan setelah blok nama baru: bawahnya naik bila blok nama lebih tinggi. */
+export function areaSetelahNama(kolom, susun) {
+  const { area } = kolom;
+  if (!susun) return area;
+  const bawah = Math.max(area.y, susun.atas + 2);
+  return { ...area, y: bawah, h: Math.max(TINGGI_AREA_MIN, area.y + area.h - bawah) };
+}
+
+/**
+ * Daftar tempelan satu berkas: nama baru per kolom (bila diisi) dan gambar tanda tangan tiap kolom
+ * yang punya gambar di `gambar` (slot -> ukuran). Entri nama selalu sebelum gambar kolom yang sama.
  * @param {{ halaman: Array<{ indeks: number, kolom: Array }> }} berkas
  * @param {Record<string, { lebar: number, tinggi: number } | null>} gambar
  * @param {Record<string, { skala?: number, geserX?: number, geserY?: number }>} [atur]
- * @returns {Array<{ halaman: number, slot: string, kotak: Area }>}
+ * @param {{ isian?: Record<string, { nama?: string, nip?: string } | null>, ukur?: Function }} [namaBaru]
+ * @returns {Array<{ halaman: number, slot: string, kotak?: Area, nama?: ReturnType<typeof susunNama> }>}
  */
-export function rencanaTempel(berkas, gambar, atur = {}) {
+export function rencanaTempel(berkas, gambar, atur = {}, namaBaru = {}) {
   const hasil = [];
   for (const h of berkas.halaman ?? []) {
     for (const k of h.kolom) {
       const slot = slotKolom(k);
+      const susun = susunNama(k, namaBaru.isian?.[slot], namaBaru.ukur);
+      if (susun) hasil.push({ halaman: h.indeks, slot, nama: susun });
       const g = gambar?.[slot];
       if (!g || k.sudahAda) continue;
-      hasil.push({ halaman: h.indeks, slot, kotak: letakTtd(k, g, atur[slot]) });
+      const kolomAkhir = susun ? { ...k, area: areaSetelahNama(k, susun) } : k;
+      hasil.push({ halaman: h.indeks, slot, kotak: letakTtd(kolomAkhir, g, atur[slot]) });
     }
   }
   return hasil;
