@@ -3,18 +3,18 @@
 
 import test from "node:test";
 import assert from "node:assert/strict";
-import { literal, siapkanSeed, susunSeed, teksBaca } from "./seed-sql.mjs";
+import { hapusGelar, literal, siapkanSeed, susunSeed, teksBaca } from "./seed-sql.mjs";
 import { bacaJson, sumberDariMasukan } from "../../src/pages/nir/lib/__uji__/bantu.js";
 import { bacaMasterTindakLanjut } from "../../src/pages/nir/lib/sumber.js";
 
 const template = bacaJson("template-telkom.json");
 const hasil = bacaJson("telkom-sintetis.hasil.json");
 
-function bahan(ubahMaster = (b) => b) {
+function bahan(ubahMaster = (b) => b, opsi = {}) {
   const master = bacaMasterTindakLanjut(bacaJson("telkom-sintetis.tindak-lanjut.json"), template);
   return siapkanSeed({
     template, sumber: sumberDariMasukan(hasil.masukan),
-    master: { ...master, baris: ubahMaster(master.baris) }, sekolahNama: "Sekolah Contoh",
+    master: { ...master, baris: ubahMaster(master.baris) }, sekolahNama: "Sekolah Contoh", ...opsi,
   });
 }
 
@@ -34,13 +34,14 @@ test("seed: berkas berurutan, siswa terbagi tanpa hilang, jumlah tutup cocok", (
   const nama = berkas.map((f) => f.nama);
   assert.equal(nama[0], "01-setup.sql");
   assert.equal(nama[1], "02-draf-mulai.sql");
-  assert.equal(nama.at(-1), "04-tutup-draf.sql");
+  assert.equal(nama.at(-2), "04-tutup-draf.sql");
+  assert.equal(nama.at(-1), "05-perbarui-nama-draf.sql");
   const siswa = nama.filter((n) => n.startsWith("03-siswa-"));
   assert.ok(siswa.length > 1, "batas kecil memaksa lebih dari satu berkas siswa");
   assert.deepEqual(siswa, siswa.map((_, i) => `03-siswa-${i + 1}-dari-${siswa.length}.sql`));
   const terhitung = berkas.filter((f) => f.nama.startsWith("03-")).reduce((n, f) => n + Number(/select (\d+) as siswa_bagian_ini/.exec(f.isi)[1]), 0);
   assert.equal(terhitung, b.tulis.siswa_periode.length);
-  const tutup = berkas.at(-1).isi;
+  const tutup = berkas.at(-2).isi;
   assert.match(tutup, new RegExp(`nir_tutup_draf\\(v_periode, v_muat, ${b.tulis.kelas.length}, ${b.tulis.siswa_periode.length}\\)`));
   assert.match(teksBaca(berkas, "telkombdg"), /04-tutup-draf\.sql/);
 });
@@ -57,8 +58,12 @@ test("seed: lewat fungsi database, tanpa terbit, tanpa akun, tanpa kunci rahasia
   assert.doesNotMatch(berkas[0].isi, /'disetujui'\s*,/);
   assert.match(berkas[1].isi, /public\.nir_mulai_draf\(/);
   assert.match(berkas[1].isi, /Logo sekolah belum ada/);
-  for (const f of berkas.slice(1)) assert.match(f.isi, /set_config\('request\.jwt\.claims'/);
-  for (const f of berkas.slice(1)) assert.match(f.isi, /sudah punya periode terbit/);
+  for (const f of berkas.slice(1, -1)) assert.match(f.isi, /set_config\('request\.jwt\.claims'/);
+  for (const f of berkas.slice(1, -1)) assert.match(f.isi, /sudah punya periode terbit/);
+  // Berkas 05 hanya menyunting draf: menolak periode terbit dan tidak menyentuh murid atau token.
+  const perbarui = berkas.at(-1).isi;
+  assert.match(perbarui, /v_status <> 'draf'/);
+  assert.doesNotMatch(perbarui, /nir_murid\b|token|nir_terbitkan/);
 });
 
 test("seed menolak master yang tidak lengkap atau jumlah tahapnya salah", () => {
@@ -75,4 +80,25 @@ test("seed menolak kode akun dan kode periode yang tidak sah", () => {
 test("literal SQL memilih tanda dollar yang tidak ada di isi", () => {
   assert.equal(literal("a'b"), "$nir$a'b$nir$");
   assert.equal(literal("x $nir$ y"), "$nir_$x $nir$ y$nir_$");
+});
+
+test("hapusGelar: gelar belakang dan depan dibuang, dua wali kelas tetap dua", () => {
+  assert.equal(hapusGelar("Ratna Fiktif, S.Pd."), "Ratna Fiktif");
+  assert.equal(hapusGelar("HJ. SRI CONTOH, M.Pd."), "SRI CONTOH");
+  assert.equal(hapusGelar("Dr. Budi Rekaan, M.Si., S.Pd."), "Budi Rekaan");
+  assert.equal(hapusGelar("Ratna Fiktif, S.Pd.; Hj. Sri Contoh, S.S."), "Ratna Fiktif; Sri Contoh");
+  assert.equal(hapusGelar("Hartono"), "Hartono");
+});
+
+test("seed tanpa gelar: wali kelas, kepala sekolah, data siswa, dan kunci akun tanpa gelar", () => {
+  const b = bahan(undefined, { tanpaGelar: true });
+  for (const k of b.tulis.kelas) {
+    assert.doesNotMatch(k.wali_kelas_nama, /,|^(hj|h|dr)\./i);
+    assert.doesNotMatch(k.walas_kunci, /^(HJ|H|DR)\. /);
+  }
+  assert.doesNotMatch(b.kelengkapan.periode.kepala_sekolah, /,|^(hj|h|dr)\./i);
+  for (const s of b.tulis.siswa_periode) if ("wali_kelas" in s.data) assert.doesNotMatch(s.data.wali_kelas, /,/);
+  const perbarui = susunSeed(b, { sekolahNama: "Sekolah Contoh" }).at(-1).isi;
+  assert.match(perbarui, new RegExp(b.kelengkapan.periode.kepala_sekolah));
+  assert.doesNotMatch(perbarui, /S\.Pd\./);
 });
