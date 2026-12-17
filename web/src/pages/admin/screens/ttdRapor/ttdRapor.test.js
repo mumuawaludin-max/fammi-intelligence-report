@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { PDFDocument, StandardFonts, concatTransformationMatrix } from "pdf-lib";
 import * as pdfjs from "pdfjs-dist/legacy/build/pdf.mjs";
 import {
-  MAKS_BERKAS, cariKolomTtd, hitungSudahAda, tandaiTtdAda, jenisJudul, lengkapiPerkiraan, letakTtd, rangkaiBaris, rencanaTempel, saringMasukan, slotTerpakai,
+  MAKS_BERKAS, cariKolomTtd, hitungSudahAda, tandaiTtdAda, jenisJudul, lengkapiPerkiraan, letakTtd, namaPerSlot, rangkaiBaris, rencanaTempel, saringMasukan, slotTerpakai,
 } from "./ttdRaporAlat.js";
 import { pindaiPdf } from "./bacaPdf.js";
 import { gabungkanPdf, tempelTtd } from "./tempelPdf.js";
@@ -97,6 +97,36 @@ test("model 2: dua kolom wali kelas diberi urutan dari kiri", () => {
   const r = rencanaTempel(berkas, { walas: UKURAN_TTD, kepsek: UKURAN_TTD });
   assert.deepEqual(r.map((x) => x.slot), ["walas", "kepsek"]);
   for (const x of r) assert.ok(di(x.kotak, kolom.find((k) => (x.slot === "kepsek" ? k.peran === "kepsek" : k.urutan === 0)).area));
+});
+
+test("model 2 empat kolom sempit: nama yang terbungkus dua baris dibaca utuh, area di atas baris pertama", () => {
+  // Tata letak seperti rapor SD dengan dua wali kelas: empat kolom, nama bergelar panjang.
+  const baris = rangkaiBaris([
+    { teks: "Orang Tua / Wali", x: 66, y: 120, w: 70, ukuran: 9.5 },
+    { teks: "Wali Kelas", x: 209, y: 120, w: 43, ukuran: 9.5 },
+    { teks: "Ratna Fiktif,", x: 200, y: 68, w: 60, ukuran: 9 },
+    { teks: "S.Pd., M.Pd.Gr", x: 199, y: 57, w: 62, ukuran: 9 },
+    { teks: "Wali Kelas", x: 344, y: 120, w: 43, ukuran: 9.5 },
+    { teks: "Budi Contoh, S. Pd.,", x: 324, y: 68, w: 84, ukuran: 9 },
+    { teks: "Gr", x: 361, y: 57, w: 10, ukuran: 9 },
+    { teks: "Kepala Sekolah", x: 470, y: 120, w: 64, ukuran: 9.5 },
+    { teks: "Hj. Sri Contoh, M. Pd.,", x: 457, y: 68, w: 92, ukuran: 9 },
+    { teks: "Gr.", x: 497, y: 57, w: 12, ukuran: 9 },
+  ]);
+  const { kolom, catatan } = cariKolomTtd(baris, A4);
+  assert.deepEqual(catatan, []);
+  assert.deepEqual(kolom.map((k) => [k.peran, k.urutan, k.nama]), [
+    ["walas", 0, "Ratna Fiktif, S.Pd., M.Pd.Gr"],
+    ["walas", 1, "Budi Contoh, S. Pd., Gr"],
+    ["kepsek", 0, "Hj. Sri Contoh, M. Pd., Gr."],
+  ]);
+  for (const k of kolom) assert.ok(k.area.y > 68, `${k.peran}${k.urutan}: area di atas baris nama pertama`);
+  const berkas = [{ halaman: [{ indeks: 0, kolom }] }, { halaman: [{ indeks: 0, kolom: kolom.map((k) => (k.peran === "kepsek" ? { ...k, nama: "Nama Lain" } : k)) }] }];
+  assert.deepEqual(namaPerSlot(berkas), {
+    walas: ["Ratna Fiktif, S.Pd., M.Pd.Gr"],
+    walas2: ["Budi Contoh, S. Pd., Gr"],
+    kepsek: ["Hj. Sri Contoh, M. Pd., Gr.", "Nama Lain"],
+  });
 });
 
 test("nama kepala sekolah kosong: area bawaan di bawah judul dan dicatat", () => {

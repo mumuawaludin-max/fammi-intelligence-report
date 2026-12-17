@@ -9,7 +9,7 @@ import t from './ttdRapor.module.css';
 import { useKonfirmasi } from '../katalogBuku/Konfirmasi';
 import { PESAN_TTD, siapkanTtd } from '../../../nir/walas/ttdAlat.js';
 import {
-  MAKS_BERKAS, MAKS_UKURAN_PDF, PESAN_STATUS, hitungSudahAda, lengkapiPerkiraan, slotKolom, rencanaTempel, saringMasukan, slotTerpakai,
+  MAKS_BERKAS, MAKS_UKURAN_PDF, PESAN_STATUS, hitungSudahAda, lengkapiPerkiraan, namaPerSlot, slotKolom, rencanaTempel, saringMasukan, slotTerpakai,
 } from './ttdRaporAlat.js';
 import { muatPdfjs } from './pdfjsBrowser.js';
 
@@ -57,6 +57,8 @@ export function TtdRapor() {
     return s;
   }, [daftar]);
   const sudahAda = useMemo(() => hitungSudahAda(daftar), [daftar]);
+  const namaSlot = useMemo(() => namaPerSlot(daftar), [daftar]);
+  const duaWalas = slotAda.has('walas2') || !!ttd.walas2;
   const ukuranTtd = useMemo(() => Object.fromEntries(SLOT.map((s) => [s.id, ttd[s.id] ? { lebar: ttd[s.id].lebar, tinggi: ttd[s.id].tinggi } : null])), [ttd]);
   const rencana = useMemo(() => new Map(daftar.map((d) => [d.id, BISA_DITEMPEL.has(d.status) ? rencanaTempel(d, ukuranTtd, atur) : []])), [daftar, ukuranTtd, atur]);
   const siapUnduh = daftar.filter((d) => (rencana.get(d.id) ?? []).length > 0);
@@ -275,10 +277,11 @@ export function TtdRapor() {
               </div>
             </div>
             <div className={t.slotGrid}>
-              {SLOT.filter((s) => s.id !== 'walas2' || slotAda.has('walas2') || ttd.walas2).map((s) => (
+              {SLOT.filter((s) => s.id !== 'walas2' || duaWalas).map((s) => (
                 <SlotTtd
                   key={s.id}
-                  slot={s}
+                  slot={duaWalas && s.id !== 'kepsek' ? { ...s, label: s.id === 'walas' ? 'Wali Kelas 1' : 'Wali Kelas 2' } : s}
+                  nama={namaSlot[s.id] ?? []}
                   terisiSemua={!slotPerlu.has(s.id) && !!sudahAda[s.id]}
                   isi={ttd[s.id]}
                   sibuk={ttdSibuk === s.id}
@@ -407,12 +410,23 @@ function KotakPdf({ onPilih, jumlah, disabled }) {
 }
 
 /** Satu slot gambar tanda tangan. */
-function SlotTtd({ slot, isi, sibuk, galat, disabled, terisiSemua, onPilih, onHapus }) {
+function SlotTtd({ slot, nama, isi, sibuk, galat, disabled, terisiSemua, onPilih, onHapus }) {
   const [diatas, setDiatas] = useState(false);
   const id = `ttd-rapor-${slot.id}`;
   return (
     <div className={t.slot}>
-      <span className={t.slotLabel}>{slot.label}</span>
+      <div className={t.slotKepala}>
+        <span className={t.slotLabel}>{slot.label}</span>
+        {nama.length > 0 && (
+          <span
+            className={t.slotNama}
+            title={nama.length > 1 ? `Nama berbeda di PDF yang dipilih:\n${nama.join('\n')}` : nama[0]}
+            data-campur={nama.length > 1 || undefined}
+          >
+            {nama[0]}{nama.length > 1 && ` · +${nama.length - 1} nama lain`}
+          </span>
+        )}
+      </div>
       <div className={t.slotKotak} data-diatas={diatas || undefined} data-terisi={isi ? true : undefined}>
         <input
           id={id}
