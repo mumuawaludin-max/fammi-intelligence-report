@@ -3,6 +3,12 @@
 //   npm run nir:seed-sql                       (kode akun wali kelas bawaan: telkombdg)
 //   npm run nir:seed-sql -- --kode-akun abc12  (bila sekolah sudah memakai kode akun lain)
 //   npm run nir:seed-sql -- --batas-kb 200      (berkas siswa lebih kecil bila editor SQL menolak)
+//   npm run nir:seed-sql -- --dengan-gelar      (pertahankan gelar wali kelas dan kepala sekolah)
+//
+// Gelar wali kelas dan kepala sekolah dibuang bawaannya (permintaan pemilik produk 2026-12-17):
+// bagian sesudah koma ("S.Pd.", "M.Pd.") dan gelar depan ("Hj.", "Dr."). Berkas
+// 05-perbarui-nama-draf.sql membawa nama yang sama ke draf yang sudah tertanam, tanpa mengulang
+// 02 sampai 04.
 //
 // Bahan: bundle lokal web/nir-data-lokal/2_data_masukan (sama dengan nir:hitung). Keluaran di
 // web/nir-data-lokal/seed/ (gitignored, berisi nama siswa): 01-setup.sql, 02-draf-mulai.sql,
@@ -25,6 +31,7 @@ import { fileURLToPath } from "node:url";
 import { bangunDataset } from "../../src/pages/nir/lib/dataset.js";
 import { cocokkanIdentitas, terapkanKeputusan } from "../../src/pages/nir/lib/identitas.js";
 import { daftarIndikator, templateTampil, validasiTemplate } from "../../src/pages/nir/lib/template.js";
+import { daftarWaliKelas, gabungWaliKelas, namaTanpaGelar } from "../../src/pages/nir/lib/teks.js";
 import { siapkanTulis } from "../../src/pages/nir/lib/tulis.js";
 
 export const KODE_AKUN_BAWAAN = "telkombdg";
@@ -43,6 +50,26 @@ export function literal(teks) {
   return `$${tag}$${teks}$${tag}$`;
 }
 
+/** Gelar di depan nama: Haji/Hajjah, doktor, insinyur, profesor, kiai haji. */
+const GELAR_DEPAN = /^(?:(?:h|hj|dr|drs|dra|ir|prof|kh)\.\s*)+/i;
+
+/**
+ * Nama tanpa gelar: bagian sesudah koma pertama dan gelar depan dibuang, tiap wali kelas bila
+ * satu kelas punya dua. "HJ. SRI CONTOH, S.Pd." -> "SRI CONTOH".
+ */
+export function hapusGelar(teks) {
+  return gabungWaliKelas(daftarWaliKelas(teks).map((n) => namaTanpaGelar(n).replace(GELAR_DEPAN, "").trim() || namaTanpaGelar(n)));
+}
+
+/** Kelengkapan dengan nama wali kelas dan kepala sekolah tanpa gelar. */
+export function kelengkapanTanpaGelar(k) {
+  return {
+    ...k,
+    periode: { ...k.periode, kepala_sekolah: hapusGelar(k.periode?.kepala_sekolah ?? "") },
+    kelas: (k.kelas ?? []).map((x) => ({ ...x, wali_kelas: hapusGelar(x.wali_kelas ?? "") })),
+  };
+}
+
 const json = (nilai) => `${literal(JSON.stringify(nilai))}::jsonb`;
 const teksSql = (s) => `'${String(s).replace(/'/g, "''")}'`;
 
@@ -51,15 +78,17 @@ const teksSql = (s) => `'${String(s).replace(/'/g, "''")}'`;
  * template tidak valid, dataset bergalat, antrean identitas tidak kosong, master tindak lanjut
  * bergalat, jumlah tahap salah, atau kunci tindak lanjut terpakai yang tidak ada di master.
  * @param {{ template: object, sumber: object, master: {baris: object[], galat: object[]},
- *   galatKelengkapan?: object[], sekolahNama: string, label?: string, buatId?: () => string }} m
+ *   galatKelengkapan?: object[], sekolahNama: string, label?: string, buatId?: () => string,
+ *   tanpaGelar?: boolean }} m
  */
-export function siapkanSeed({ template, sumber, master, galatKelengkapan = [], sekolahNama, label = LABEL_PERIODE, buatId }) {
+export function siapkanSeed({ template, sumber, master, galatKelengkapan = [], sekolahNama, label = LABEL_PERIODE, buatId, tanpaGelar = false }) {
   const vt = validasiTemplate(template);
   if (vt.galat.length) throw new Error(`Template tidak valid: ${vt.galat.map((g) => g.kode).join(", ")}`);
   if (galatKelengkapan.length) throw new Error(`Sheet kelengkapan bergalat: ${galatKelengkapan.map((g) => g.pesan ?? g.kode).join("; ")}`);
   if (master.galat.length) throw new Error(`Master tindak lanjut bergalat: ${master.galat.map((g) => g.pesan ?? g.kode).join("; ")}`);
 
-  const kelengkapan = { ...sumber.kelengkapan, periode: { ...sumber.kelengkapan.periode, label } };
+  const dasar = tanpaGelar ? kelengkapanTanpaGelar(sumber.kelengkapan) : sumber.kelengkapan;
+  const kelengkapan = { ...dasar, periode: { ...dasar.periode, label } };
   const dataset = bangunDataset({ ...sumber, kelengkapan }, template, { sekolah_nama: sekolahNama });
   if (dataset.validasi.galat.length) {
     throw new Error(`Dataset punya ${dataset.validasi.galat.length} galat: ${[...new Set(dataset.validasi.galat.map((g) => g.kode))].join(", ")}`);
@@ -409,7 +438,82 @@ join public.nir_sekolah s on s.school_id = p.school_id
 where s.kode_akun = ${teksSql(kodeAkun)} and p.kode = ${teksSql(kode)};
 ` });
 
+  berkas.push({ nama: "05-perbarui-nama-draf.sql", isi: susunPerbaruiNama(bahan, { kodeAkun, kode, tanggal, bawaan }) });
+
   return berkas;
+}
+
+/**
+ * Berkas 05: samakan nama wali kelas dan kepala sekolah di draf yang SUDAH tertanam dengan nama di
+ * seed ini (mis. sesudah gelar dibuang), tanpa mengulang 02 sampai 04. Hanya untuk periode Draf;
+ * periode terbit terkunci trigger nir_jaga_terbit. Tidak menyentuh murid, nilai, atau token.
+ */
+function susunPerbaruiNama(bahan, { kodeAkun, kode, tanggal, bawaan }) {
+  const { tulis, kelengkapan } = bahan;
+  const kelas = tulis.kelas.map((k) => ({ kelas_kunci: k.kelas_kunci, wali_kelas_nama: k.wali_kelas_nama, walas_kunci: k.walas_kunci }));
+  const kepsek = kelengkapan.periode.kepala_sekolah;
+  return `${kepala("perbarui nama wali kelas dan kepala sekolah di draf", "Hanya untuk draf yang sudah tertanam dari seed lama. Aman dijalankan ulang. Tidak perlu bila 02 sampai 04 dari folder ini yang dijalankan.", tanggal)}
+do $seed$
+declare
+  v_school  text;
+  v_periode uuid;
+  v_status  text;
+  v_kurang  int;
+  v_kelas   jsonb := ${json(kelas)};
+begin
+  select s.school_id into v_school from public.nir_sekolah s where s.kode_akun = ${teksSql(kodeAkun)};
+  if v_school is null then
+    raise exception 'Pengaturan sekolah dengan kode akun % belum ada.', ${teksSql(kodeAkun)};
+  end if;
+  select p.id, p.status into v_periode, v_status
+  from public.nir_periode p where p.school_id = v_school and p.kode = ${teksSql(kode)};
+  if v_periode is null then
+    raise exception 'Periode % belum ada. Jalankan 02 sampai 04 dari folder ini, bukan berkas ini.', ${teksSql(kode)};
+  end if;
+  if v_status <> 'draf' then
+    raise exception 'Periode % sudah terbit dan terkunci. Nama tidak bisa diubah lewat berkas ini.', ${teksSql(kode)};
+  end if;
+  select count(*) into v_kurang
+  from jsonb_to_recordset(v_kelas) as r(kelas_kunci text)
+  where not exists (select 1 from public.nir_kelas k where k.periode_id = v_periode and k.kelas_kunci = r.kelas_kunci);
+  if v_kurang > 0 then
+    raise exception '% kelas di berkas ini tidak ada di draf. Draf dan seed tidak sejalan; hubungi pengembang.', v_kurang;
+  end if;
+
+  update public.nir_kelas k
+  set wali_kelas_nama = r.wali_kelas_nama, walas_kunci = r.walas_kunci
+  from jsonb_to_recordset(v_kelas) as r(kelas_kunci text, wali_kelas_nama text, walas_kunci text)
+  where k.periode_id = v_periode and k.kelas_kunci = r.kelas_kunci
+    and (k.wali_kelas_nama, k.walas_kunci) is distinct from (r.wali_kelas_nama, r.walas_kunci);
+
+  -- Salinan nama wali kelas di data tiap siswa (dipakai PDF dan rapor web).
+  update public.nir_siswa_periode s
+  set data = jsonb_set(s.data, '{wali_kelas}', to_jsonb(k.wali_kelas_nama))
+  from public.nir_kelas k
+  where s.periode_id = v_periode and k.id = s.kelas_id and k.periode_id = v_periode
+    and s.data ? 'wali_kelas' and s.data ->> 'wali_kelas' is distinct from k.wali_kelas_nama;
+
+  update public.nir_periode set kepala_sekolah = ${teksSql(kepsek)}
+  where id = v_periode and kepala_sekolah is distinct from ${teksSql(kepsek)};
+
+  update public.nir_periode_admin a
+  set kelengkapan = ${json(kelengkapan)},
+      ringkasan = jsonb_set(a.ringkasan, '{kepala_sekolah}', to_jsonb(${teksSql(kepsek)}::text))
+  where a.periode_id = v_periode;
+
+  -- Isian bawaan periode berikutnya di CMS > Sekolah.
+  update public.nir_sekolah set kelengkapan_bawaan = ${json(bawaan)} where school_id = v_school;
+end $seed$;
+
+-- Diharapkan: kepala_sekolah = ${kepsek}; kelas_bergelar dan siswa_bergelar = 0.
+select p.label, p.status, p.kepala_sekolah,
+       (select count(*) from public.nir_kelas k where k.periode_id = p.id and k.wali_kelas_nama like '%,%') as kelas_bergelar,
+       (select count(*) from public.nir_siswa_periode x where x.periode_id = p.id and x.data ->> 'wali_kelas' like '%,%') as siswa_bergelar,
+       (select string_agg(k.wali_kelas_nama, ' | ' order by k.urutan) from public.nir_kelas k where k.periode_id = p.id and k.urutan <= 3) as contoh_wali_kelas
+from public.nir_periode p
+join public.nir_sekolah s on s.school_id = p.school_id
+where s.kode_akun = ${teksSql(kodeAkun)} and p.kode = ${teksSql(kode)};
+`;
 }
 
 /** Teks panduan singkat untuk folder keluaran. */
@@ -429,6 +533,9 @@ ${berkas.map((b, i) => `   ${String(i + 1).padStart(2, " ")}. ${b.nama}`).join("
    (username ${kodeAkun}.<nama>, PIN 6 angka), Excel username dan PIN diunduh sekali, lalu
    Ikat akun dan terbitkan.
 
+05-perbarui-nama-draf.sql hanya perlu untuk draf yang tertanam dari seed lama (nama wali kelas atau
+kepala sekolah berubah); sesudah 02 sampai 04 dari folder ini, berkas itu tidak mengubah apa pun.
+
 Bila satu berkas gagal: baca pesan galatnya. Menjalankan ulang 02-draf-mulai.sql berarti semua
 03-siswa-* dan 04-tutup-draf.sql juga dijalankan ulang sesudahnya.
 `;
@@ -445,9 +552,10 @@ async function jalankanCli() {
   const kodeAkun = iKode >= 0 ? argv[iKode + 1] : KODE_AKUN_BAWAAN;
   const iBatas = argv.indexOf("--batas-kb");
   const batasBerkas = iBatas >= 0 ? Number(argv[iBatas + 1]) * 1000 : BATAS_BERKAS;
+  const tanpaGelar = !argv.includes("--dengan-gelar");
 
   const { template, sumber, master, galatKelengkapan } = muatBundle();
-  const bahan = siapkanSeed({ template, sumber, master, galatKelengkapan, sekolahNama: SEKOLAH_NAMA });
+  const bahan = siapkanSeed({ template, sumber, master, galatKelengkapan, sekolahNama: SEKOLAH_NAMA, tanpaGelar });
 
   // Uji teks terpanjang (sama dengan syarat aktivasi template di CMS): PDF siswa ekstrem tidak luber.
   const { fontPaket, masukanEkstrem } = await import("../../src/pages/nir/pdf/__uji__/bantuPdf.js");
