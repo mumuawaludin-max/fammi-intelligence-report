@@ -304,3 +304,13 @@ test("akun wali kelas: kelas dengan dua wali kelas memakai nama pertama", () => 
   assert.equal(r.nama, "Elvira, S.Pd");
   assert.equal(r.username, usernameDasar("telkombdg", "Elvira, S.Pd"));
 });
+
+test("versi baru template: label bawaan yang belum ada ikut terisi, label lama tetap", () => {
+  const lama = { versi: 1, tampilan: { label: { lihat_tindak_lanjut: "Lihat tindak lanjut" } } };
+  const baru = templateVersiBaru(lama, 1);
+  assert.equal(baru.versi, 2);
+  assert.equal(baru.tampilan.label.lihat_tindak_lanjut, "Lihat tindak lanjut");
+  assert.equal(baru.tampilan.label.lihat_praktik_baik, "Lihat praktik baik");
+  assert.equal(baru.tampilan.label.ringkas_praktik_baik, "Panduan Menjaga Konsistensi");
+  assert.equal(lama.tampilan.label.lihat_praktik_baik, undefined, "masukan tidak berubah");
+});

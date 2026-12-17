@@ -64,6 +64,13 @@ Periksa: `select relrowsecurity, (select count(*) from pg_policy where polrelid 
 
 Membuat akunnya: Admin CMS > Rapor Karakter > Akun & Tautan > kartu "Akun kepala sekolah" > Buat akun kepala sekolah, lalu Unduh Excel PIN. Username `<kode akun>.kepsek`. Lupa PIN: Reset PIN di kartu yang sama.
 
+**Tarik dari Google Sheet (2026-12-17).** Tombol "Tarik dari Google Sheet" di tab Tindak Lanjut butuh dua hal:
+
+1. Migration `supabase/migrations/20261217140000_nir_sumber_sheet.sql`, jalankan sesudah berkas kelima. Tabel `nir_sumber_sheet` hanya menyimpan id spreadsheet per template dan cakupan, supaya admin tidak menempel link setiap kali menarik. Hanya Admin Fammi yang membaca dan menulis (RLS `nir_boleh_kelola()`), anon tidak punya hak. Periksa: `select relrowsecurity, (select count(*) from pg_policy where polrelid = 'public.nir_sumber_sheet'::regclass) from pg_class where oid = 'public.nir_sumber_sheet'::regclass;` harus `true` dan `1`; `tabel` di kueri atas menjadi 16. Tanpa tabel ini tombol tetap jalan, tetapi link tidak tersimpan.
+2. Edge Function `nir-sheet-tindak-lanjut`: Dashboard > Edge Functions > Deploy a new function > Via Editor, nama `nir-sheet-tindak-lanjut`, tempel isi `supabase/functions/nir-sheet-tindak-lanjut/index.ts` apa adanya, "Verify JWT" tetap aktif. Tidak ada secret baru; `ALLOWED_ORIGIN` yang sudah ada dipakai ulang. Fungsi ini hanya mengunduh spreadsheet sebagai xlsx untuk Admin Fammi (peran dibaca lewat JWT pemanggil, tanpa service role); id dicocokkan pola ketat dan host-nya tetap `docs.google.com`. Pembacaan, dialog daftar perubahan, penulisan, dan persetujuan tetap di browser lewat jalur unggah Excel. Uji tanpa jaringan: `deno test --allow-env supabase/functions/nir-sheet-tindak-lanjut/index.test.ts`.
+
+Spreadsheet wajib dibagikan "Siapa saja yang memiliki link" sebagai Pelihat; berkas Excel (.xlsx) di Drive tidak perlu diubah jadi Google Sheet. Isinya hanya teks tindak lanjut, tanpa data siswa. Periksa sesudah deploy: tab Tindak Lanjut, tempel link, tekan Tarik dari Google Sheet. Hasil yang diharapkan: pemberitahuan "Google Sheet, sheet <nama>: N baris, ..." dan "Terakhir ditarik" terisi. Bila muncul "Edge Function nir-sheet-tindak-lanjut belum dipasang", langkah 2 belum dikerjakan.
+
 Ketiganya aman diulang: setiap objek memakai `if not exists`, `create or replace`, atau `drop ... if exists` sebelum dibuat, dan kunci HMAC tidak ditimpa bila sudah ada. Bila sesi berhenti sesudah berkas 1, tabel tertutup untuk semua peran API sampai berkas 2 dan 3 dijalankan. Data modul lain tidak tersentuh; satu-satunya perubahan di luar tabel `nir_*` adalah nilai `'nir'` di check constraint `school_modules_modul_check`, yang dipasang ulang dari daftar modul yang sudah ada.
 
 ## 2. V1: hak akses database sesudah migration
@@ -491,7 +498,7 @@ Bila sekolah atau berkasnya belum siap, seluruh alur ini bisa dilatih tanpa data
 
 ## 7b. Jalur cepat: SQL seed untuk setup pertama
 
-Menggantikan langkah 1 sampai 9 bagian 7 dengan berkas SQL yang ditempel di SQL Editor. Hasilnya sama dengan jalur CMS: modul aktif, template versi 1 aktif, pengaturan sekolah (kode akun `telkombdg`, isian bawaan periode, wali kelas per kelas), 32 kunci master tindak lanjut disetujui atas nama Admin Fammi, dan periode November 2026 berstatus Draf lengkap. Seed TIDAK membuat akun wali kelas dan TIDAK menerbitkan: PIN hanya boleh lahir di CMS dan tampil sekali di Excel unduhan, dan V5 dijalankan sebelum terbit.
+Menggantikan langkah 1 sampai 9 bagian 7 dengan berkas SQL yang ditempel di SQL Editor. Hasilnya sama dengan jalur CMS: modul aktif, template versi 2 aktif, pengaturan sekolah (kode akun `telkombdg`, isian bawaan periode, wali kelas per kelas), 64 kunci master tindak lanjut (16 indikator x 4 rubrik) disetujui atas nama Admin Fammi, dan periode November 2026 berstatus Draf lengkap. Seed TIDAK membuat akun wali kelas dan TIDAK menerbitkan: PIN hanya boleh lahir di CMS dan tampil sekali di Excel unduhan, dan V5 dijalankan sebelum terbit.
 
 SQL memanggil fungsi yang sama dengan CMS (`nir_mulai_draf`, `nir_simpan_draf_batch`, `nir_tutup_draf`, `nir_setujui_tindak_lanjut`) atas nama satu akun Admin Fammi lewat `request.jwt.claims`, jadi pemeriksaan di database tetap berlaku. Seed hanya untuk periode pertama: semua berkas menolak jalan bila sekolah sudah punya periode terbit, karena periode berikutnya butuh pencocokan identitas murid di CMS.
 
@@ -526,6 +533,17 @@ Untuk sekolah yang datanya datang sebagai paket olahan tim konten (`laporan_kara
 3. Terbitkan tiap periode di CMS seperti 7b langkah 5.
 
 Sudah diuji pada PGlite dengan paket PAUD dua rubrik: kedua subfolder dua putaran, dua periode Draf lengkap, penghalang terbit yang tersisa hanya `kelas_tanpa_akun`. Template hasil seed berjalur CSV; penarikan berikutnya lewat Superhuman butuh versi template baru dengan pemetaan kolom Superhuman (wizard, Usulkan otomatis).
+
+Template paket diturunkan dari template Telkom, jadi sejak 2026-12-17 ikut `tindak_lanjut.untuk = "semua"`: CSV `tindak_lanjut/` wajib memuat keempat kategori per indikator. Kalau template paket versi 1 sudah tertanam dengan isi lama, `01` menolak menimpanya; naikkan versinya di CMS (Versi baru dari ini).
+
+## 7d. Tindak lanjut untuk semua indikator di draf yang sudah tertanam (2026-12-17)
+
+Template Telkom versi 2 memberi tindak lanjut ke setiap indikator yang sudah dinilai: panduan penguatan untuk Belum dan Kadang Muncul, praktik baik untuk Sering dan Konsisten Muncul (panduan admin bagian 7). Draf November 2026 yang ditanam dengan versi 1 hanya menyimpan tindak lanjut perlu perhatian per siswa. Daftar itu dihitung saat penarikan, jadi drafnya wajib ditarik ulang.
+
+1. Bila periodenya sudah Terbit: Periode > Tarik terbit dulu. Tautan orang tua tidak berubah, karena murid tetap sama.
+2. Di folder `web`, buat ulang seed (`npm run nir:seed-sql`), lalu jalankan **hanya** `01-setup.sql`. Berkas ini memasang template versi 2, menjadikannya bawaan sekolah, dan menulis serta menyetujui 32 kunci master baru (Sering dan Konsisten Muncul). Kunci lama yang teksnya sama dilewati. JANGAN jalankan `02` sampai `04` hasil seed baru: id murid di berkas itu dibuat ulang secara acak, dan `nir_murid` tidak menolak nama kembar, jadi setiap siswa akan mendapat murid dan tautan kedua.
+3. Periode > November 2026 > Tarik ulang. Di langkah Sumber, pilih template versi 2 dan unggah CSV X, XI, XII yang sama. Pencocokan identitas memakai murid yang sudah ada, sehingga tidak ada murid baru.
+4. Pratinjau satu siswa: setiap indikator punya "Lihat praktik baik" atau "Lihat panduan penguatan", lalu Terbitkan seperti biasa.
 
 ## 8. Lembar catatan
 

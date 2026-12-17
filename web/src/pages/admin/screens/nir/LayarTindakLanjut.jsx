@@ -1,17 +1,20 @@
 // Layar Master Tindak Lanjut (arsitektur 2.9, 7.1 langkah 3): satu baris per (indikator,
-// kategori perlu perhatian), berversi. Baris dari Excel database tindak lanjut sekolah langsung
+// kategori), berversi. Kategorinya tingkat perlu perhatian, atau semua tingkat bernilai bila
+// template memakai tindak_lanjut.untuk = "semua" (praktik baik untuk tingkat positif). Baris dari Excel database tindak lanjut sekolah langsung
 // disetujui saat diunggah; baris yang diketik di CMS menunggu persetujuan. Persetujuan dan
-// penolakan lewat fungsi database. Hanya baris disetujui yang dipakai rapor.
+// penolakan lewat fungsi database. Hanya baris disetujui yang dipakai rapor. Spreadsheet master
+// bisa ditarik langsung dari Google Sheet (sheetGoogle.js); hasilnya lewat jalur Excel yang sama.
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Check, FileXls, PencilSimple, X } from "@phosphor-icons/react";
+import { ArrowsClockwise, Check, FileXls, PencilSimple, X } from "@phosphor-icons/react";
 import { bacaMasterTindakLanjut } from "../../../nir/lib/sumber.js";
-import { daftarIndikator } from "../../../nir/lib/template.js";
+import { daftarIndikator, tingkatTindakLanjut } from "../../../nir/lib/template.js";
 import { useNir } from "./konteks.js";
 import { useSekolah } from "./useSekolah.js";
 import { muatMaster, muatTemplate, pastikan } from "./data.js";
 import { masterPerluDitulis, periksaTulisan, pesanGalatNir, potong } from "./alat.js";
 import { bukaBukuKerja, pilihSheet } from "./xlsx.js";
+import { ambilSheetGoogle, daftarPerubahan, idSheetDariTautan, muatSumberSheet, simpanSumberSheet, tautanDariIdSheet } from "./sheetGoogle.js";
 import { Chip, ChipStatus, DaftarIsu, Isian, Kartu, Kosong, Pesan, PilihBidang, Stat, Unggah } from "./ui.jsx";
 import c from "./nirCms.module.css";
 
@@ -39,6 +42,8 @@ export default function LayarTindakLanjut() {
   const [tinjauan, setTinjauan] = useState({});
   const [galatSheet, setGalatSheet] = useState([]);
   const [sibuk, setSibuk] = useState("");
+  const [tautan, setTautan] = useState("");
+  const [sumberSheet, setSumberSheet] = useState(null);
 
   useEffect(() => {
     let batal = false;
@@ -58,6 +63,18 @@ export default function LayarTindakLanjut() {
     return () => { batal = true; };
   }, [klien, beriTahu, kode, muatKe]);
 
+  // Link Google Sheet tersimpan untuk template dan cakupan ini.
+  useEffect(() => {
+    let batal = false;
+    if (!kode) return undefined;
+    muatSumberSheet(klien, kode, cakupan).then((r) => {
+      if (batal) return;
+      setSumberSheet(r);
+      setTautan(tautanDariIdSheet(r?.sheet_id));
+    }).catch(() => { /* tabel belum dipasang: isian tetap bisa dipakai */ });
+    return () => { batal = true; };
+  }, [klien, kode, cakupan, muatKe]);
+
   // Template acuan: versi aktif terbaru, selain itu versi terbaru.
   const acuan = useMemo(() => {
     const v = (templat ?? []).filter((t) => t.kode === kode).sort((a, b) => b.versi - a.versi);
@@ -65,7 +82,7 @@ export default function LayarTindakLanjut() {
   }, [templat, kode]);
   const jumlahTahap = acuan?.tindak_lanjut?.jumlah_tahap ?? 1;
   const schoolId = cakupan === "umum" ? null : cakupan;
-  const kategori = useMemo(() => (acuan?.skala?.tingkat ?? []).filter((t) => t.perlu_perhatian), [acuan]);
+  const kategori = useMemo(() => (acuan ? tingkatTindakLanjut(acuan) : []), [acuan]);
   const indikator = useMemo(() => (acuan ? daftarIndikator(acuan) : []), [acuan]);
   const barisCakupan = useMemo(() => (master ?? []).filter((m) => (m.school_id ?? null) === schoolId), [master, schoolId]);
 
@@ -99,16 +116,38 @@ export default function LayarTindakLanjut() {
   const dipilih = menunggu.filter((r) => pilih.has(r.terakhir.id));
   const hitung = { kosong: matriks.filter((r) => !r.terakhir).length, menunggu: menunggu.length, disetujui: matriks.filter((r) => r.disetujui).length };
 
-  async function unggahExcel(buffer) {
+  async function unggahExcel(buffer, asal = "Sheet") {
     if (acuan?.sumber?.tindak_lanjut?.jalur !== "xlsx") return beriTahu("Template ini mengisi tindak lanjut lewat CMS, bukan Excel.", "bahaya");
     try {
       const bk = await bukaBukuKerja(buffer);
       const nama = pilihSheet(bk.sheet, acuan.sumber.tindak_lanjut.sheet);
       const { baris, galat } = bacaMasterTindakLanjut(bk.baris(nama) ?? [], acuan);
       setGalatSheet(galat);
-      await tulisMaster(baris, "xlsx", `Sheet ${nama}`);
+      await tulisMaster(baris, "xlsx", `${asal} ${nama}`);
     } catch (e) {
       beriTahu(pesanGalatNir(e), "bahaya");
+    }
+  }
+
+  // Tombol Tarik dari Google Sheet: unduh lewat Edge Function, simpan link-nya, lalu baca dengan
+  // jalur Excel yang sama (dialog konfirmasi tetap muncul sebelum apa pun ditulis).
+  async function tarikSheet() {
+    const id = idSheetDariTautan(tautan);
+    if (!id) return beriTahu("Link Google Sheet tidak dikenali. Salin dari bilah alamat browser saat spreadsheet terbuka.", "bahaya");
+    setSibuk("tarik");
+    try {
+      const buffer = await ambilSheetGoogle(klien, id);
+      try {
+        await simpanSumberSheet(klien, kode, cakupan, id, true);
+        setSumberSheet({ sheet_id: id, ditarik_pada: new Date().toISOString() });
+      } catch {
+        beriTahu("Link tidak tersimpan; isi tetap dibaca.", "info");
+      }
+      await unggahExcel(buffer, "Google Sheet, sheet");
+    } catch (e) {
+      beriTahu(e?.message || pesanGalatNir(e), "bahaya");
+    } finally {
+      setSibuk("");
     }
   }
 
@@ -119,17 +158,18 @@ export default function LayarTindakLanjut() {
   // disunting di CMS tetap menunggu persetujuan.
   async function tulisMaster(semua, sumber, asal) {
     const langsungSetujui = sumber === "xlsx";
-    // Hanya kunci (indikator, kategori perlu perhatian) milik template; sisanya dilewati.
+    // Hanya kunci (indikator, kategori tindak lanjut) milik template; sisanya dilewati.
     const sah = new Set(matriks.map((r) => r.kunci));
     const baris = semua.filter((b) => sah.has(`${b.indikator}|${b.kategori}`));
-    if (baris.length < semua.length) beriTahu(`${semua.length - baris.length} baris dilewati karena indikator atau kategorinya bukan kategori perlu perhatian di template.`, "info");
+    if (baris.length < semua.length) beriTahu(`${semua.length - baris.length} baris dilewati karena indikator atau kategorinya tidak dipakai tindak lanjut di template.`, "info");
     const salah = baris.filter((b) => b.tahap.length !== jumlahTahap);
     if (salah.length) return beriTahu(`${salah.length} baris jumlah tahapnya tidak sama dengan template (${jumlahTahap}).`, "bahaya");
     const tulis = masterPerluDitulis(baris, barisCakupan);
     if (!tulis.length) return beriTahu(`${asal}: ${baris.length} baris, tidak ada yang berubah.`, "aman");
     const bertanda = tulis.filter((b) => b.tahap.some((x) => periksaTulisan(x).length)).length;
+    const perubahan = daftarPerubahan(tulis, new Map(indikator.map((i) => [i.kode, i])), new Map(kategori.map((t) => [t.kode, t]))).join("\n");
     const ok = await tanya(langsungSetujui
-      ? { judul: `Tulis dan setujui ${tulis.length} tindak lanjut?`, isi: `${asal} berisi ${baris.length} baris. ${tulis.length} kunci baru atau berubah ditulis dan langsung disetujui, lalu dipakai rapor orang tua pada periode terbit berikutnya.${bertanda ? ` ${bertanda} baris punya peringatan tulisan.` : ""}`, aksi: "Tulis dan setujui" }
+      ? { judul: `Tulis dan setujui ${tulis.length} tindak lanjut?`, isi: `${asal} berisi ${baris.length} baris. ${tulis.length} kunci baru atau berubah ditulis, langsung disetujui, dan langsung tampil di rapor orang tua, termasuk periode yang sudah terbit.${bertanda ? ` ${bertanda} baris punya peringatan tulisan.` : ""}\n${perubahan}`, aksi: "Tulis dan setujui" }
       : { judul: `Tulis ${tulis.length} versi baru?`, isi: `${asal} berisi ${baris.length} baris. ${tulis.length} kunci baru atau berubah ditulis sebagai versi baru berstatus menunggu persetujuan. Versi yang sudah disetujui tetap dipakai sampai versi baru disetujui.`, aksi: "Tulis" });
     if (!ok) return;
     const ids = [];
@@ -180,7 +220,7 @@ export default function LayarTindakLanjut() {
     const bertanda = dipilih.filter((r) => r.tulisan.length).length;
     const ok = await tanya({
       judul: `Setujui ${dipilih.length} tindak lanjut?`,
-      isi: `Teks yang disetujui langsung dipakai rapor orang tua pada periode terbit berikutnya.${bertanda ? ` ${bertanda} baris punya peringatan tulisan.` : ""}`,
+      isi: `Teks yang disetujui langsung tampil di rapor orang tua, termasuk periode yang sudah terbit.${bertanda ? ` ${bertanda} baris punya peringatan tulisan.` : ""}`,
       aksi: "Setujui",
     });
     if (!ok) return;
@@ -243,12 +283,27 @@ export default function LayarTindakLanjut() {
       )}
 
       {acuan?.sumber?.tindak_lanjut?.jalur === "xlsx" && (
-        <Kartu judul="Unggah Excel master" sub={`Sheet ${acuan.sumber.tindak_lanjut.sheet ?? "(pertama)"}. Kunci yang baru atau teksnya berubah ditulis sebagai versi baru dan langsung disetujui.`}
-          aksi={berkasContoh?.masterXlsx && <button type="button" className={`${c.tombolLembut} ${c.kecilTombol}`} onClick={() => unggahExcel(berkasContoh.masterXlsx)}>Pakai berkas pratinjau</button>}>
-          <Unggah judul="Pilih berkas Excel tindak lanjut" terima=".xlsx,.xls" onBerkas={async (b) => unggahExcel(await b.arrayBuffer())} />
-          {galatSheet.length > 0 && <div style={{ marginTop: 12 }}><Pesan nada="bahaya" judul="Baris bergalat tidak ditulis"><DaftarIsu isu={galatSheet} /></Pesan></div>}
+        <Kartu judul="Tarik dari Google Sheet" sub={`Sheet ${acuan.sumber.tindak_lanjut.sheet ?? "(pertama)"}. Tekan tombol setiap kali spreadsheet berubah; Anda melihat daftar perubahannya sebelum ditulis.`}>
+          <div className={c.tumpukRapat}>
+            <Isian label="Link Google Sheet" bantu={'Spreadsheet wajib dibagikan "Siapa saja yang memiliki link" sebagai Pelihat. Berkas Excel di Drive juga bisa.'} nilai={tautan} onUbah={setTautan} placeholder="https://docs.google.com/spreadsheets/d/..." inputMode="url" />
+            <div className={c.baris}>
+              <button type="button" className={c.tombolUtama} onClick={tarikSheet} disabled={!!sibuk || !tautan.trim()}>
+                <ArrowsClockwise size={16} weight="bold" aria-hidden="true" /> {sibuk === "tarik" ? "Menarik..." : "Tarik dari Google Sheet"}
+              </button>
+              <span className={c.kecil}>{sumberSheet?.ditarik_pada ? `Terakhir ditarik ${new Date(sumberSheet.ditarik_pada).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" })}` : "Belum pernah ditarik."}</span>
+            </div>
+          </div>
         </Kartu>
       )}
+
+      {acuan?.sumber?.tindak_lanjut?.jalur === "xlsx" && (
+        <Kartu judul="Atau unggah berkas Excel" sub={`Sheet ${acuan.sumber.tindak_lanjut.sheet ?? "(pertama)"}. Kunci yang baru atau teksnya berubah ditulis sebagai versi baru dan langsung disetujui.`}
+          aksi={berkasContoh?.masterXlsx && <button type="button" className={`${c.tombolLembut} ${c.kecilTombol}`} onClick={() => unggahExcel(berkasContoh.masterXlsx)}>Pakai berkas pratinjau</button>}>
+          <Unggah judul="Pilih berkas Excel tindak lanjut" terima=".xlsx,.xls" onBerkas={async (b) => unggahExcel(await b.arrayBuffer())} />
+        </Kartu>
+      )}
+
+      {galatSheet.length > 0 && <Pesan nada="bahaya" judul="Baris bergalat tidak ditulis"><DaftarIsu isu={galatSheet} /></Pesan>}
 
       {acuan?.sumber?.tindak_lanjut?.jalur !== "xlsx" && berkasContoh?.masterBaris?.length > 0 && (
         <Kartu judul="Isi dari master pratinjau" sub="Hanya di pratinjau dev: mengisi semua kunci sekaligus seperti admin mengetik manual.">
@@ -282,7 +337,7 @@ export default function LayarTindakLanjut() {
                 <input type="checkbox" aria-label={`Pilih ${r.kunci}`} checked={pilih.has(r.terakhir.id)} onChange={(e) => setPilih((p) => { const n = new Set(p); if (e.target.checked) n.add(r.terakhir.id); else n.delete(r.terakhir.id); return n; })} />
               )}
               <span className={c.mono}>{r.indikator.kode}</span>
-              <Chip nada={r.kategori.warna === "merah" ? "bahaya" : undefined}>{r.kategori.label}</Chip>
+              <Chip nada={r.kategori.perlu_perhatian ? "bahaya" : "aman"}>{r.kategori.label}</Chip>
               {r.terakhir ? <ChipStatus status={r.terakhir.status} /> : <Chip nada="bahaya">belum ada</Chip>}
               {r.terakhir && <span className={c.kecil}>v{r.terakhir.versi} · {r.terakhir.sumber}</span>}
               {r.disetujui && r.terakhir?.status !== "disetujui" && <span className={c.kecil}>(v{r.disetujui.versi} disetujui masih berlaku)</span>}

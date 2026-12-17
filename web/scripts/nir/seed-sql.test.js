@@ -24,7 +24,7 @@ test("seed sintetis: angka sama dengan fixture, semua siswa murid baru", () => {
   assert.equal(b.tulis.kelas.length, hasil.kelas.length);
   assert.equal(b.tulis.murid_baru.length, hasil.siswa.length);
   assert.equal(b.dataset.periode.label, "November 2026");
-  assert.equal(b.master.length, 32);
+  assert.equal(b.master.length, 64);
   for (const s of b.tulis.siswa_periode) assert.ok(s.data.kelas_kunci);
 });
 

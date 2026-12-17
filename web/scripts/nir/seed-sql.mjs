@@ -31,7 +31,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { bangunDataset } from "../../src/pages/nir/lib/dataset.js";
 import { cocokkanIdentitas, terapkanKeputusan } from "../../src/pages/nir/lib/identitas.js";
-import { daftarIndikator, templateTampil, validasiTemplate } from "../../src/pages/nir/lib/template.js";
+import { daftarIndikator, templateTampil, tingkatTindakLanjut, validasiTemplate } from "../../src/pages/nir/lib/template.js";
 import { hapusGelar } from "../../src/pages/nir/lib/teks.js";
 import { siapkanTulis } from "../../src/pages/nir/lib/tulis.js";
 
@@ -97,8 +97,9 @@ export function siapkanSeed({ template, sumber, master, galatKelengkapan = [], s
     if (!s.data?.kelas_kunci) throw new Error("Baris siswa tanpa kelas_kunci di data.");
   }
 
-  // Master: hanya kunci indikator x kategori perlu perhatian milik template (sama dengan CMS).
-  const kategori = (template.skala?.tingkat ?? []).filter((t) => t.perlu_perhatian);
+  // Master: hanya kunci indikator x kategori tindak lanjut milik template (sama dengan CMS):
+  // tingkat perlu perhatian, atau semua tingkat bernilai bila tindak_lanjut.untuk = "semua".
+  const kategori = tingkatTindakLanjut(template);
   const sah = new Set(daftarIndikator(template).flatMap((i) => kategori.map((t) => `${i.kode}|${t.kode}`)));
   const tahap = template.tindak_lanjut?.jumlah_tahap ?? 1;
   const masterSah = master.baris.filter((b) => sah.has(`${b.indikator}|${b.kategori}`))

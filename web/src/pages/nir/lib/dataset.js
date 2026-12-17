@@ -25,6 +25,18 @@ function urutNilaiNaik(butir) {
   });
 }
 
+/**
+ * Indikator yang mendapat tindak lanjut. `untuk = "semua"`: setiap indikator yang sudah dinilai
+ * (perlu perhatian lebih dulu, urutan `perlu_perhatian`, lalu sisanya urut instrumen); penguatan
+ * untuk tingkat perlu perhatian, praktik baik untuk tingkat lain. Selain itu hanya perlu perhatian.
+ */
+function kodeTindakLanjut(untuk, perluPerhatian, indikator) {
+  if (untuk !== "semua") return perluPerhatian;
+  const sudah = new Set(perluPerhatian);
+  const lain = indikator.filter((i) => !i.belum_dinilai && i.nilai != null && i.kategori != null && !sudah.has(i.kode)).map((i) => i.kode);
+  return [...perluPerhatian, ...lain];
+}
+
 /** Judul kolom tampil untuk alamat galat. */
 function judulKolom(dok, spek) {
   if (dok.kunci_kolom === "id") {
@@ -162,7 +174,7 @@ function hitungSiswa(t, masukan) {
     alasan_tahan,
     badge_perlu_perhatian: nilai_akhir_persen != null && nilai_akhir_persen < a.badge.perlu_perhatian_di_bawah_persen,
     tindak_lanjut: t.tindak_lanjut.aktif
-      ? perlu_perhatian.map((kode) => ({ indikator: kode, kategori: kategoriDari.get(kode) }))
+      ? kodeTindakLanjut(t.tindak_lanjut.untuk, perlu_perhatian, indikator).map((kode) => ({ indikator: kode, kategori: kategoriDari.get(kode) }))
       : [],
     _cek: { karakter, rataKarakter },
   };

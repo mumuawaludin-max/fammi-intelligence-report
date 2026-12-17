@@ -50,6 +50,11 @@ function siapkan() {
 }
 
 const hitung = (daftar, syarat) => daftar.filter(syarat).length;
+// Angka kunci paket hanya mengenal tindak lanjut penguatan (kategori perlu perhatian). Sejak
+// 2026-12-17 template memakai tindak_lanjut.untuk = "semua": indikator lain yang sudah dinilai
+// mendapat praktik baik. Uji angka paket membaca bagian penguatannya saja.
+const kategoriPP = (template) => new Set(template.skala.tingkat.filter((t) => t.perlu_perhatian).map((t) => t.kode));
+const penguatan = (siswa, template) => siswa.tindak_lanjut.filter((t) => kategoriPP(template).has(t.kategori));
 const perJenjang = (siswa, syarat) => JENJANG.map((j) => hitung(siswa, (s) => s.jenjang === j && syarat(s)));
 
 test("A: total sekolah", { skip: LEWATI }, () => {
@@ -107,15 +112,27 @@ test("A: total sekolah", { skip: LEWATI }, () => {
 test("B: tindak lanjut", { skip: LEWATI }, () => {
   const { dataset, master, peta, template } = siapkan();
   const s = dataset.siswa;
-  const semua = s.flatMap((x) => x.tindak_lanjut.map((t) => ({ ...t, jenjang: x.jenjang })));
+  const semua = s.flatMap((x) => penguatan(x, template).map((t) => ({ ...t, jenjang: x.jenjang })));
   assert.equal(semua.length, 680, "B1");
-  assert.equal(dataset.periode.jumlah_tindak_lanjut, 680, "B1 periode");
+  const pp = kategoriPP(template);
+  assert.equal(
+    Object.entries(dataset.periode.tindak_lanjut_per_kategori).filter(([k]) => pp.has(k)).reduce((n, [, v]) => n + v, 0),
+    680,
+    "B1 periode",
+  );
+  // Praktik baik: setiap indikator lain yang sudah dinilai punya tindak lanjut berkategori sama.
+  for (const x of s) {
+    const dinilai = x.indikator.filter((i) => !i.belum_dinilai && i.nilai != null);
+    assert.deepEqual(new Set(x.tindak_lanjut.map((t) => t.indikator)), new Set(dinilai.map((i) => i.kode)), `B1a ${x.kunci_sumber}`);
+    assert.deepEqual(x.tindak_lanjut.slice(0, x.perlu_perhatian.length).map((t) => t.indikator), x.perlu_perhatian, `B1a urutan ${x.kunci_sumber}`);
+  }
+  assert.equal(dataset.periode.jumlah_tindak_lanjut, s.reduce((n, x) => n + x.tindak_lanjut.length, 0), "B1 periode semua");
   assert.deepEqual({ kadang: hitung(semua, (t) => t.kategori === "kadang"), belum: hitung(semua, (t) => t.kategori === "belum") }, { kadang: 633, belum: 47 }, "B2");
-  assert.equal(hitung(s, (x) => x.tindak_lanjut.length > 0), 255, "B3");
-  assert.deepEqual(perJenjang(s, (x) => x.tindak_lanjut.length > 0), [108, 46, 101], "B3 per jenjang");
+  assert.equal(hitung(s, (x) => penguatan(x, template).length > 0), 255, "B3");
+  assert.deepEqual(perJenjang(s, (x) => penguatan(x, template).length > 0), [108, 46, 101], "B3 per jenjang");
   assert.deepEqual(JENJANG.map((j) => hitung(semua, (t) => t.jenjang === j)), [288, 221, 171], "B4");
-  assert.ok(semua.every((t) => peta[`${t.indikator}|${t.kategori}`]?.length === template.tindak_lanjut.jumlah_tahap), "B5");
-  assert.equal(dataset.periode.kunci_tindak_lanjut_terpakai.length, 23, "B6");
+  assert.ok(s.every((x) => x.tindak_lanjut.every((t) => peta[`${t.indikator}|${t.kategori}`]?.length === template.tindak_lanjut.jumlah_tahap)), "B5");
+  assert.equal(dataset.periode.kunci_tindak_lanjut_terpakai.filter((k) => pp.has(k.split("|")[1])).length, 23, "B6");
   assert.deepEqual(kunciBelumDisetujui(dataset.periode.kunci_tindak_lanjut_terpakai, peta), [], "B6a");
   const sebagian = { ...peta };
   delete sebagian[dataset.periode.kunci_tindak_lanjut_terpakai[0]];
@@ -158,14 +175,14 @@ test("D: lima siswa contoh dan nama per kelas (angka-kunci-siswa.json)", { skip:
     const s = dataset.siswa.find((x) => x.kunci_sumber === h.kunci_sumber);
     assert.ok(s, `${h.label}: siswa tidak ditemukan`);
     const { label, kunci_sumber: _k, peran_uji: _p, tampil, ...harapan } = h;
-    const beda = selisih(harapan, s, label).map(samarkan);
+    const beda = selisih(harapan, { ...s, tindak_lanjut: penguatan(s, template) }, label).map(samarkan);
     assert.deepEqual(beda, [], label);
     if (!tampil) continue;
     if (tampil.berita_baik_kalimat) assert.equal(kalimatBeritaBaik(s, tt), tampil.berita_baik_kalimat, `${label} kalimat Berita Baik`);
     if (tampil.kelas_label) assert.equal(kelasPerKunci.get(s.kelas_kunci).kelas_label, tampil.kelas_label, `${label} label kelas`);
     if (tampil.nama_berkas_pdf) assert.ok(namaBerkasDariPola(template.tampilan.nama_berkas_pdf, s.nama) === tampil.nama_berkas_pdf, `${label} nama berkas PDF berbeda`);
     if (tampil.jumlah_tahap_tindak_lanjut) {
-      assert.deepEqual(s.tindak_lanjut.map((t) => peta[`${t.indikator}|${t.kategori}`]?.length ?? 0), tampil.jumlah_tahap_tindak_lanjut, `${label} tahap`);
+      assert.deepEqual(penguatan(s, template).map((t) => peta[`${t.indikator}|${t.kategori}`]?.length ?? 0), tampil.jumlah_tahap_tindak_lanjut, `${label} tahap`);
     }
     if (tampil.perlu_perhatian_kosong_kalimat) {
       assert.equal(s.perlu_perhatian.length, 0, `${label} perlu perhatian kosong`);

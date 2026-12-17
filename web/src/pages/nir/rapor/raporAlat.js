@@ -133,6 +133,26 @@ export function daftarPerluPerhatian(periode) {
   });
 }
 
+/**
+ * Tindak lanjut per indikator untuk kartu karakter: kode indikator -> { tahap, positif }. Hanya
+ * indikator yang ada di daftar tindak lanjut siswa dan punya master disetujui di peta periode.
+ * `positif` = tingkatnya bukan perlu perhatian (praktik baik, dibuka di dalam kartu); selain itu
+ * panduan penguatan, yang tahapnya ada di bagian perlu perhatian.
+ * @returns {Map<string, { tahap: string[], positif: boolean }>}
+ */
+export function tindakLanjutIndikator(periode) {
+  const hasil = new Map();
+  if (!periode?.template?.tindak_lanjut?.aktif) return hasil;
+  const peta = periode?.tindak_lanjut ?? {};
+  for (const t of periode?.siswa?.tindak_lanjut ?? []) {
+    const tahap = peta[kunciTindakLanjut(t.indikator, t.kategori)];
+    if (!Array.isArray(tahap) || !tahap.length) continue;
+    const tingkat = tingkatKategori(periode.template.skala, t.kategori);
+    hasil.set(t.indikator, { tahap, positif: !tingkat?.perlu_perhatian });
+  }
+  return hasil;
+}
+
 /** Isi label periode dengan nilai dari periode terpilih. */
 export function nilaiLabelPeriode(periode) {
   return {

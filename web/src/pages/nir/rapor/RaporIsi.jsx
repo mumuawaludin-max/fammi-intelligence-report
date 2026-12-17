@@ -22,6 +22,7 @@ import {
   petaKarakter,
   tingkatArti,
   tingkatKategori,
+  tindakLanjutIndikator,
   urutanKartu,
   warnaKarakter,
 } from "./raporAlat.js";
@@ -286,7 +287,31 @@ function TopKarakter({ periode, onBuka }) {
   );
 }
 
-function BarisIndikator({ ind, teks, tt, bisaLihat, onLihat }) {
+/** Daftar tahap bernomor; dipakai panduan penguatan dan panduan praktik baik. */
+function DaftarTahap({ id, tahap, l, buka }) {
+  return (
+    <ol className={`${css.lipatIsi} ${css.tahap}`} id={id} inert={!buka}>
+      {tahap.map((teksTahap, i) => {
+        const w = WARNA_TAHAP[Math.min(i, WARNA_TAHAP.length - 1)];
+        return (
+          <li key={i} className={css.langkah} style={{ "--urut": i }}>
+            <span className={css.no} style={{ background: varNir(w.latar), color: varNir(w.teks) }} aria-hidden="true">
+              {i + 1}
+            </span>
+            <div>
+              <div className={css.langkahJudul}>{isiLabel(l.tahap, { n: i + 1 })}</div>
+              <p className={css.langkahTeks}>{teksTahap}</p>
+            </div>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+// Indikator positif (bukan perlu perhatian): praktik baik dibuka di dalam kartu, tepat di bawah
+// indikatornya. Indikator perlu perhatian: tautan ke panduan penguatan di bagian perlu perhatian.
+function BarisIndikator({ ind, teks, tt, tl, bisaLihat, onLihat, praktikBuka, onPraktik }) {
   const l = tt.tampilan?.label ?? {};
   const tingkat = tingkatKategori(tt.skala, ind.kategori);
   const belum = !!ind.belum_dinilai;
@@ -306,11 +331,38 @@ function BarisIndikator({ ind, teks, tt, bisaLihat, onLihat }) {
           <Ikon nama="arrow_forward" ukuran={14} />
         </button>
       )}
+      {tl?.positif && (
+        <>
+          <button
+            type="button"
+            className={css.lihat}
+            aria-expanded={praktikBuka}
+            aria-controls={`nir-praktik-${ind.kode}`}
+            onClick={onPraktik}
+          >
+            {l.lihat_praktik_baik ?? l.lihat_tindak_lanjut}
+            <span className={css.lihatPanah} data-buka={praktikBuka ? "ya" : undefined} aria-hidden="true">
+              <Ikon nama="arrow_forward" ukuran={14} />
+            </span>
+          </button>
+          <div className={css.lipat} data-buka={praktikBuka ? "ya" : undefined}>
+            <div className={css.lipatIsi} inert={!praktikBuka}>
+              <div className={css.praktik} data-buka={praktikBuka ? "ya" : undefined}>
+                <p className={css.praktikJudul}>
+                  <Ikon nama="check" ukuran={15} />
+                  {isiLabel(l.ringkas_praktik_baik ?? l.ringkas_tindak_lanjut, { n: tl.tahap.length })}
+                </p>
+                <DaftarTahap id={`nir-praktik-${ind.kode}`} tahap={tl.tahap} l={l} buka={praktikBuka} />
+              </div>
+            </div>
+          </div>
+        </>
+      )}
     </div>
   );
 }
 
-function KartuKarakter({ k, periode, buka, onToggle, adaTahap, onLihat, urut }) {
+function KartuKarakter({ k, periode, buka, onToggle, adaTahap, onLihat, urut, tlPeta, praktikBuka, onPraktik }) {
   const tt = periode.template;
   const l = tt.tampilan?.label ?? {};
   const info = petaKarakter(tt).get(k.kode) ?? { nama: k.kode, indikator: [] };
@@ -349,8 +401,11 @@ function KartuKarakter({ k, periode, buka, onToggle, adaTahap, onLihat, urut }) 
               ind={ind}
               teks={teksInd.get(ind.kode)?.teks ?? ind.kode}
               tt={tt}
+              tl={tlPeta.get(ind.kode)}
               bisaLihat={adaTahap.has(ind.kode)}
               onLihat={() => onLihat(ind.kode)}
+              praktikBuka={praktikBuka.has(ind.kode)}
+              onPraktik={() => onPraktik(ind.kode)}
             />
           ))}
         </div>
@@ -359,7 +414,7 @@ function KartuKarakter({ k, periode, buka, onToggle, adaTahap, onLihat, urut }) 
   );
 }
 
-function DaftarKarakter({ periode, kartu, karBuka, setKarBuka, adaTahap, onLihat }) {
+function DaftarKarakter({ periode, kartu, karBuka, setKarBuka, adaTahap, onLihat, tlPeta, praktikBuka, onPraktik }) {
   const l = periode.template.tampilan?.label ?? {};
   const [saring, setSaring] = useState("semua");
   const pilihan = [
@@ -402,6 +457,9 @@ function DaftarKarakter({ periode, kartu, karBuka, setKarBuka, adaTahap, onLihat
             onToggle={() => setKarBuka((s) => ganti(s, k.kode))}
             adaTahap={adaTahap}
             onLihat={onLihat}
+            tlPeta={tlPeta}
+            praktikBuka={praktikBuka}
+            onPraktik={onPraktik}
           />
         ))}
         {tampil.length === 0 && <p className={css.kosong}>Tidak ada karakter di saringan ini.</p>}
@@ -444,22 +502,7 @@ function ButirPerhatian({ butir, periode, buka, onToggle }) {
             </span>
           </button>
           <div className={css.lipat} data-buka={buka ? "ya" : undefined}>
-            <ol className={`${css.lipatIsi} ${css.tahap}`} id={idTahap} inert={!buka}>
-              {butir.tahap.map((teksTahap, i) => {
-                const w = WARNA_TAHAP[Math.min(i, WARNA_TAHAP.length - 1)];
-                return (
-                  <li key={i} className={css.langkah} style={{ "--urut": i }}>
-                    <span className={css.no} style={{ background: varNir(w.latar), color: varNir(w.teks) }} aria-hidden="true">
-                      {i + 1}
-                    </span>
-                    <div>
-                      <div className={css.langkahJudul}>{isiLabel(l.tahap, { n: i + 1 })}</div>
-                      <p className={css.langkahTeks}>{teksTahap}</p>
-                    </div>
-                  </li>
-                );
-              })}
-            </ol>
+            <DaftarTahap id={idTahap} tahap={butir.tahap} l={l} buka={buka} />
           </div>
         </>
       )}
@@ -575,6 +618,8 @@ export default function RaporIsi({ periode, pemilihPeriode = null }) {
   const kartu = useMemo(() => urutanKartu(periode.siswa), [periode.siswa]);
   const daftarPP = useMemo(() => daftarPerluPerhatian(periode), [periode]);
   const adaTahap = useMemo(() => new Set(daftarPP.filter((b) => b.tahap).map((b) => b.kode)), [daftarPP]);
+  const tlPeta = useMemo(() => tindakLanjutIndikator(periode), [periode]);
+  const [praktikBuka, setPraktikBuka] = useState(() => new Set());
 
   const [karBuka, setKarBuka] = useState(() => new Set(kartu.slice(0, 1).map((k) => k.kode)));
   const [tlBuka, setTlBuka] = useState(() => new Set(daftarPP.filter((b) => b.tahap).slice(0, 1).map((b) => b.kode)));
@@ -609,7 +654,7 @@ export default function RaporIsi({ periode, pemilihPeriode = null }) {
         <BeritaBaik periode={periode} />
         <TopKarakter periode={periode} onBuka={bukaKarakter} />
       </div>
-      <DaftarKarakter periode={periode} kartu={kartu} karBuka={karBuka} setKarBuka={setKarBuka} adaTahap={adaTahap} onLihat={lihat} />
+      <DaftarKarakter periode={periode} kartu={kartu} karBuka={karBuka} setKarBuka={setKarBuka} adaTahap={adaTahap} onLihat={lihat} tlPeta={tlPeta} praktikBuka={praktikBuka} onPraktik={(kode) => setPraktikBuka((s) => ganti(s, kode))} />
       <PerluPerhatian periode={periode} daftar={daftarPP} terbuka={tlBuka} onToggle={(kode) => setTlBuka((s) => ganti(s, kode))} />
       <ArtiPenilaian periode={periode} />
       <TandaTangan periode={periode} />

@@ -3,6 +3,24 @@
   "Kelas": "Kelas 10-12",
   "Karakter": "Empati",
   "Indikator": "Mendengarkan pendapat orang lain sampai selesai sebelum menanggapi.",
+  "Rubrik": "KONSISTEN MUNCUL",
+  "Tindak Lanjut 1": "Tahap 1: Contoh langkah pertama untuk K1P1 (konsisten).",
+  "Tindak Lanjut 2": "Tahap 2: Contoh langkah kedua untuk K1P1 (konsisten).",
+  "Tindak Lanjut 3": "Tahap 3: Contoh langkah ketiga untuk K1P1 (konsisten)."
+ },
+ {
+  "Kelas": "Kelas 10-12",
+  "Karakter": "Empati",
+  "Indikator": "Mendengarkan pendapat orang lain sampai selesai sebelum menanggapi.",
+  "Rubrik": "SERING MUNCUL",
+  "Tindak Lanjut 1": "Tahap 1: Contoh langkah pertama untuk K1P1 (sering).",
+  "Tindak Lanjut 2": "Tahap 2: Contoh langkah kedua untuk K1P1 (sering).",
+  "Tindak Lanjut 3": "Tahap 3: Contoh langkah ketiga untuk K1P1 (sering)."
+ },
+ {
+  "Kelas": "Kelas 10-12",
+  "Karakter": "Empati",
+  "Indikator": "Mendengarkan pendapat orang lain sampai selesai sebelum menanggapi.",
   "Rubrik": "KADANG MUNCUL",
   "Tindak Lanjut 1": "Tahap 1: Contoh langkah pertama untuk K1P1 (kadang).",
   "Tindak Lanjut 2": "Tahap 2: Contoh langkah kedua untuk K1P1 (kadang).",
@@ -16,6 +34,24 @@
   "Tindak Lanjut 1": "Tahap 1: Contoh langkah pertama untuk K1P1 (belum).",
   "Tindak Lanjut 2": "Tahap 2: Contoh langkah kedua untuk K1P1 (belum).",
   "Tindak Lanjut 3": "Tahap 3:  Contoh langkah ketiga untuk K1P1 (belum)."
+ },
+ {
+  "Kelas": "Kelas 10-12",
+  "Karakter": "Empati",
+  "Indikator": "Menanggapi perbedaan pendapat tanpa menggunakan kata-kata yang merendahkan.",
+  "Rubrik": "KONSISTEN MUNCUL",
+  "Tindak Lanjut 1": "Tahap 1: Contoh langkah pertama untuk K1P2 (konsisten).",
+  "Tindak Lanjut 2": "Tahap 2: Contoh langkah kedua untuk K1P2 (konsisten).",
+  "Tindak Lanjut 3": "Tahap 3: Contoh langkah ketiga untuk K1P2 (konsisten)."
+ },
+ {
+  "Kelas": "Kelas 10-12",
+  "Karakter": "Empati",
+  "Indikator": "Menanggapi perbedaan pendapat tanpa menggunakan kata-kata yang merendahkan.",
+  "Rubrik": "SERING MUNCUL",
+  "Tindak Lanjut 1": "Tahap 1: Contoh langkah pertama untuk K1P2 (sering).",
+  "Tindak Lanjut 2": "Tahap 2: Contoh langkah kedua untuk K1P2 (sering).",
+  "Tindak Lanjut 3": "Tahap 3: Contoh langkah ketiga untuk K1P2 (sering)."
  },
  {
   "Kelas": "Kelas 10-12",
@@ -39,6 +75,24 @@
   "Kelas": "Kelas 10-12",
   "Karakter": "Empati",
   "Indikator": "Mau bekerja sama dengan siapa saja dalam kegiatan kelas tanpa memilih-milih.",
+  "Rubrik": "KONSISTEN MUNCUL",
+  "Tindak Lanjut 1": "Tahap 1: Contoh langkah pertama untuk K1P3 (konsisten).",
+  "Tindak Lanjut 2": "Tahap 2: Contoh langkah kedua untuk K1P3 (konsisten).",
+  "Tindak Lanjut 3": "Tahap 3: Contoh langkah ketiga untuk K1P3 (konsisten)."
+ },
+ {
+  "Kelas": "Kelas 10-12",
+  "Karakter": "Empati",
+  "Indikator": "Mau bekerja sama dengan siapa saja dalam kegiatan kelas tanpa memilih-milih.",
+  "Rubrik": "SERING MUNCUL",
+  "Tindak Lanjut 1": "Tahap 1: Contoh langkah pertama untuk K1P3 (sering).",
+  "Tindak Lanjut 2": "Tahap 2: Contoh langkah kedua untuk K1P3 (sering).",
+  "Tindak Lanjut 3": "Tahap 3: Contoh langkah ketiga untuk K1P3 (sering)."
+ },
+ {
+  "Kelas": "Kelas 10-12",
+  "Karakter": "Empati",
+  "Indikator": "Mau bekerja sama dengan siapa saja dalam kegiatan kelas tanpa memilih-milih.",
   "Rubrik": "KADANG MUNCUL",
   "Tindak Lanjut 1": "Tahap 1: Contoh langkah pertama untuk K1P3 (kadang).",
   "Tindak Lanjut 2": "Tahap 2: Contoh langkah kedua untuk K1P3 (kadang).",
@@ -52,6 +106,24 @@
   "Tindak Lanjut 1": "Tahap 1: Contoh langkah pertama untuk K1P3 (belum).",
   "Tindak Lanjut 2": "Tahap 2: Contoh langkah kedua untuk K1P3 (belum).",
   "Tindak Lanjut 3": "Tahap 3:  Contoh langkah ketiga untuk K1P3 (belum)."
+ },
+ {
+  "Kelas": "Kelas 10-12",
+  "Karakter": "Inisiatif",
+  "Indikator": "Memulai tugas atau proyek tanpa menunggu arahan berulang.",
+  "Rubrik": "KONSISTEN MUNCUL",
+  "Tindak Lanjut 1": "Tahap 1: Contoh langkah pertama untuk K2P1 (konsisten).",
+  "Tindak Lanjut 2": "Tahap 2: Contoh langkah kedua untuk K2P1 (konsisten).",
+  "Tindak Lanjut 3": "Tahap 3: Contoh langkah ketiga untuk K2P1 (konsisten)."
+ },
+ {
+  "Kelas": "Kelas 10-12",
+  "Karakter": "Inisiatif",
+  "Indikator": "Memulai tugas atau proyek tanpa menunggu arahan berulang.",
+  "Rubrik": "SERING MUNCUL",
+  "Tindak Lanjut 1": "Tahap 1: Contoh langkah pertama untuk K2P1 (sering).",
+  "Tindak Lanjut 2": "Tahap 2: Contoh langkah kedua untuk K2P1 (sering).",
+  "Tindak Lanjut 3": "Tahap 3: Contoh langkah ketiga untuk K2P1 (sering)."
  },
  {
   "Kelas": "Kelas 10-12",
@@ -75,6 +147,24 @@
   "Kelas": "Kelas 10-12",
   "Karakter": "Inisiatif",
   "Indikator": "Mengusulkan ide atau solusi dalam kegiatan kelompok.",
+  "Rubrik": "KONSISTEN MUNCUL",
+  "Tindak Lanjut 1": "Tahap 1: Contoh langkah pertama untuk K2P2 (konsisten).",
+  "Tindak Lanjut 2": "Tahap 2: Contoh langkah kedua untuk K2P2 (konsisten).",
+  "Tindak Lanjut 3": "Tahap 3: Contoh langkah ketiga untuk K2P2 (konsisten)."
+ },
+ {
+  "Kelas": "Kelas 10-12",
+  "Karakter": "Inisiatif",
+  "Indikator": "Mengusulkan ide atau solusi dalam kegiatan kelompok.",
+  "Rubrik": "SERING MUNCUL",
+  "Tindak Lanjut 1": "Tahap 1: Contoh langkah pertama untuk K2P2 (sering).",
+  "Tindak Lanjut 2": "Tahap 2: Contoh langkah kedua untuk K2P2 (sering).",
+  "Tindak Lanjut 3": "Tahap 3: Contoh langkah ketiga untuk K2P2 (sering)."
+ },
+ {
+  "Kelas": "Kelas 10-12",
+  "Karakter": "Inisiatif",
+  "Indikator": "Mengusulkan ide atau solusi dalam kegiatan kelompok.",
   "Rubrik": "KADANG MUNCUL",
   "Tindak Lanjut 1": "Tahap 1: Contoh langkah pertama untuk K2P2 (kadang).",
   "Tindak Lanjut 2": "Tahap 2: Contoh langkah kedua untuk K2P2 (kadang).",
@@ -88,6 +178,24 @@
   "Tindak Lanjut 1": "Tahap 1: Contoh langkah pertama untuk K2P2 (belum).",
   "Tindak Lanjut 2": "Tahap 2: Contoh langkah kedua untuk K2P2 (belum).",
   "Tindak Lanjut 3": "Tahap 3:  Contoh langkah ketiga untuk K2P2 (belum)."
+ },
+ {
+  "Kelas": "Kelas 10-12",
+  "Karakter": "Inisiatif",
+  "Indikator": "Mengambil peran tambahan dalam kegiatan kelompok tanpa harus diminta.",
+  "Rubrik": "KONSISTEN MUNCUL",
+  "Tindak Lanjut 1": "Tahap 1: Contoh langkah pertama untuk K2P3 (konsisten).",
+  "Tindak Lanjut 2": "Tahap 2: Contoh langkah kedua untuk K2P3 (konsisten).",
+  "Tindak Lanjut 3": "Tahap 3: Contoh langkah ketiga untuk K2P3 (konsisten)."
+ },
+ {
+  "Kelas": "Kelas 10-12",
+  "Karakter": "Inisiatif",
+  "Indikator": "Mengambil peran tambahan dalam kegiatan kelompok tanpa harus diminta.",
+  "Rubrik": "SERING MUNCUL",
+  "Tindak Lanjut 1": "Tahap 1: Contoh langkah pertama untuk K2P3 (sering).",
+  "Tindak Lanjut 2": "Tahap 2: Contoh langkah kedua untuk K2P3 (sering).",
+  "Tindak Lanjut 3": "Tahap 3: Contoh langkah ketiga untuk K2P3 (sering)."
  },
  {
   "Kelas": "Kelas 10-12",
@@ -111,6 +219,24 @@
   "Kelas": "Kelas 10-12",
   "Karakter": "Resilience",
   "Indikator": "Menyelesaikan tugas yang menantang tanpa berhenti di tengah proses.",
+  "Rubrik": "KONSISTEN MUNCUL",
+  "Tindak Lanjut 1": "Tahap 1: Contoh langkah pertama untuk K3P1 (konsisten).",
+  "Tindak Lanjut 2": "Tahap 2: Contoh langkah kedua untuk K3P1 (konsisten).",
+  "Tindak Lanjut 3": "Tahap 3: Contoh langkah ketiga untuk K3P1 (konsisten)."
+ },
+ {
+  "Kelas": "Kelas 10-12",
+  "Karakter": "Resilience",
+  "Indikator": "Menyelesaikan tugas yang menantang tanpa berhenti di tengah proses.",
+  "Rubrik": "SERING MUNCUL",
+  "Tindak Lanjut 1": "Tahap 1: Contoh langkah pertama untuk K3P1 (sering).",
+  "Tindak Lanjut 2": "Tahap 2: Contoh langkah kedua untuk K3P1 (sering).",
+  "Tindak Lanjut 3": "Tahap 3: Contoh langkah ketiga untuk K3P1 (sering)."
+ },
+ {
+  "Kelas": "Kelas 10-12",
+  "Karakter": "Resilience",
+  "Indikator": "Menyelesaikan tugas yang menantang tanpa berhenti di tengah proses.",
   "Rubrik": "KADANG MUNCUL",
   "Tindak Lanjut 1": "Tahap 1: Contoh langkah pertama untuk K3P1 (kadang).",
   "Tindak Lanjut 2": "Tahap 2: Contoh langkah kedua untuk K3P1 (kadang).",
@@ -124,6 +250,24 @@
   "Tindak Lanjut 1": "Tahap 1: Contoh langkah pertama untuk K3P1 (belum).",
   "Tindak Lanjut 2": "Tahap 2: Contoh langkah kedua untuk K3P1 (belum).",
   "Tindak Lanjut 3": "Tahap 3:  Contoh langkah ketiga untuk K3P1 (belum)."
+ },
+ {
+  "Kelas": "Kelas 10-12",
+  "Karakter": "Resilience",
+  "Indikator": "Menerima umpan balik dan melakukan perbaikan pada tugas.",
+  "Rubrik": "KONSISTEN MUNCUL",
+  "Tindak Lanjut 1": "Tahap 1: Contoh langkah pertama untuk K3P2 (konsisten).",
+  "Tindak Lanjut 2": "Tahap 2: Contoh langkah kedua untuk K3P2 (konsisten).",
+  "Tindak Lanjut 3": "Tahap 3: Contoh langkah ketiga untuk K3P2 (konsisten)."
+ },
+ {
+  "Kelas": "Kelas 10-12",
+  "Karakter": "Resilience",
+  "Indikator": "Menerima umpan balik dan melakukan perbaikan pada tugas.",
+  "Rubrik": "SERING MUNCUL",
+  "Tindak Lanjut 1": "Tahap 1: Contoh langkah pertama untuk K3P2 (sering).",
+  "Tindak Lanjut 2": "Tahap 2: Contoh langkah kedua untuk K3P2 (sering).",
+  "Tindak Lanjut 3": "Tahap 3: Contoh langkah ketiga untuk K3P2 (sering)."
  },
  {
   "Kelas": "Kelas 10-12",
@@ -147,6 +291,24 @@
   "Kelas": "Kelas 10-12",
   "Karakter": "Resilience",
   "Indikator": "Tetap berusaha setelah hasil yang diperoleh belum sesuai harapan.",
+  "Rubrik": "KONSISTEN MUNCUL",
+  "Tindak Lanjut 1": "Tahap 1: Contoh langkah pertama untuk K3P3 (konsisten).",
+  "Tindak Lanjut 2": "Tahap 2: Contoh langkah kedua untuk K3P3 (konsisten).",
+  "Tindak Lanjut 3": "Tahap 3: Contoh langkah ketiga untuk K3P3 (konsisten)."
+ },
+ {
+  "Kelas": "Kelas 10-12",
+  "Karakter": "Resilience",
+  "Indikator": "Tetap berusaha setelah hasil yang diperoleh belum sesuai harapan.",
+  "Rubrik": "SERING MUNCUL",
+  "Tindak Lanjut 1": "Tahap 1: Contoh langkah pertama untuk K3P3 (sering).",
+  "Tindak Lanjut 2": "Tahap 2: Contoh langkah kedua untuk K3P3 (sering).",
+  "Tindak Lanjut 3": "Tahap 3: Contoh langkah ketiga untuk K3P3 (sering)."
+ },
+ {
+  "Kelas": "Kelas 10-12",
+  "Karakter": "Resilience",
+  "Indikator": "Tetap berusaha setelah hasil yang diperoleh belum sesuai harapan.",
   "Rubrik": "KADANG MUNCUL",
   "Tindak Lanjut 1": "Tahap 1: Contoh langkah pertama untuk K3P3 (kadang).",
   "Tindak Lanjut 2": "Tahap 2: Contoh langkah kedua untuk K3P3 (kadang).",
@@ -160,6 +322,24 @@
   "Tindak Lanjut 1": "Tahap 1: Contoh langkah pertama untuk K3P3 (belum).",
   "Tindak Lanjut 2": "Tahap 2: Contoh langkah kedua untuk K3P3 (belum).",
   "Tindak Lanjut 3": "Tahap 3:  Contoh langkah ketiga untuk K3P3 (belum)."
+ },
+ {
+  "Kelas": "Kelas 10-12",
+  "Karakter": "7 Kebiasaan Anak Indonesia Hebat",
+  "Indikator": "Memulai kegiatan pembelajaran pertama dengan kesiapan dan fokus.",
+  "Rubrik": "KONSISTEN MUNCUL",
+  "Tindak Lanjut 1": "Tahap 1: Contoh langkah pertama untuk K4P1 (konsisten).",
+  "Tindak Lanjut 2": "Tahap 2: Contoh langkah kedua untuk K4P1 (konsisten).",
+  "Tindak Lanjut 3": "Tahap 3: Contoh langkah ketiga untuk K4P1 (konsisten)."
+ },
+ {
+  "Kelas": "Kelas 10-12",
+  "Karakter": "7 Kebiasaan Anak Indonesia Hebat",
+  "Indikator": "Memulai kegiatan pembelajaran pertama dengan kesiapan dan fokus.",
+  "Rubrik": "SERING MUNCUL",
+  "Tindak Lanjut 1": "Tahap 1: Contoh langkah pertama untuk K4P1 (sering).",
+  "Tindak Lanjut 2": "Tahap 2: Contoh langkah kedua untuk K4P1 (sering).",
+  "Tindak Lanjut 3": "Tahap 3: Contoh langkah ketiga untuk K4P1 (sering)."
  },
  {
   "Kelas": "Kelas 10-12",
@@ -183,6 +363,24 @@
   "Kelas": "Kelas 10-12",
   "Karakter": "7 Kebiasaan Anak Indonesia Hebat",
   "Indikator": "Mengikuti kegiatan ibadah atau doa sekolah dengan tertib sampai selesai.",
+  "Rubrik": "KONSISTEN MUNCUL",
+  "Tindak Lanjut 1": "Tahap 1: Contoh langkah pertama untuk K4P2 (konsisten).",
+  "Tindak Lanjut 2": "Tahap 2: Contoh langkah kedua untuk K4P2 (konsisten).",
+  "Tindak Lanjut 3": "Tahap 3: Contoh langkah ketiga untuk K4P2 (konsisten)."
+ },
+ {
+  "Kelas": "Kelas 10-12",
+  "Karakter": "7 Kebiasaan Anak Indonesia Hebat",
+  "Indikator": "Mengikuti kegiatan ibadah atau doa sekolah dengan tertib sampai selesai.",
+  "Rubrik": "SERING MUNCUL",
+  "Tindak Lanjut 1": "Tahap 1: Contoh langkah pertama untuk K4P2 (sering).",
+  "Tindak Lanjut 2": "Tahap 2: Contoh langkah kedua untuk K4P2 (sering).",
+  "Tindak Lanjut 3": "Tahap 3: Contoh langkah ketiga untuk K4P2 (sering)."
+ },
+ {
+  "Kelas": "Kelas 10-12",
+  "Karakter": "7 Kebiasaan Anak Indonesia Hebat",
+  "Indikator": "Mengikuti kegiatan ibadah atau doa sekolah dengan tertib sampai selesai.",
   "Rubrik": "KADANG MUNCUL",
   "Tindak Lanjut 1": "Tahap 1: Contoh langkah pertama untuk K4P2 (kadang).",
   "Tindak Lanjut 2": "Tahap 2: Contoh langkah kedua untuk K4P2 (kadang).",
@@ -196,6 +394,24 @@
   "Tindak Lanjut 1": "Tahap 1: Contoh langkah pertama untuk K4P2 (belum).",
   "Tindak Lanjut 2": "Tahap 2: Contoh langkah kedua untuk K4P2 (belum).",
   "Tindak Lanjut 3": "Tahap 3:  Contoh langkah ketiga untuk K4P2 (belum)."
+ },
+ {
+  "Kelas": "Kelas 10-12",
+  "Karakter": "7 Kebiasaan Anak Indonesia Hebat",
+  "Indikator": "Mengikuti kegiatan olahraga sekolah sesuai arahan dan menyelesaikannya.",
+  "Rubrik": "KONSISTEN MUNCUL",
+  "Tindak Lanjut 1": "Tahap 1: Contoh langkah pertama untuk K4P3 (konsisten).",
+  "Tindak Lanjut 2": "Tahap 2: Contoh langkah kedua untuk K4P3 (konsisten).",
+  "Tindak Lanjut 3": "Tahap 3: Contoh langkah ketiga untuk K4P3 (konsisten)."
+ },
+ {
+  "Kelas": "Kelas 10-12",
+  "Karakter": "7 Kebiasaan Anak Indonesia Hebat",
+  "Indikator": "Mengikuti kegiatan olahraga sekolah sesuai arahan dan menyelesaikannya.",
+  "Rubrik": "SERING MUNCUL",
+  "Tindak Lanjut 1": "Tahap 1: Contoh langkah pertama untuk K4P3 (sering).",
+  "Tindak Lanjut 2": "Tahap 2: Contoh langkah kedua untuk K4P3 (sering).",
+  "Tindak Lanjut 3": "Tahap 3: Contoh langkah ketiga untuk K4P3 (sering)."
  },
  {
   "Kelas": "Kelas 10-12",
@@ -219,6 +435,24 @@
   "Kelas": "Kelas 10-12",
   "Karakter": "7 Kebiasaan Anak Indonesia Hebat",
   "Indikator": "Memilih makanan sehat saat waktu istirahat di sekolah.",
+  "Rubrik": "KONSISTEN MUNCUL",
+  "Tindak Lanjut 1": "Tahap 1: Contoh langkah pertama untuk K4P4 (konsisten).",
+  "Tindak Lanjut 2": "Tahap 2: Contoh langkah kedua untuk K4P4 (konsisten).",
+  "Tindak Lanjut 3": "Tahap 3: Contoh langkah ketiga untuk K4P4 (konsisten)."
+ },
+ {
+  "Kelas": "Kelas 10-12",
+  "Karakter": "7 Kebiasaan Anak Indonesia Hebat",
+  "Indikator": "Memilih makanan sehat saat waktu istirahat di sekolah.",
+  "Rubrik": "SERING MUNCUL",
+  "Tindak Lanjut 1": "Tahap 1: Contoh langkah pertama untuk K4P4 (sering).",
+  "Tindak Lanjut 2": "Tahap 2: Contoh langkah kedua untuk K4P4 (sering).",
+  "Tindak Lanjut 3": "Tahap 3: Contoh langkah ketiga untuk K4P4 (sering)."
+ },
+ {
+  "Kelas": "Kelas 10-12",
+  "Karakter": "7 Kebiasaan Anak Indonesia Hebat",
+  "Indikator": "Memilih makanan sehat saat waktu istirahat di sekolah.",
   "Rubrik": "KADANG MUNCUL",
   "Tindak Lanjut 1": "Tahap 1: Contoh langkah pertama untuk K4P4 (kadang).",
   "Tindak Lanjut 2": "Tahap 2: Contoh langkah kedua untuk K4P4 (kadang).",
@@ -232,6 +466,24 @@
   "Tindak Lanjut 1": "Tahap 1: Contoh langkah pertama untuk K4P4 (belum).",
   "Tindak Lanjut 2": "Tahap 2: Contoh langkah kedua untuk K4P4 (belum).",
   "Tindak Lanjut 3": "Tahap 3:  Contoh langkah ketiga untuk K4P4 (belum)."
+ },
+ {
+  "Kelas": "Kelas 10-12",
+  "Karakter": "7 Kebiasaan Anak Indonesia Hebat",
+  "Indikator": "Menyelesaikan tugas pembelajaran yang diberikan sampai tuntas.",
+  "Rubrik": "KONSISTEN MUNCUL",
+  "Tindak Lanjut 1": "Tahap 1: Contoh langkah pertama untuk K4P5 (konsisten).",
+  "Tindak Lanjut 2": "Tahap 2: Contoh langkah kedua untuk K4P5 (konsisten).",
+  "Tindak Lanjut 3": "Tahap 3: Contoh langkah ketiga untuk K4P5 (konsisten)."
+ },
+ {
+  "Kelas": "Kelas 10-12",
+  "Karakter": "7 Kebiasaan Anak Indonesia Hebat",
+  "Indikator": "Menyelesaikan tugas pembelajaran yang diberikan sampai tuntas.",
+  "Rubrik": "SERING MUNCUL",
+  "Tindak Lanjut 1": "Tahap 1: Contoh langkah pertama untuk K4P5 (sering).",
+  "Tindak Lanjut 2": "Tahap 2: Contoh langkah kedua untuk K4P5 (sering).",
+  "Tindak Lanjut 3": "Tahap 3: Contoh langkah ketiga untuk K4P5 (sering)."
  },
  {
   "Kelas": "Kelas 10-12",
@@ -255,6 +507,24 @@
   "Kelas": "Kelas 10-12",
   "Karakter": "7 Kebiasaan Anak Indonesia Hebat",
   "Indikator": "Terlibat dalam kegiatan kelompok atau sekolah sesuai perannya.",
+  "Rubrik": "KONSISTEN MUNCUL",
+  "Tindak Lanjut 1": "Tahap 1: Contoh langkah pertama untuk K4P6 (konsisten).",
+  "Tindak Lanjut 2": "Tahap 2: Contoh langkah kedua untuk K4P6 (konsisten).",
+  "Tindak Lanjut 3": "Tahap 3: Contoh langkah ketiga untuk K4P6 (konsisten)."
+ },
+ {
+  "Kelas": "Kelas 10-12",
+  "Karakter": "7 Kebiasaan Anak Indonesia Hebat",
+  "Indikator": "Terlibat dalam kegiatan kelompok atau sekolah sesuai perannya.",
+  "Rubrik": "SERING MUNCUL",
+  "Tindak Lanjut 1": "Tahap 1: Contoh langkah pertama untuk K4P6 (sering).",
+  "Tindak Lanjut 2": "Tahap 2: Contoh langkah kedua untuk K4P6 (sering).",
+  "Tindak Lanjut 3": "Tahap 3: Contoh langkah ketiga untuk K4P6 (sering)."
+ },
+ {
+  "Kelas": "Kelas 10-12",
+  "Karakter": "7 Kebiasaan Anak Indonesia Hebat",
+  "Indikator": "Terlibat dalam kegiatan kelompok atau sekolah sesuai perannya.",
   "Rubrik": "KADANG MUNCUL",
   "Tindak Lanjut 1": "Tahap 1: Contoh langkah pertama untuk K4P6 (kadang).",
   "Tindak Lanjut 2": "Tahap 2: Contoh langkah kedua untuk K4P6 (kadang).",
@@ -268,6 +538,24 @@
   "Tindak Lanjut 1": "Tahap 1: Contoh langkah pertama untuk K4P6 (belum).",
   "Tindak Lanjut 2": "Tahap 2: Contoh langkah kedua untuk K4P6 (belum).",
   "Tindak Lanjut 3": "Tahap 3:  Contoh langkah ketiga untuk K4P6 (belum)."
+ },
+ {
+  "Kelas": "Kelas 10-12",
+  "Karakter": "7 Kebiasaan Anak Indonesia Hebat",
+  "Indikator": "Tidak tertidur atau merebahkan kepala di meja saat pembelajaran pagi.",
+  "Rubrik": "KONSISTEN MUNCUL",
+  "Tindak Lanjut 1": "Tahap 1: Contoh langkah pertama untuk K4P7 (konsisten).",
+  "Tindak Lanjut 2": "Tahap 2: Contoh langkah kedua untuk K4P7 (konsisten).",
+  "Tindak Lanjut 3": "Tahap 3: Contoh langkah ketiga untuk K4P7 (konsisten)."
+ },
+ {
+  "Kelas": "Kelas 10-12",
+  "Karakter": "7 Kebiasaan Anak Indonesia Hebat",
+  "Indikator": "Tidak tertidur atau merebahkan kepala di meja saat pembelajaran pagi.",
+  "Rubrik": "SERING MUNCUL",
+  "Tindak Lanjut 1": "Tahap 1: Contoh langkah pertama untuk K4P7 (sering).",
+  "Tindak Lanjut 2": "Tahap 2: Contoh langkah kedua untuk K4P7 (sering).",
+  "Tindak Lanjut 3": "Tahap 3: Contoh langkah ketiga untuk K4P7 (sering)."
  },
  {
   "Kelas": "Kelas 10-12",

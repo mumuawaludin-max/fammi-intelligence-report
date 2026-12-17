@@ -57,7 +57,7 @@ function judulCsv(csvPerKelas) {
 }
 
 function masterCsv(rubrik) {
-  const label = ["Belum Muncul", "Kadang Muncul", "Sering Muncul"];
+  const label = ["Belum Muncul", "Kadang Muncul", "Sering Muncul", "Konsisten Muncul"];
   const baris = Object.entries(rubrik.rubrik).flatMap(([kode, teks]) => label.map((kat) =>
     `${kode},x,"${teks}",${kat},Agustus,Langkah satu ${kode}.,Langkah dua ${kode}.,Langkah tiga ${kode}.`));
   return ["Kode Indikator,Karakter,Indikator,Kategori,Bulan di pustaka,Tahap 1,Tahap 2,Tahap 3", ...baris].join("\n");

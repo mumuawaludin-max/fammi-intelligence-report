@@ -3,6 +3,7 @@
 // di web/src/pages/nir/lib; berkas ini hanya menyusun masukan, pesan, dan usulan layar.
 
 import { namaTanpaGelar, waliKelasUtama } from "../../../nir/lib/teks.js";
+import { LABEL_BAWAAN } from "./kerangka.js";
 import { jenjangDokumen } from "../../../nir/lib/validasi.js";
 
 // ── Pesan galat ───────────────────────────────────────────────────────────────────────────────
@@ -425,9 +426,14 @@ export function masterPerluDitulis(baru, lama) {
 }
 
 /** Template dengan versi baru berstatus draf: salinan dalam, kode sama, versi = maks + 1. */
+/**
+ * Salinan template untuk versi baru. Label tampilan yang belum ada di versi lama (mis.
+ * lihat_praktik_baik) diisi teks bawaan supaya muncul di penyunting; label lama tidak diubah.
+ */
 export function templateVersiBaru(isi, versiTerakhir) {
   const t = JSON.parse(JSON.stringify(isi));
   t.versi = Number(versiTerakhir) + 1;
+  if (t.tampilan?.label) t.tampilan.label = { ...LABEL_BAWAAN, ...t.tampilan.label };
   return t;
 }
 

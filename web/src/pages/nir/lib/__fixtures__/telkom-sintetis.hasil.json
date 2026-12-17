@@ -1,6 +1,6 @@
 {
   "keterangan": "Hasil yang diharapkan dari bangunDataset untuk template-telkom.json dengan dua CSV sintetis, kelengkapan, dan master tindak lanjut di bagian masukan. Dihitung tangan dengan pecahan per 336 (analisis.md bagian 5.4), dicek ulang dengan implementasi kedua. Nama fiktif. Cara membandingkan ada di analisis.md bagian 5.2.",
-  "template": "mcp-karakter-bulanan-walas@1",
+  "template": "mcp-karakter-bulanan-walas@2",
   "masukan": {
     "template": "template-telkom.json",
     "dokumen": [{ "berkas": "telkom-sintetis-X.csv", "petunjuk_jenjang": "telkom-sintetis-X.csv" }, { "berkas": "telkom-sintetis-XI.csv", "petunjuk_jenjang": "telkom-sintetis-XI.csv" }],
@@ -21,27 +21,59 @@
     "jumlah_belum_lengkap": 3,
     "jumlah_pdf_ditahan": 1,
     "jumlah_pdf": 13,
-    "jumlah_tindak_lanjut": 20,
-    "jumlah_siswa_tindak_lanjut": 4,
-    "tindak_lanjut_per_kategori": { "kadang": 16, "belum": 4 },
-    "per_jenjang": { "X": { "siswa": 10, "kelas": 2, "siswa_tindak_lanjut": 3 }, "XI": { "siswa": 4, "kelas": 1, "siswa_tindak_lanjut": 1 } },
+    "jumlah_tindak_lanjut": 206,
+    "jumlah_siswa_tindak_lanjut": 13,
+    "tindak_lanjut_per_kategori": { "konsisten": 115, "sering": 71, "kadang": 16, "belum": 4 },
+    "per_jenjang": { "X": { "siswa": 10, "kelas": 2, "siswa_tindak_lanjut": 9}, "XI": { "siswa": 4, "kelas": 1, "siswa_tindak_lanjut": 4} },
     "kunci_tindak_lanjut_terpakai": [
+      "K1P1|konsisten",
+      "K1P1|sering",
       "K1P1|kadang",
+      "K1P2|konsisten",
+      "K1P2|sering",
       "K1P2|belum",
+      "K1P3|konsisten",
+      "K1P3|sering",
       "K1P3|kadang",
+      "K2P1|konsisten",
+      "K2P1|sering",
       "K2P1|kadang",
       "K2P1|belum",
+      "K2P2|konsisten",
+      "K2P2|sering",
       "K2P2|kadang",
+      "K2P3|konsisten",
+      "K2P3|sering",
       "K2P3|kadang",
+      "K3P1|konsisten",
+      "K3P1|sering",
+      "K3P2|konsisten",
+      "K3P2|sering",
       "K3P2|kadang",
+      "K3P3|konsisten",
+      "K3P3|sering",
       "K3P3|belum",
+      "K4P1|konsisten",
+      "K4P1|sering",
       "K4P1|kadang",
+      "K4P2|konsisten",
+      "K4P2|sering",
       "K4P2|kadang",
       "K4P2|belum",
+      "K4P3|konsisten",
+      "K4P3|sering",
       "K4P3|kadang",
+      "K4P4|konsisten",
+      "K4P4|sering",
       "K4P4|kadang",
+      "K4P5|konsisten",
+      "K4P5|sering",
       "K4P5|kadang",
+      "K4P6|konsisten",
+      "K4P6|sering",
       "K4P6|kadang",
+      "K4P7|konsisten",
+      "K4P7|sering",
       "K4P7|kadang"
     ]
   },
@@ -62,8 +94,8 @@
       "jumlah_belum_lengkap": 2,
       "jumlah_pdf_ditahan": 1,
       "jumlah_pdf": 5,
-      "jumlah_tindak_lanjut": 9,
-      "jumlah_siswa_tindak_lanjut": 2
+      "jumlah_tindak_lanjut": 79,
+      "jumlah_siswa_tindak_lanjut": 5
     },
     {
       "kelas_kunci": "X|10",
@@ -81,8 +113,8 @@
       "jumlah_belum_lengkap": 1,
       "jumlah_pdf_ditahan": 0,
       "jumlah_pdf": 4,
-      "jumlah_tindak_lanjut": 10,
-      "jumlah_siswa_tindak_lanjut": 1
+      "jumlah_tindak_lanjut": 63,
+      "jumlah_siswa_tindak_lanjut": 4
     },
     {
       "kelas_kunci": "XI|MIGEO|1",
@@ -100,8 +132,8 @@
       "jumlah_belum_lengkap": 0,
       "jumlah_pdf_ditahan": 0,
       "jumlah_pdf": 4,
-      "jumlah_tindak_lanjut": 1,
-      "jumlah_siswa_tindak_lanjut": 1
+      "jumlah_tindak_lanjut": 64,
+      "jumlah_siswa_tindak_lanjut": 4
     }
   ],
   "siswa": [
@@ -209,7 +241,24 @@
       "badge_terbaik": true,
       "badge_perlu_perhatian": false,
       "badge": ["terbaik"],
-      "tindak_lanjut": []
+      "tindak_lanjut": [
+        { "indikator": "K1P1", "kategori": "konsisten" },
+        { "indikator": "K1P2", "kategori": "konsisten" },
+        { "indikator": "K1P3", "kategori": "konsisten" },
+        { "indikator": "K2P1", "kategori": "sering" },
+        { "indikator": "K2P2", "kategori": "sering" },
+        { "indikator": "K2P3", "kategori": "sering" },
+        { "indikator": "K3P1", "kategori": "sering" },
+        { "indikator": "K3P2", "kategori": "sering" },
+        { "indikator": "K3P3", "kategori": "sering" },
+        { "indikator": "K4P1", "kategori": "konsisten" },
+        { "indikator": "K4P2", "kategori": "konsisten" },
+        { "indikator": "K4P3", "kategori": "konsisten" },
+        { "indikator": "K4P4", "kategori": "konsisten" },
+        { "indikator": "K4P5", "kategori": "konsisten" },
+        { "indikator": "K4P6", "kategori": "konsisten" },
+        { "indikator": "K4P7", "kategori": "konsisten" }
+      ]
     },
     {
       "kunci_sumber": "X|1|BUDI S. HARTONO",
@@ -270,7 +319,15 @@
         { "indikator": "K2P2", "kategori": "kadang" },
         { "indikator": "K2P3", "kategori": "kadang" },
         { "indikator": "K3P2", "kategori": "kadang" },
-        { "indikator": "K4P3", "kategori": "kadang" }
+        { "indikator": "K4P3", "kategori": "kadang" },
+        { "indikator": "K1P3", "kategori": "sering" },
+        { "indikator": "K3P1", "kategori": "sering" },
+        { "indikator": "K3P3", "kategori": "konsisten" },
+        { "indikator": "K4P1", "kategori": "sering" },
+        { "indikator": "K4P4", "kategori": "sering" },
+        { "indikator": "K4P5", "kategori": "sering" },
+        { "indikator": "K4P6", "kategori": "konsisten" },
+        { "indikator": "K4P7", "kategori": "sering" }
       ]
     },
     {
@@ -324,7 +381,24 @@
       "badge_terbaik": false,
       "badge_perlu_perhatian": true,
       "badge": ["perlu_perhatian"],
-      "tindak_lanjut": [{ "indikator": "K2P2", "kategori": "kadang" }]
+      "tindak_lanjut": [
+        { "indikator": "K2P2", "kategori": "kadang" },
+        { "indikator": "K1P1", "kategori": "sering" },
+        { "indikator": "K1P2", "kategori": "sering" },
+        { "indikator": "K1P3", "kategori": "sering" },
+        { "indikator": "K2P1", "kategori": "konsisten" },
+        { "indikator": "K2P3", "kategori": "sering" },
+        { "indikator": "K3P1", "kategori": "sering" },
+        { "indikator": "K3P2", "kategori": "sering" },
+        { "indikator": "K3P3", "kategori": "sering" },
+        { "indikator": "K4P1", "kategori": "sering" },
+        { "indikator": "K4P2", "kategori": "sering" },
+        { "indikator": "K4P3", "kategori": "sering" },
+        { "indikator": "K4P4", "kategori": "sering" },
+        { "indikator": "K4P5", "kategori": "sering" },
+        { "indikator": "K4P6", "kategori": "sering" },
+        { "indikator": "K4P7", "kategori": "sering" }
+      ]
     },
     {
       "kunci_sumber": "X|1|NAYARA",
@@ -377,7 +451,24 @@
       "badge_terbaik": false,
       "badge_perlu_perhatian": false,
       "badge": [],
-      "tindak_lanjut": []
+      "tindak_lanjut": [
+        { "indikator": "K1P1", "kategori": "konsisten" },
+        { "indikator": "K1P2", "kategori": "sering" },
+        { "indikator": "K1P3", "kategori": "sering" },
+        { "indikator": "K2P1", "kategori": "sering" },
+        { "indikator": "K2P2", "kategori": "sering" },
+        { "indikator": "K2P3", "kategori": "sering" },
+        { "indikator": "K3P1", "kategori": "sering" },
+        { "indikator": "K3P2", "kategori": "sering" },
+        { "indikator": "K3P3", "kategori": "sering" },
+        { "indikator": "K4P1", "kategori": "konsisten" },
+        { "indikator": "K4P2", "kategori": "konsisten" },
+        { "indikator": "K4P3", "kategori": "sering" },
+        { "indikator": "K4P4", "kategori": "sering" },
+        { "indikator": "K4P5", "kategori": "konsisten" },
+        { "indikator": "K4P6", "kategori": "sering" },
+        { "indikator": "K4P7", "kategori": "sering" }
+      ]
     },
     {
       "kunci_sumber": "X|1|SYIFA NUR'AINI",
@@ -430,7 +521,23 @@
       "badge_terbaik": true,
       "badge_perlu_perhatian": false,
       "badge": ["terbaik", "belum_lengkap"],
-      "tindak_lanjut": []
+      "tindak_lanjut": [
+        { "indikator": "K1P1", "kategori": "konsisten" },
+        { "indikator": "K1P2", "kategori": "konsisten" },
+        { "indikator": "K1P3", "kategori": "sering" },
+        { "indikator": "K2P1", "kategori": "konsisten" },
+        { "indikator": "K2P2", "kategori": "sering" },
+        { "indikator": "K2P3", "kategori": "sering" },
+        { "indikator": "K3P1", "kategori": "konsisten" },
+        { "indikator": "K3P2", "kategori": "konsisten" },
+        { "indikator": "K3P3", "kategori": "konsisten" },
+        { "indikator": "K4P1", "kategori": "konsisten" },
+        { "indikator": "K4P2", "kategori": "konsisten" },
+        { "indikator": "K4P3", "kategori": "konsisten" },
+        { "indikator": "K4P4", "kategori": "konsisten" },
+        { "indikator": "K4P5", "kategori": "sering" },
+        { "indikator": "K4P6", "kategori": "sering" }
+      ]
     },
     {
       "kunci_sumber": "X|10|CITRA AYU LESTARI",
@@ -483,7 +590,24 @@
       "badge_terbaik": true,
       "badge_perlu_perhatian": false,
       "badge": ["terbaik"],
-      "tindak_lanjut": []
+      "tindak_lanjut": [
+        { "indikator": "K1P1", "kategori": "konsisten" },
+        { "indikator": "K1P2", "kategori": "konsisten" },
+        { "indikator": "K1P3", "kategori": "konsisten" },
+        { "indikator": "K2P1", "kategori": "konsisten" },
+        { "indikator": "K2P2", "kategori": "konsisten" },
+        { "indikator": "K2P3", "kategori": "konsisten" },
+        { "indikator": "K3P1", "kategori": "konsisten" },
+        { "indikator": "K3P2", "kategori": "konsisten" },
+        { "indikator": "K3P3", "kategori": "konsisten" },
+        { "indikator": "K4P1", "kategori": "konsisten" },
+        { "indikator": "K4P2", "kategori": "konsisten" },
+        { "indikator": "K4P3", "kategori": "konsisten" },
+        { "indikator": "K4P4", "kategori": "konsisten" },
+        { "indikator": "K4P5", "kategori": "konsisten" },
+        { "indikator": "K4P6", "kategori": "konsisten" },
+        { "indikator": "K4P7", "kategori": "konsisten" }
+      ]
     },
     {
       "kunci_sumber": "X|10|DIMAS ARYA",
@@ -536,7 +660,24 @@
       "badge_terbaik": true,
       "badge_perlu_perhatian": false,
       "badge": ["terbaik"],
-      "tindak_lanjut": []
+      "tindak_lanjut": [
+        { "indikator": "K1P1", "kategori": "konsisten" },
+        { "indikator": "K1P2", "kategori": "konsisten" },
+        { "indikator": "K1P3", "kategori": "konsisten" },
+        { "indikator": "K2P1", "kategori": "konsisten" },
+        { "indikator": "K2P2", "kategori": "konsisten" },
+        { "indikator": "K2P3", "kategori": "konsisten" },
+        { "indikator": "K3P1", "kategori": "konsisten" },
+        { "indikator": "K3P2", "kategori": "konsisten" },
+        { "indikator": "K3P3", "kategori": "konsisten" },
+        { "indikator": "K4P1", "kategori": "konsisten" },
+        { "indikator": "K4P2", "kategori": "konsisten" },
+        { "indikator": "K4P3", "kategori": "konsisten" },
+        { "indikator": "K4P4", "kategori": "konsisten" },
+        { "indikator": "K4P5", "kategori": "konsisten" },
+        { "indikator": "K4P6", "kategori": "konsisten" },
+        { "indikator": "K4P7", "kategori": "konsisten" }
+      ]
     },
     {
       "kunci_sumber": "X|10|EKA PUTRI WULANDARI",
@@ -599,7 +740,13 @@
         { "indikator": "K4P4", "kategori": "kadang" },
         { "indikator": "K4P5", "kategori": "kadang" },
         { "indikator": "K4P6", "kategori": "kadang" },
-        { "indikator": "K4P7", "kategori": "kadang" }
+        { "indikator": "K4P7", "kategori": "kadang" },
+        { "indikator": "K1P1", "kategori": "sering" },
+        { "indikator": "K1P2", "kategori": "sering" },
+        { "indikator": "K2P2", "kategori": "sering" },
+        { "indikator": "K2P3", "kategori": "sering" },
+        { "indikator": "K3P1", "kategori": "sering" },
+        { "indikator": "K3P3", "kategori": "sering" }
       ]
     },
     {
@@ -653,7 +800,23 @@
       "badge_terbaik": false,
       "badge_perlu_perhatian": false,
       "badge": ["belum_lengkap"],
-      "tindak_lanjut": []
+      "tindak_lanjut": [
+        { "indikator": "K1P1", "kategori": "konsisten" },
+        { "indikator": "K1P2", "kategori": "konsisten" },
+        { "indikator": "K1P3", "kategori": "konsisten" },
+        { "indikator": "K2P1", "kategori": "konsisten" },
+        { "indikator": "K2P2", "kategori": "konsisten" },
+        { "indikator": "K2P3", "kategori": "konsisten" },
+        { "indikator": "K3P1", "kategori": "konsisten" },
+        { "indikator": "K3P2", "kategori": "konsisten" },
+        { "indikator": "K3P3", "kategori": "konsisten" },
+        { "indikator": "K4P1", "kategori": "konsisten" },
+        { "indikator": "K4P2", "kategori": "konsisten" },
+        { "indikator": "K4P3", "kategori": "konsisten" },
+        { "indikator": "K4P4", "kategori": "konsisten" },
+        { "indikator": "K4P5", "kategori": "konsisten" },
+        { "indikator": "K4P6", "kategori": "konsisten" }
+      ]
     },
     {
       "kunci_sumber": "XI|MIGEO|1|GALIH RAMADHAN",
@@ -706,7 +869,24 @@
       "badge_terbaik": true,
       "badge_perlu_perhatian": false,
       "badge": ["terbaik"],
-      "tindak_lanjut": []
+      "tindak_lanjut": [
+        { "indikator": "K1P1", "kategori": "konsisten" },
+        { "indikator": "K1P2", "kategori": "konsisten" },
+        { "indikator": "K1P3", "kategori": "konsisten" },
+        { "indikator": "K2P1", "kategori": "konsisten" },
+        { "indikator": "K2P2", "kategori": "konsisten" },
+        { "indikator": "K2P3", "kategori": "konsisten" },
+        { "indikator": "K3P1", "kategori": "konsisten" },
+        { "indikator": "K3P2", "kategori": "konsisten" },
+        { "indikator": "K3P3", "kategori": "konsisten" },
+        { "indikator": "K4P1", "kategori": "konsisten" },
+        { "indikator": "K4P2", "kategori": "konsisten" },
+        { "indikator": "K4P3", "kategori": "konsisten" },
+        { "indikator": "K4P4", "kategori": "konsisten" },
+        { "indikator": "K4P5", "kategori": "konsisten" },
+        { "indikator": "K4P6", "kategori": "konsisten" },
+        { "indikator": "K4P7", "kategori": "konsisten" }
+      ]
     },
     {
       "kunci_sumber": "XI|MIGEO|1|HANA KIRANA",
@@ -759,7 +939,24 @@
       "badge_terbaik": false,
       "badge_perlu_perhatian": true,
       "badge": ["perlu_perhatian"],
-      "tindak_lanjut": [{ "indikator": "K3P3", "kategori": "belum" }]
+      "tindak_lanjut": [
+        { "indikator": "K3P3", "kategori": "belum" },
+        { "indikator": "K1P1", "kategori": "sering" },
+        { "indikator": "K1P2", "kategori": "sering" },
+        { "indikator": "K1P3", "kategori": "sering" },
+        { "indikator": "K2P1", "kategori": "sering" },
+        { "indikator": "K2P2", "kategori": "sering" },
+        { "indikator": "K2P3", "kategori": "sering" },
+        { "indikator": "K3P1", "kategori": "sering" },
+        { "indikator": "K3P2", "kategori": "sering" },
+        { "indikator": "K4P1", "kategori": "sering" },
+        { "indikator": "K4P2", "kategori": "sering" },
+        { "indikator": "K4P3", "kategori": "sering" },
+        { "indikator": "K4P4", "kategori": "sering" },
+        { "indikator": "K4P5", "kategori": "sering" },
+        { "indikator": "K4P6", "kategori": "sering" },
+        { "indikator": "K4P7", "kategori": "sering" }
+      ]
     },
     {
       "kunci_sumber": "XI|MIGEO|1|INDRA KUSUMA",
@@ -812,7 +1009,24 @@
       "badge_terbaik": true,
       "badge_perlu_perhatian": false,
       "badge": ["terbaik"],
-      "tindak_lanjut": []
+      "tindak_lanjut": [
+        { "indikator": "K1P1", "kategori": "konsisten" },
+        { "indikator": "K1P2", "kategori": "konsisten" },
+        { "indikator": "K1P3", "kategori": "konsisten" },
+        { "indikator": "K2P1", "kategori": "konsisten" },
+        { "indikator": "K2P2", "kategori": "konsisten" },
+        { "indikator": "K2P3", "kategori": "konsisten" },
+        { "indikator": "K3P1", "kategori": "konsisten" },
+        { "indikator": "K3P2", "kategori": "konsisten" },
+        { "indikator": "K3P3", "kategori": "konsisten" },
+        { "indikator": "K4P1", "kategori": "konsisten" },
+        { "indikator": "K4P2", "kategori": "konsisten" },
+        { "indikator": "K4P3", "kategori": "konsisten" },
+        { "indikator": "K4P4", "kategori": "konsisten" },
+        { "indikator": "K4P5", "kategori": "konsisten" },
+        { "indikator": "K4P6", "kategori": "konsisten" },
+        { "indikator": "K4P7", "kategori": "konsisten" }
+      ]
     },
     {
       "kunci_sumber": "XI|MIGEO|1|JIHAN AULIA",
@@ -865,7 +1079,24 @@
       "badge_terbaik": false,
       "badge_perlu_perhatian": false,
       "badge": [],
-      "tindak_lanjut": []
+      "tindak_lanjut": [
+        { "indikator": "K1P1", "kategori": "konsisten" },
+        { "indikator": "K1P2", "kategori": "sering" },
+        { "indikator": "K1P3", "kategori": "sering" },
+        { "indikator": "K2P1", "kategori": "konsisten" },
+        { "indikator": "K2P2", "kategori": "konsisten" },
+        { "indikator": "K2P3", "kategori": "sering" },
+        { "indikator": "K3P1", "kategori": "konsisten" },
+        { "indikator": "K3P2", "kategori": "konsisten" },
+        { "indikator": "K3P3", "kategori": "sering" },
+        { "indikator": "K4P1", "kategori": "konsisten" },
+        { "indikator": "K4P2", "kategori": "konsisten" },
+        { "indikator": "K4P3", "kategori": "konsisten" },
+        { "indikator": "K4P4", "kategori": "konsisten" },
+        { "indikator": "K4P5", "kategori": "sering" },
+        { "indikator": "K4P6", "kategori": "sering" },
+        { "indikator": "K4P7", "kategori": "sering" }
+      ]
     }
   ],
   "validasi": { "galat": [], "peringatan_wajib_ada": ["sidik_tidak_diperiksa", "kelas_tanpa_siswa:X|2", "tahan_pdf_otomatis:X|1|ADI-PUTRA WIRA"] },

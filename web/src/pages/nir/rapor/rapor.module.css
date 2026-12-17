@@ -800,6 +800,42 @@
   box-shadow: var(--nir-fokus);
 }
 
+.lihatPanah {
+  display: inline-flex;
+  transition: transform 0.25s ease;
+}
+
+.lihatPanah[data-buka="ya"] {
+  transform: rotate(90deg);
+}
+
+/* Panduan praktik baik untuk indikator positif, terbuka di dalam kartu karakter. */
+.praktik {
+  margin-top: 6px;
+  padding: 12px 14px 14px;
+  border-radius: var(--nir-radius);
+  background: var(--nir-hijau-muda);
+}
+
+.praktikJudul {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--nir-hijau-tua);
+}
+
+.praktik .langkah::before {
+  background: var(--nir-putih);
+}
+
+.praktik[data-buka="ya"] .langkah {
+  animation: naik 0.35s ease-out both;
+  animation-delay: calc(0.08s + var(--urut, 0) * 70ms);
+}
+
 /* ---------- Perilaku perlu perhatian (tampilan sama dengan PDF) ---------- */
 .pp {
   padding: 16px;

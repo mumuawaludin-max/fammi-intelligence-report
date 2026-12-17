@@ -46,12 +46,23 @@ export function normalisasiTemplate(template) {
   t.sumber.kolom.indikator = t.sumber.kolom.indikator ?? {};
   t.sumber.kelas = t.sumber.kelas ?? {};
   t.sumber.nama_siswa = t.sumber.nama_siswa ?? {};
-  t.tindak_lanjut = { aktif: false, jumlah_tahap: 1, wajib_disetujui: true, ...(t.tindak_lanjut ?? {}) };
+  t.tindak_lanjut = { aktif: false, untuk: "perlu_perhatian", jumlah_tahap: 1, wajib_disetujui: true, ...(t.tindak_lanjut ?? {}) };
   t.tampilan = t.tampilan ?? {};
   t.tampilan.label = t.tampilan.label ?? {};
   t.instrumen = t.instrumen ?? { karakter: [] };
   t.skala = t.skala ?? { tingkat: [] };
   return t;
+}
+
+/**
+ * Tingkat skala yang punya master tindak lanjut. `tindak_lanjut.untuk = "semua"`: setiap tingkat
+ * selain belum dinilai (penguatan untuk tingkat perlu perhatian, praktik baik untuk sisanya);
+ * selain itu hanya tingkat perlu perhatian. Dipakai unggahan master CMS dan SQL seed.
+ */
+export function tingkatTindakLanjut(template) {
+  const t = normalisasiTemplate(template);
+  const semua = t.tindak_lanjut.untuk === "semua";
+  return (t.skala.tingkat ?? []).filter((x) => !x.belum_dinilai && (semua || x.perlu_perhatian));
 }
 
 /** Tingkat skala selain belum dinilai, urut dari tertinggi seperti di template. */
@@ -307,6 +318,9 @@ export function validasiTemplate(template) {
 
   // Tindak lanjut
   const tl = t.tindak_lanjut;
+  if (!["perlu_perhatian", "semua"].includes(tl.untuk)) {
+    galat.push(isu("tindak_lanjut_untuk_tidak_sah", "tindak_lanjut.untuk hanya perlu_perhatian atau semua."));
+  }
   if (tl.aktif && !dalamRentang(tl.jumlah_tahap, BATAS.jumlah_tahap)) {
     galat.push(isu("batas_jumlah_tahap", `jumlah_tahap wajib ${BATAS.jumlah_tahap.min} sampai ${BATAS.jumlah_tahap.maks}.`));
   }
@@ -315,7 +329,7 @@ export function validasiTemplate(template) {
     if ((sumberTl.kolom?.tahap ?? []).length !== tl.jumlah_tahap) {
       galat.push(isu("tahap_kolom_tidak_cocok", "Jumlah kolom tahap di sheet tidak sama dengan jumlah_tahap."));
     }
-    for (const x of tingkat.filter((x) => x.perlu_perhatian)) {
+    for (const x of tingkatTindakLanjut(t)) {
       if (!x.label_sumber) galat.push(isu("tingkat_tanpa_label_sumber", `Tingkat ${x.kode} tanpa label_sumber untuk sheet tindak lanjut.`, { kode: x.kode }));
     }
   }

@@ -250,6 +250,7 @@ export function EditorSumberLain({ t, ubah, petunjuk }) {
         <Centang label="Wajib disetujui sebelum terbit" nilai={tl.wajib_disetujui !== false} onUbah={(v) => ubah("tindak_lanjut.wajib_disetujui", v)} />
       </div>
       <div className={c.grid3}>
+        <PilihBidang label="Tindak lanjut untuk" nilai={tl.untuk ?? "perlu_perhatian"} pilihan={[{ nilai: "semua", label: "Semua indikator (penguatan dan praktik baik)" }, { nilai: "perlu_perhatian", label: "Hanya indikator perlu perhatian" }]} onUbah={(v) => ubah("tindak_lanjut.untuk", v)} />
         <Isian label="Jumlah tahap (1 sampai 5)" nilai={tl.jumlah_tahap ?? ""} onUbah={(v) => ubah("tindak_lanjut.jumlah_tahap", angkaAtauNull(v))} />
         <PilihBidang label="Sumber master" nilai={stl.jalur ?? "cms"} pilihan={[{ nilai: "xlsx", label: "Sheet Excel" }, { nilai: "cms", label: "Diisi di CMS" }]} onUbah={(v) => ubah("sumber.tindak_lanjut", v === "xlsx" ? { cocok_indikator: "teks_persis", ...stl, jalur: "xlsx", kolom: stl.kolom ?? { indikator: "Indikator", kategori: "Rubrik", tahap: Array.from({ length: tl.jumlah_tahap ?? 1 }, (_, i) => `Tindak Lanjut ${i + 1}`) } } : { ...stl, jalur: "cms", cocok_indikator: stl.cocok_indikator ?? "kode" })} />
         <PilihBidang label="Cocokkan indikator lewat" nilai={stl.cocok_indikator ?? "kode"} pilihan={[{ nilai: "kode", label: "Kode indikator" }, { nilai: "teks_persis", label: "Teks indikator persis" }]} onUbah={(v) => ubah("sumber.tindak_lanjut.cocok_indikator", v)} />
