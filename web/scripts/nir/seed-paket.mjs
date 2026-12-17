@@ -80,6 +80,18 @@ function csvPerKelasDariFolder(dirCsv) {
   return peta;
 }
 
+/**
+ * Nama berkas tindak lanjut satu rubrik di folder tindak_lanjut/ paket: "<id rubrik>.csv". Rubrik
+ * tunggal (paket skema SMA) memakai satu-satunya CSV di folder itu, apa pun namanya ("TK_A-B.csv").
+ */
+function berkasTindakLanjut(dirPaket, rubrik) {
+  const dir = path.join(dirPaket, "tindak_lanjut");
+  if (fs.existsSync(path.join(dir, `${rubrik.id}.csv`)) || !rubrik.tunggal) return `${rubrik.id}.csv`;
+  const csv = fs.readdirSync(dir).filter((b) => b.toLowerCase().endsWith(".csv"));
+  if (csv.length !== 1) throw new Error(`Folder tindak_lanjut/ harus berisi tepat satu CSV untuk paket satu rubrik, ditemukan ${csv.length}.`);
+  return csv[0];
+}
+
 function teksBacaPaket({ sekolah, kodeAkun, rubrik }) {
   const daftar = rubrik.map((r, i) => `   ${String.fromCharCode(97 + i)}. Folder ${r.folder} (${r.sekolah}, periode ${r.kode}, "${r.label}"):\n${r.berkas.map((b) => `        ${b}`).join("\n")}`).join("\n");
   return `Seed NIR ${sekolah}. BERISI DATA SISWA: jangan di-commit, jangan dibagikan, hapus sesudah dipakai.
@@ -159,7 +171,7 @@ async function jalankanCli() {
         template = templateDariPaket({ paket, rubrik, dasar, kodeAkun: akun, judulCsv, versi: versiTemplate, tindakLanjut: cfg });
         master = bacaMasterTindakLanjut(tabSheet.find((x) => x.nama === sheet).baris, template);
       } else {
-        master = bacaMasterTindakLanjut(bacaCsv(baca(dirPaket, "tindak_lanjut", `${rubrik.id}.csv`)).baris, template);
+        master = bacaMasterTindakLanjut(bacaCsv(baca(dirPaket, "tindak_lanjut", berkasTindakLanjut(dirPaket, rubrik))).baris, template);
       }
       const sumber = sumberDariPaket(paket, rubrik, csvPerKelas);
       const { kode, label } = periodeRubrik(paket, rubrik, kodeBulan);

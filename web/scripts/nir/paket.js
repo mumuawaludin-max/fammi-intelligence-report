@@ -20,6 +20,25 @@ const KOLOM_RUBRIK = "Kelompok Rubrik";
 
 const escRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
+/** Id kelompok rubrik untuk paket berskema SMA yang hanya punya satu rubrik. */
+export const ID_RUBRIK_TUNGGAL = "UTAMA";
+
+/**
+ * Paket berskema SMA Telkom Bandung (TK Telkom Makassar 2026-12-17: `rubrik` dan `karakter` di
+ * tingkat atas, tanpa `kelompok_rubrik`) dijadikan satu kelompok rubrik bertanda `tunggal` yang
+ * memuat semua kelas, supaya fungsi lain di berkas ini tidak berubah. Paket yang sudah punya
+ * `kelompok_rubrik` dikembalikan apa adanya.
+ */
+export function satukanRubrikTunggal(paket) {
+  if (Array.isArray(paket.kelompok_rubrik) || !paket.rubrik || !Array.isArray(paket.karakter)) return paket;
+  const { rubrik, karakter, ...sisa } = paket;
+  return {
+    ...sisa,
+    kelompok_rubrik: [{ id: ID_RUBRIK_TUNGGAL, nama: null, tunggal: true, kelas: (paket.kelas ?? []).map((k) => k.kelas), karakter, rubrik }],
+    siswa: (paket.siswa ?? []).map((s) => ({ ...s, kelompok_rubrik: ID_RUBRIK_TUNGGAL })),
+  };
+}
+
 /**
  * Paket satu lembaga dengan beberapa sekolah (bentuk Ashfiya 2026-12-17: `sekolah` berupa larik,
  * kelas dan siswa membawa `sekolah_id`, wali kelas berupa larik) dipecah menjadi satu paket per
@@ -27,7 +46,8 @@ const escRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
  * di berkas ini tidak berubah. Paket bentuk lama dikembalikan apa adanya sebagai satu-satunya isi.
  * @returns {Array<{ id: string|null, paket: object }>}
  */
-export function pecahPaketSekolah(paket) {
+export function pecahPaketSekolah(paketMasuk) {
+  const paket = satukanRubrikTunggal(paketMasuk);
   if (!Array.isArray(paket.sekolah)) return [{ id: null, paket }];
   const kelasSekolah = (kelas) => (paket.kelas ?? []).find((k) => k.kelas === kelas)?.sekolah_id;
   return paket.sekolah.map((s) => {
@@ -93,15 +113,18 @@ export function templateDariPaket({ paket, rubrik, dasar, kodeAkun, judulCsv, ve
   if (galatAturan.length) throw new Error(`Aturan paket tidak sama dengan template dasar: ${galatAturan.join("; ")}.`);
   const t = structuredClone(dasar);
   delete t.sidik_formula;
-  t.kode = `${kodeAkun}-${slugKode(rubrik.id)}`;
+  // Rubrik tunggal (paket skema SMA): kode template = kode akun, nama tanpa keterangan rubrik.
+  t.kode = rubrik.tunggal ? kodeAkun : `${kodeAkun}-${slugKode(rubrik.id)}`;
   // Versi baru dipakai bila versi sebelumnya sudah tertanam dengan isi lain (--versi-template).
   t.versi = versi;
-  t.nama = `Rapor Karakter ${paket.sekolah} (${rubrik.nama})`;
+  t.nama = rubrik.tunggal ? `Rapor Karakter ${paket.sekolah}` : `Rapor Karakter ${paket.sekolah} (${rubrik.nama})`;
   // Rubrik kebutuhan khusus berbagi kelas dengan rubrik reguler tetapi ditarik sebagai periode sendiri,
   // jadi peringkat di dalamnya hanya antaranak ABK. Badge Terbaik dimatikan; bandingkanDenganPaket
   // tetap memastikan paket juga tidak memberi Terbaik kepada siswanya.
   if (rubrik.kebutuhan_khusus) t.aturan.badge = { ...t.aturan.badge, terbaik: "tidak_ada" };
-  t.catatan = `Diturunkan dari paket data ${paket.sekolah} ${paket.periode}, kelompok rubrik ${rubrik.id}. Tanpa data siswa.`;
+  t.catatan = rubrik.tunggal
+    ? `Diturunkan dari paket data ${paket.sekolah} ${paket.periode}, satu rubrik untuk semua kelas. Tanpa data siswa.`
+    : `Diturunkan dari paket data ${paket.sekolah} ${paket.periode}, kelompok rubrik ${rubrik.id}. Tanpa data siswa.`;
 
   t.instrumen = {
     karakter: rubrik.karakter.map((k) => {
@@ -176,8 +199,12 @@ export function sumberDariPaket(paket, rubrik, csvPerKelas) {
   return { jalur: "csv", dokumen, kelengkapan: kelengkapanDariPaket(paket, rubrik) };
 }
 
-/** Kode dan label periode satu rubrik: "2026-11-kb-tka", "November 2026 KB dan TK A". */
+/**
+ * Kode dan label periode satu rubrik: "2026-11-kbtka", "November 2026 KB dan TK A". Rubrik tunggal
+ * memakai periode biasa tanpa akhiran: "2026-11", "November 2026".
+ */
 export function periodeRubrik(paket, rubrik, kodeBulan) {
+  if (rubrik.tunggal) return { kode: kodeBulan, label: String(paket.periode).slice(0, 60) };
   return { kode: `${kodeBulan}-${slugKode(rubrik.id).replace(/-/g, "")}`, label: `${paket.periode} ${rubrik.nama}`.slice(0, 60) };
 }
 
