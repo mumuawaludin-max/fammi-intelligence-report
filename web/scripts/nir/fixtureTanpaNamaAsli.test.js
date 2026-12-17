@@ -64,6 +64,15 @@ test("fixture, kode, dan dokumen nir tidak memuat nama dari bundle asli", { skip
     tambah(s.kepala_sekolah);
   }
   assert.ok(nama.size > 1000, "daftar nama bundle terbaca");
+  // Paket sekolah lain (nir:seed-paket) di subfolder nir-data-lokal/ ikut dijaga.
+  for (const e of fs.readdirSync(DIR_BUNDLE, { withFileTypes: true })) {
+    const berkas = path.join(DIR_BUNDLE, e.name, "laporan_karakter.json");
+    if (!e.isDirectory() || !fs.existsSync(berkas)) continue;
+    const pk = JSON.parse(fs.readFileSync(berkas, "utf8"));
+    tambah(pk.kepala_sekolah);
+    for (const k of pk.kelas ?? []) tambah(k.wali_kelas);
+    for (const s of pk.siswa ?? []) { tambah(s.nama); tambah(s.nama_asli); tambah(s.wali_kelas); tambah(s.kepala_sekolah); }
+  }
 
   const bocor = [];
   const fixture = semuaBerkas(DIR_FIXTURE);

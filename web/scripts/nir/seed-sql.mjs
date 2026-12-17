@@ -148,8 +148,8 @@ function blokPeriodeDraf(kode) {
   end if;`;
 }
 
-function kepala(judul, langkah, tanggal) {
-  return `-- NIR seed SMA Telkom Bandung: ${judul}
+function kepala(judul, langkah, tanggal, sekolah = "SMA Telkom Bandung") {
+  return `-- NIR seed ${sekolah}: ${judul}
 -- Dibuat npm run nir:seed-sql pada ${tanggal}. BERISI DATA SISWA: jangan di-commit, jangan dibagikan,
 -- hapus sesudah dijalankan. Urutan: 01-setup, 02-draf-mulai, 03-siswa-* (semua, berurutan), 04-tutup-draf.
 -- ${langkah}
@@ -159,16 +159,21 @@ function kepala(judul, langkah, tanggal) {
 /**
  * Susun berkas SQL seed.
  * @param {ReturnType<typeof siapkanSeed>} bahan
- * @param {{ sekolahNama: string, kodeAkun?: string, kode?: string, tanggal?: string, batasBerkas?: number }} o
+ * `kelasBawaan`: kelas isian bawaan sekolah bila berbeda dari kelas seed ini (sekolah dua rubrik
+ * menyimpan kelas kedua rubrik). `aturTemplateBawaan: false`: template sekolah yang sudah tersimpan
+ * tidak diganti (rubrik kedua), template seed tetap dipasang dan dipakai periodenya.
+ * @param {{ sekolahNama: string, kodeAkun?: string, kode?: string, tanggal?: string, batasBerkas?: number,
+ *   kelasBawaan?: Array<{kunci: string, label: string, wali_kelas: string}>, aturTemplateBawaan?: boolean }} o
  * @returns {Array<{ nama: string, isi: string }>}
  */
-export function susunSeed(bahan, { sekolahNama, kodeAkun = KODE_AKUN_BAWAAN, kode = KODE_PERIODE, tanggal = new Date().toISOString().slice(0, 10), batasBerkas = BATAS_BERKAS }) {
+export function susunSeed(bahan, { sekolahNama, kodeAkun = KODE_AKUN_BAWAAN, kode = KODE_PERIODE, tanggal = new Date().toISOString().slice(0, 10), batasBerkas = BATAS_BERKAS, kelasBawaan: kelasBawaanLain = null, aturTemplateBawaan = true }) {
   if (!/^[a-z0-9]{2,12}$/.test(kodeAkun)) throw new Error("Kode akun wali kelas wajib 2 sampai 12 huruf kecil atau angka.");
-  if (!/^[0-9]{4}-[0-9]{2}$/.test(kode)) throw new Error("Kode periode wajib TTTT-BB.");
+  if (!/^[0-9]{4}-[0-9]{2}(-[a-z0-9]+)?$/.test(kode)) throw new Error("Kode periode wajib TTTT-BB, boleh berakhiran -abc.");
   const { template, kelengkapan, tulis, master, dataset } = bahan;
-  const tanggalAcuan = `${kode}-01`;
+  const tanggalAcuan = `${kode.slice(0, 7)}-01`;
   const p = dataset.periode;
-  const kelasBawaan = kelengkapan.kelas.map((k) => ({ kunci: k.kunci, label: k.label, wali_kelas: k.wali_kelas }));
+  const kelasBawaan = (kelasBawaanLain ?? kelengkapan.kelas).map((k) => ({ kunci: k.kunci, label: k.label, wali_kelas: k.wali_kelas }));
+  const kepalaSeed = (judul, langkah) => kepala(judul, langkah, tanggal, sekolahNama);
   const bawaan = {
     periode: { tempat: kelengkapan.periode.tempat, tanggal: kelengkapan.periode.tanggal, kepala_sekolah: kelengkapan.periode.kepala_sekolah },
     kelas: kelasBawaan,
@@ -176,7 +181,7 @@ export function susunSeed(bahan, { sekolahNama, kodeAkun = KODE_AKUN_BAWAAN, kod
   };
   const berkas = [];
 
-  berkas.push({ nama: "01-setup.sql", isi: `${kepala("modul, template, pengaturan sekolah, master tindak lanjut", "Aman dijalankan ulang. Isi p_admin_username atau p_school_id hanya bila pesan galat memintanya.", tanggal)}
+  berkas.push({ nama: "01-setup.sql", isi: `${kepalaSeed("modul, template, pengaturan sekolah, master tindak lanjut", "Aman dijalankan ulang. Isi p_admin_username atau p_school_id hanya bila pesan galat memintanya.")}
 do $seed$
 declare
   p_admin_username text := '';
@@ -262,8 +267,7 @@ begin
   values (v_school, v_template ->> 'kode', (v_template ->> 'versi')::int, ${teksSql(kodeAkun)},
           jsonb_build_object('nama_tampil', ${teksSql(sekolahNama)}), v_bawaan)
   on conflict (school_id) do update
-    set template_kode = excluded.template_kode, template_versi = excluded.template_versi,
-        kelengkapan_bawaan = excluded.kelengkapan_bawaan;
+    set ${aturTemplateBawaan ? "template_kode = excluded.template_kode, template_versi = excluded.template_versi,\n        " : ""}kelengkapan_bawaan = excluded.kelengkapan_bawaan;
 
   -- Langkah 5: master tindak lanjut khusus sekolah ini. Kunci baru atau berubah ditulis sebagai
   -- versi baru lalu disetujui lewat nir_setujui_tindak_lanjut (keputusan A4a: isi berkas sekolah
@@ -295,16 +299,16 @@ end $seed$;
 -- Hasil: modul aktif, template aktif, ${master.length} kunci master disetujui${bahan.dilewati ? ` (${bahan.dilewati} baris sheet bukan kunci template, dilewati)` : ""}.
 select s.school_id, s.kode_akun, t.status as status_template,
        (select count(*) from public.school_modules m where m.school_id = s.school_id and m.modul = 'nir' and m.aktif) as modul_aktif,
-       (select count(*) from public.nir_tindak_lanjut x where x.template_kode = s.template_kode and x.school_id = s.school_id and x.status = 'disetujui') as master_disetujui,
-       (select count(*) from public.nir_tindak_lanjut x where x.template_kode = s.template_kode and x.school_id = s.school_id and x.status = 'menunggu_persetujuan') as master_menunggu,
+       (select count(*) from public.nir_tindak_lanjut x where x.template_kode = t.kode and x.school_id = s.school_id and x.status = 'disetujui') as master_disetujui,
+       (select count(*) from public.nir_tindak_lanjut x where x.template_kode = t.kode and x.school_id = s.school_id and x.status = 'menunggu_persetujuan') as master_menunggu,
        (select sc.logo_url is not null from public.schools sc where sc.id = s.school_id) as ada_logo
-from public.nir_sekolah s join public.nir_template t on t.kode = s.template_kode and t.versi = s.template_versi
+from public.nir_sekolah s join public.nir_template t on t.kode = ${teksSql(template.kode)} and t.versi = ${Number(template.versi)}
 where s.kode_akun = ${teksSql(kodeAkun)};
 ` });
 
   const muridBaru = tulis.murid_baru;
   const [periodeAdmin] = tulis.periode_admin;
-  berkas.push({ nama: "02-draf-mulai.sql", isi: `${kepala(`mulai draf ${p.label ?? LABEL_PERIODE}: kelas dan murid`, "Logo sekolah wajib sudah diunggah (CMS > Rapor Karakter (NIR) > Sekolah). Menjalankan ulang berkas ini memulai upaya simpan baru: jalankan lagi semua 03-siswa-* dan 04-tutup-draf sesudahnya.", tanggal)}
+  berkas.push({ nama: "02-draf-mulai.sql", isi: `${kepalaSeed(`mulai draf ${p.label ?? LABEL_PERIODE}: kelas dan murid`, "Logo sekolah wajib sudah diunggah (CMS > Rapor Karakter (NIR) > Sekolah). Menjalankan ulang berkas ini memulai upaya simpan baru: jalankan lagi semua 03-siswa-* dan 04-tutup-draf sesudahnya.")}
 do $seed$
 declare
   v_admin   uuid;
@@ -368,7 +372,7 @@ where s.kode_akun = ${teksSql(kodeAkun)} and p.kode = ${teksSql(kode)};
   if (kini.length) potongan.push(kini);
   potongan.forEach((bagian, idx) => {
     const ke = idx + 1;
-    berkas.push({ nama: `03-siswa-${ke}-dari-${potongan.length}.sql`, isi: `${kepala(`siswa bagian ${ke} dari ${potongan.length} (${bagian.length} siswa)`, "Aman dijalankan ulang selama 02-draf-mulai.sql tidak dijalankan lagi sesudahnya.", tanggal)}
+    berkas.push({ nama: `03-siswa-${ke}-dari-${potongan.length}.sql`, isi: `${kepalaSeed(`siswa bagian ${ke} dari ${potongan.length} (${bagian.length} siswa)`, "Aman dijalankan ulang selama 02-draf-mulai.sql tidak dijalankan lagi sesudahnya.")}
 do $seed$
 declare
   v_admin   uuid;
@@ -405,7 +409,7 @@ where s.kode_akun = ${teksSql(kodeAkun)} and p.kode = ${teksSql(kode)};
 ` });
   });
 
-  berkas.push({ nama: "04-tutup-draf.sql", isi: `${kepala("tutup draf", "Sesudah ini buka CMS > Rapor Karakter (NIR) > Penarikan Periode, periksa pratinjau, jalankan V5 runbook, lalu tekan Terbitkan.", tanggal)}
+  berkas.push({ nama: "04-tutup-draf.sql", isi: `${kepalaSeed("tutup draf", "Sesudah ini buka CMS > Rapor Karakter (NIR) > Penarikan Periode, periksa pratinjau, jalankan V5 runbook, lalu tekan Terbitkan.")}
 do $seed$
 declare
   v_admin   uuid;
@@ -431,7 +435,7 @@ join public.nir_sekolah s on s.school_id = p.school_id
 where s.kode_akun = ${teksSql(kodeAkun)} and p.kode = ${teksSql(kode)};
 ` });
 
-  berkas.push({ nama: "05-perbarui-nama-draf.sql", isi: susunPerbaruiNama(bahan, { kodeAkun, kode, tanggal, bawaan }) });
+  berkas.push({ nama: "05-perbarui-nama-draf.sql", isi: susunPerbaruiNama(bahan, { kodeAkun, kode, tanggal, bawaan, sekolahNama }) });
 
   return berkas;
 }
@@ -441,11 +445,11 @@ where s.kode_akun = ${teksSql(kodeAkun)} and p.kode = ${teksSql(kode)};
  * seed ini (mis. sesudah gelar dibuang), tanpa mengulang 02 sampai 04. Hanya untuk periode Draf;
  * periode terbit terkunci trigger nir_jaga_terbit. Tidak menyentuh murid, nilai, atau token.
  */
-function susunPerbaruiNama(bahan, { kodeAkun, kode, tanggal, bawaan }) {
+function susunPerbaruiNama(bahan, { kodeAkun, kode, tanggal, bawaan, sekolahNama }) {
   const { tulis, kelengkapan } = bahan;
   const kelas = tulis.kelas.map((k) => ({ kelas_kunci: k.kelas_kunci, wali_kelas_nama: k.wali_kelas_nama, walas_kunci: k.walas_kunci }));
   const kepsek = kelengkapan.periode.kepala_sekolah;
-  return `${kepala("perbarui nama wali kelas dan kepala sekolah di draf", "Hanya untuk draf yang sudah tertanam dari seed lama. Aman dijalankan ulang. Tidak perlu bila 02 sampai 04 dari folder ini yang dijalankan.", tanggal)}
+  return `${kepala("perbarui nama wali kelas dan kepala sekolah di draf", "Hanya untuk draf yang sudah tertanam dari seed lama. Aman dijalankan ulang. Tidak perlu bila 02 sampai 04 dari folder ini yang dijalankan.", tanggal, sekolahNama)}
 do $seed$
 declare
   v_school  text;
