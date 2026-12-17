@@ -76,6 +76,11 @@ test("seed ulang memakai murid lama lewat kunci_nama, tidak menggandakan murid d
   const kunci = new Map(b.tulis.murid_baru.map((m) => [m.id, m.kunci_nama]));
   for (const f of siswa) {
     assert.match(f.isi, /m\.kunci_nama = v_kunci ->> \(e\.s ->> 'murid_id'\)/);
+    // Nama kembar di dua kelas: id murid seed ini didahulukan, pencocokan nama hanya bila tunggal,
+    // dan siswa tanpa murid menghentikan berkas (bukan berbagi murid dengan kembarannya).
+    assert.match(f.isi, /m\.id::text = e\.s ->> 'murid_id'\),\s*\(select min\(m\.id::text\)[\s\S]*?having count\(\*\) = 1\)/);
+    assert.match(f.isi, /bernama kembar dengan murid lama/);
+    assert.doesNotMatch(f.isi, /order by m\.dibuat_pada, m\.id limit 1/);
     const peta = JSON.parse(/v_kunci {3}jsonb := \$(\w*)\$([\s\S]*?)\$\1\$::jsonb;/.exec(f.isi)[2]);
     for (const [id, k] of Object.entries(peta)) assert.equal(k, kunci.get(id));
   }

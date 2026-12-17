@@ -158,6 +158,18 @@ test("kasus tepi: semua siswa seri nilai tertinggi, semua Terbaik", () => {
   assert.ok(ds.siswa.every((s) => s.badge_terbaik));
 });
 
+test("Perlu Perhatian didahulukan: tertinggi di kelas tetapi di bawah ambang tidak berlencana Terbaik", () => {
+  const ambang = TEMPLATE_A.aturan.badge.perlu_perhatian_di_bawah_persen;
+  const rendah = String(ambang - 10);
+  const ds = bangunA([{ nama: "A CONTOH", semua: rendah }, { nama: "B CONTOH", semua: rendah }, { nama: "C CONTOH", semua: String(ambang - 20) }]);
+  const tertinggi = ds.siswa.filter((s) => s.badge_terbaik);
+  assert.equal(tertinggi.length, 2, "badge_terbaik tetap mencatat tertinggi di kelas");
+  for (const s of tertinggi) assert.deepEqual(s.badge, ["perlu_perhatian"]);
+  assert.equal(ds.kelas[0].jumlah_terbaik, 0);
+  assert.equal(ds.kelas[0].jumlah_perlu_perhatian, 3);
+  assert.equal(ds.periode.jumlah_terbaik, 0);
+});
+
 test("kasus tepi: nilai berbentuk persen, desimal titik, dan desimal koma sama hasilnya", () => {
   const ds = bangunA([
     { nama: "A CONTOH", semua: "0,85" },

@@ -90,8 +90,13 @@ export function siapkanSeed({ template, sumber, master, galatKelengkapan = [], s
   const urutan = template.sumber?.jenjang?.urutan;
   const cocok = cocokkanIdentitas(dataset.siswa, { ada_periode_terbit: false, murid: [], alias: [] },
     { urutan_jenjang: Array.isArray(urutan) ? urutan : "alami" });
-  if (cocok.antrian.length) throw new Error(`${cocok.antrian.length} siswa perlu konfirmasi identitas; pakai CMS.`);
-  const keputusan = terapkanKeputusan(cocok, [], buatId);
+  // Registri kosong: antrean hanya bisa berisi nama kembar di dataset ini (siswa bernama sama di
+  // dua kelas), tanpa calon murid lama. Mereka anak yang berbeda, jadi masing-masing murid baru,
+  // sama dengan "Jadikan siswa baru" di CMS. Antrean jenis lain tetap menghentikan seed.
+  const kembar = cocok.antrian.filter((a) => !a.usulan.length && a.alasan.includes("lebih_dari_satu_calon"));
+  if (cocok.antrian.length !== kembar.length) throw new Error(`${cocok.antrian.length - kembar.length} siswa perlu konfirmasi identitas; pakai CMS.`);
+  const keputusan = terapkanKeputusan(cocok, kembar.map((a) => ({ kunci_sumber: a.kunci_sumber, murid_id: null })), buatId);
+  if (keputusan.sisa_antrian || keputusan.ditolak?.length) throw new Error("Keputusan identitas nama kembar tidak diterima; pakai CMS.");
   const tulis = siapkanTulis(dataset, keputusan, { kelengkapan, ...(buatId ? { buatId } : {}) });
   for (const s of tulis.siswa_periode) {
     if (!s.data?.kelas_kunci) throw new Error("Baris siswa tanpa kelas_kunci di data.");
@@ -396,14 +401,24 @@ declare
 begin
 ${blokPelaku(kodeAkun, template)}
 ${blokPeriodeDraf(kode)}
-  -- murid_id: murid yang sudah tercatat dengan kunci_nama sama dipakai ulang (aturan yang sama
-  -- dengan 02-draf-mulai.sql; bila tercatat ganda, yang paling awal).
+  -- murid_id: murid yang ditulis 02-draf-mulai.sql seed ini dipakai lewat id-nya sendiri. Bila
+  -- belum ada (seed ulang, 7e), murid lama dengan kunci_nama sama dipakai ulang, tetapi hanya bila
+  -- nama itu tunggal di sekolah: siswa bernama kembar di dua kelas tidak boleh berbagi satu murid
+  -- dan satu tautan, jadi seed ulang berhenti dan nama kembar dicocokkan lewat Tarik ulang di CMS.
   select jsonb_agg(e.s || jsonb_build_object('murid_id', coalesce(
            (select m.id::text from public.nir_murid m
+            where m.school_id = v_school and m.id::text = e.s ->> 'murid_id'),
+           (select min(m.id::text) from public.nir_murid m
             where m.school_id = v_school and m.kunci_nama = v_kunci ->> (e.s ->> 'murid_id')
-            order by m.dibuat_pada, m.id limit 1),
+            having count(*) = 1),
            e.s ->> 'murid_id')) order by e.o) into v_siswa
   from jsonb_array_elements(v_siswa) with ordinality as e(s, o);
+  if exists (
+    select 1 from jsonb_array_elements(v_siswa) e(s)
+    where not exists (select 1 from public.nir_murid m where m.school_id = v_school and m.id::text = e.s ->> 'murid_id')
+  ) then
+    raise exception 'Ada siswa yang muridnya tidak ditemukan atau bernama kembar dengan murid lama. Jalankan 02-draf-mulai.sql seed ini dulu; bila sudah, cocokkan lewat Tarik ulang di CMS.';
+  end if;
 
   -- kelas_id diambil dari kelas draf ini menurut kelas_kunci.
   select jsonb_agg(e.s || jsonb_build_object('kelas_id', k.id) order by e.o) into v_baris

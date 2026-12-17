@@ -412,8 +412,11 @@ export function bangunDataset(sumber, template, opsi = {}) {
     const adaTerbaik = a.badge.terbaik !== "tidak_ada";
     for (const s of anggota) {
       s.badge_terbaik = adaTerbaik && s.nilai_akhir_persen != null && s.nilai_akhir_persen === persenTertinggi;
+      // Perlu Perhatian didahulukan (keputusan pemilik produk 2026-12-18, berlaku umum): siswa
+      // tertinggi di kelas yang nilai akhirnya di bawah ambang tidak mendapat lencana Terbaik.
+      // badge_terbaik tetap mencatat tertinggi di kelas apa adanya; yang tampil dan dihitung `badge`.
       s.badge = [
-        ...(s.badge_terbaik ? ["terbaik"] : []),
+        ...(s.badge_terbaik && !s.badge_perlu_perhatian ? ["terbaik"] : []),
         ...(s.badge_perlu_perhatian ? ["perlu_perhatian"] : []),
         ...(s.penilaian_belum_lengkap ? ["belum_lengkap"] : []),
       ];
@@ -430,7 +433,7 @@ export function bangunDataset(sumber, template, opsi = {}) {
       rata_rata: rataRata,
       rata_rata_persen: rataRata == null ? null : bulatGeser(rataRata, 2, desimalRata),
       persen_tertinggi: persenTertinggi,
-      jumlah_terbaik: anggota.filter((s) => s.badge_terbaik).length,
+      jumlah_terbaik: anggota.filter((s) => s.badge.includes("terbaik")).length,
       jumlah_perlu_perhatian: anggota.filter((s) => s.badge_perlu_perhatian).length,
       jumlah_belum_lengkap: anggota.filter((s) => s.penilaian_belum_lengkap).length,
       jumlah_pdf_ditahan: anggota.filter((s) => s.pdf_ditahan).length,
@@ -512,7 +515,7 @@ export function bangunDataset(sumber, template, opsi = {}) {
     sidik_formula_hasil: val.sidik,
     jumlah_siswa: siswa.length,
     jumlah_kelas: kelasDaftar.length,
-    jumlah_terbaik: siswa.filter((s) => s.badge_terbaik).length,
+    jumlah_terbaik: siswa.filter((s) => s.badge.includes("terbaik")).length,
     jumlah_perlu_perhatian: siswa.filter((s) => s.badge_perlu_perhatian).length,
     jumlah_belum_lengkap: siswa.filter((s) => s.penilaian_belum_lengkap).length,
     jumlah_pdf_ditahan: siswa.filter((s) => s.pdf_ditahan).length,

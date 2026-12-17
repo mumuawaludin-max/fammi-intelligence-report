@@ -275,3 +275,24 @@ test("paket skema SMA (rubrik di tingkat atas): satu template berkode akun, peri
   assert.equal(banding.selisih.tidak_ada_di_paket, undefined);
   assert.equal(banding.selisih.tidak_ada_di_mesin, undefined);
 });
+
+test("seed periode pertama: nama kembar di dua kelas menjadi dua murid, bukan satu", () => {
+  const sma = {
+    sekolah: "SMP Contoh", periode: "November 2026", tempat: "Kota Contoh", tanggal: "19 Desember 2026",
+    kepala_sekolah: "Kepala Contoh", aturan: paket.aturan, rubrik: rubrikA.rubrik, karakter: rubrikA.karakter,
+    kelas: [{ jenjang: "Kelas 8", kelas: "Kelas 8A", wali_kelas: "Guru Satu" }, { jenjang: "Kelas 8", kelas: "Kelas 8G", wali_kelas: "Guru Dua" }],
+  };
+  const [{ paket: p }] = pecahPaketSekolah(sma);
+  const [rubrik] = p.kelompok_rubrik;
+  const csvPerKelas = {
+    "Kelas 8A": csv(rubrikA, "Kelas 8A", [["Anak Kembar", 1, 1, 1], ["Anak Lain", 0.5, 0.5, 0.5]]),
+    "Kelas 8G": csv(rubrikA, "Kelas 8G", [["Anak Kembar", 0.75, 0.75, 0.75]]),
+  };
+  const template = templateDariPaket({ paket: p, rubrik, dasar, kodeAkun: "smpcontoh", judulCsv: judulCsv(csvPerKelas) });
+  const master = bacaMasterTindakLanjut(bacaCsv(masterCsv(rubrikA)).baris, template);
+  const bahan = siapkanSeed({ template, sumber: sumberDariPaket(p, rubrik, csvPerKelas), master, sekolahNama: p.sekolah, label: "November 2026" });
+  const kembar = bahan.tulis.murid_baru.filter((m) => m.kunci_nama === "ANAK KEMBAR");
+  assert.equal(kembar.length, 2);
+  assert.notEqual(kembar[0].id, kembar[1].id);
+  assert.equal(new Set(bahan.tulis.siswa_periode.map((s) => s.murid_id)).size, 3);
+});
