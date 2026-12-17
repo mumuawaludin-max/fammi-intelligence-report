@@ -11,6 +11,7 @@
 // dibaca dari dataset dan template; tidak ada yang dihitung ulang di sini selain memotong daftar
 // yang sudah urut (Top N, perlu perhatian) sesuai batas template.
 
+import { RASIO_TTD } from "../bersama/ttd.js";
 import { formatPersen, isiLabel, kalimatBeritaBaik } from "../lib/tampil.js";
 import { heksKategori, heksNir, tokenKategori } from "../bersama/warna.js";
 import { karakterBelumDinilai } from "../rapor/raporAlat.js";
@@ -60,13 +61,21 @@ const ELIPSIS = "\u2026";
  * batas baris teks data diperketat.
  */
 const KERAPATAN = Object.freeze([
-  { celah: 4.2, ttd: 38, ruang: 10, pp: 3.4, ketat: false },
-  { celah: 3.6, ttd: 34, ruang: 8, pp: 3.0, ketat: false },
-  { celah: 3.0, ttd: 31, ruang: 7, pp: 2.6, ketat: false },
-  { celah: 2.4, ttd: 28, ruang: 6, pp: 2.2, ketat: false },
-  { celah: 2.0, ttd: 26, ruang: 5, pp: 1.8, ketat: false },
-  { celah: 2.0, ttd: 26, ruang: 5, pp: 1.6, ketat: true },
+  { celah: 4.2, ttd: 38, ruang: 10, gambarTtd: 16, pp: 3.4, ketat: false },
+  { celah: 3.6, ttd: 34, ruang: 8, gambarTtd: 14, pp: 3.0, ketat: false },
+  { celah: 3.0, ttd: 31, ruang: 7, gambarTtd: 13, pp: 2.6, ketat: false },
+  { celah: 2.4, ttd: 28, ruang: 6, gambarTtd: 12, pp: 2.2, ketat: false },
+  { celah: 2.0, ttd: 26, ruang: 5, gambarTtd: 11, pp: 1.8, ketat: false },
+  { celah: 2.0, ttd: 26, ruang: 5, gambarTtd: 11, pp: 1.6, ketat: true },
 ]);
+
+/**
+ * Bingkai gambar tanda tangan wali kelas: lebar paling banyak RASIO_TTD x tinggi (`gambarTtd` di
+ * KERAPATAN, mm) dan tidak pernah melebihi lebar kolom. Gambar dipasang utuh di dalamnya (rasio
+ * asli, rata tengah, menempel ke bawah dekat nama), jadi tanda tangan selebar atau setinggi apa pun
+ * tidak pernah keluar kolom. Dashboard memakai rasio yang sama untuk pratinjau.
+ */
+export { RASIO_TTD };
 
 /**
  * Aturan tiap slot teks: ukuran dasar (pt), ukuran minimum (pt), dan jumlah baris maksimum.
@@ -395,8 +404,10 @@ function ikonKotak(x, y, nama, latar, warna) {
  * Susun seluruh halaman.
  * @param {ReturnType<typeof isiPdf>} isi
  * @param {(t: string, berat: number, ukuran: number) => number} ukur lebar teks (mm)
- * @param {{ logo?: { lebar: number, tinggi: number } | null, matriksQr?: boolean[][] | null }} [opsi]
- *   logo: ukuran asli gambar (piksel atau satuan apa pun, hanya rasionya yang dipakai).
+ * @param {{ logo?: { lebar: number, tinggi: number } | null, matriksQr?: boolean[][] | null,
+ *   ttd?: { lebar: number, tinggi: number } | null }} [opsi]
+ *   logo, ttd: ukuran asli gambar (piksel atau satuan apa pun, hanya rasionya yang dipakai). ttd
+ *   dipasang di kolom wali kelas pertama, di dalam bingkai RASIO_TTD.
  * @returns {{ gambar: object[], luber: string[], tinggiIsi: number, kerapatan: number }}
  */
 export function susunHalaman(isi, ukur, opsi = {}) {
@@ -681,18 +692,33 @@ function susunDengan(isi, ukur, opsi, rapat) {
   // ---- Tanda tangan, menempel di bawah halaman
   const kolomTtd = isi.ttd.length;
   const wTtd = (LEBAR_ISI - (kolomTtd - 1) * celah) / kolomTtd;
+  // Tanda tangan digital hanya di kolom wali kelas pertama (pemilik akun wali kelas kelas itu).
+  const ttdGambar = opsi.ttd && opsi.ttd.lebar > 0 && opsi.ttd.tinggi > 0 ? opsi.ttd : null;
+  const iTtdGambar = ttdGambar ? isi.ttd.findIndex((c) => c.slot === "wali_kelas") : -1;
+  const ruangKolom = (n) => (n === iTtdGambar ? Math.max(rapat.ruang, rapat.gambarTtd) : rapat.ruang);
   const ttd = isi.ttd.map((c) => {
     const hLabel = pas(c.label, "ttd_label", wTtd - 6, c.idLabel);
     const hNm = pas(c.nama, "ttd_nama", wTtd - 6, c.slot);
     return { hLabel, hNm };
   });
-  const tTtd = Math.max(rapat.ttd, ...ttd.map((c) => 5 + tinggiBlok(c.hLabel) + rapat.ruang + tinggiBlok(c.hNm) + 4.5 + 2 * GARIS));
+  const tTtd = Math.max(rapat.ttd, ...ttd.map((c, n) => 5 + tinggiBlok(c.hLabel) + ruangKolom(n) + tinggiBlok(c.hNm) + 4.5 + 2 * GARIS));
   const yTtd = HALAMAN.tinggi - TEPI.bawah - tTtd;
   ttd.forEach((c, n) => {
     const x0 = X0 + n * (wTtd + celah);
     gambar.push(kotak(x0, yTtd, wTtd, tTtd, { isi: H("putih"), garis: H("abu"), r: RADIUS_KARTU }));
     tulisBlok(c.hLabel, x0 + 3, yTtd + GARIS + 5, H("tinta"), { rata: "tengah", lebar: wTtd - 6 });
-    tulisBlok(c.hNm, x0 + 3, yTtd + tTtd - GARIS - 4.5 - tinggiBlok(c.hNm), H("tinta"), { rata: "tengah", lebar: wTtd - 6 });
+    const yNama = yTtd + tTtd - GARIS - 4.5 - tinggiBlok(c.hNm);
+    tulisBlok(c.hNm, x0 + 3, yNama, H("tinta"), { rata: "tengah", lebar: wTtd - 6 });
+    if (n === iTtdGambar) {
+      const hB = rapat.gambarTtd;
+      const wB = Math.min(wTtd - 6, hB * RASIO_TTD);
+      const skala = Math.min(wB / ttdGambar.lebar, hB / ttdGambar.tinggi);
+      const w = ttdGambar.lebar * skala;
+      const h = ttdGambar.tinggi * skala;
+      // Bawah bingkai menempel di atas nama, bingkai di tengah kolom. Tinggi bingkai tidak pernah
+      // melebihi ruang kolom ini, jadi gambar tidak menimpa label di atasnya.
+      gambar.push({ jenis: "ttd", x: x0 + (wTtd - w) / 2, y: yNama - h, w, h });
+    }
   });
 
   // Isi di atas tanda tangan wajib menyisakan dua celah (sebelum dan sesudah ruang kosong).

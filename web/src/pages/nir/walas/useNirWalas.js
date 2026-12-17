@@ -40,6 +40,9 @@ export function useNirWalas(klien, session, { periodeId = null, kelasId = null }
   const [kelasState, setKelasState] = useState({ periodeId: null, kelas: [], status: "memuat" });
   const [siswaState, setSiswaState] = useState({ kelasId: null, siswa: [], tindakLanjut: {}, status: "memuat" });
   const [putaran, setPutaran] = useState(0);
+  // Tanda tangan digital milik akun (migration 20261217110000). Dimuat terpisah supaya dashboard
+  // tetap jalan bila tabelnya belum ada: status "tidak_tersedia" mematikan tombol unggah saja.
+  const [ttd, setTtd] = useState({ status: "memuat", gambar: null });
 
   // Periode dan template pesan milik akun.
   useEffect(() => {
@@ -61,6 +64,20 @@ export function useNirWalas(klien, session, { periodeId = null, kelasId = null }
       batal = true;
     };
   }, [klien, putaran]);
+
+  useEffect(() => {
+    if (!userId) return undefined;
+    let batal = false;
+    klien.from("nir_ttd_walas").select("gambar, diperbarui_pada").eq("profile_id", userId).maybeSingle()
+      .then((r) => {
+        if (batal) return;
+        if (r.error) setTtd({ status: "tidak_tersedia", gambar: null });
+        else setTtd({ status: "siap", gambar: r.data?.gambar ?? null });
+      }, () => !batal && setTtd({ status: "tidak_tersedia", gambar: null }));
+    return () => {
+      batal = true;
+    };
+  }, [klien, userId]);
 
   const periodeAktif = useMemo(
     () => dasar.periode.find((p) => p.id === periodeId) ?? dasar.periode[0] ?? null,
@@ -121,6 +138,19 @@ export function useNirWalas(klien, session, { periodeId = null, kelasId = null }
     return r;
   }, [klien, userId]);
 
+  /** Simpan tanda tangan (data URL PNG hasil siapkanTtd). Mengembalikan { error }. */
+  const simpanTtd = useCallback(async (gambar) => {
+    const r = await klien.from("nir_ttd_walas").upsert({ profile_id: userId, gambar }).select("gambar");
+    if (!r.error) setTtd({ status: "siap", gambar });
+    return r;
+  }, [klien, userId]);
+
+  const hapusTtd = useCallback(async () => {
+    const r = await klien.from("nir_ttd_walas").delete().eq("profile_id", userId);
+    if (!r.error) setTtd({ status: "siap", gambar: null });
+    return r;
+  }, [klien, userId]);
+
   /** Ganti token satu murid; baris siswa di layar diperbarui dengan token baru dari server. */
   const gantiToken = useCallback(async (muridId) => {
     const r = await klien.rpc("nir_ganti_token", { p_murid: muridId });
@@ -157,6 +187,9 @@ export function useNirWalas(klien, session, { periodeId = null, kelasId = null }
     tindakLanjut: siswaSiap.tindakLanjut,
     templateWa: dasar.templateWaMilik ?? periodeAktif?.template?.pesan_wa_bawaan ?? "",
     simpanTemplateWa,
+    ttd,
+    simpanTtd,
+    hapusTtd,
     gantiToken,
     muatUlang,
   };

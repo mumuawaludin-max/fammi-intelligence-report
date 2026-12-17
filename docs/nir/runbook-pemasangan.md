@@ -50,6 +50,8 @@ Bila `tabel` kurang dari 13, berkas 1 belum selesai. Bila `fungsi` kurang dari 3
 
 Berkas `20261216120000_nir_fungsi.sql` versi sebelum 2026-12-17 gagal di langkah 4 dengan `syntax error at end of input`: dua syarat IF di `nir_penghalang_terbit` memuat CASE tanpa kurung, dan PL/pgSQL memotong syarat itu di THEN milik CASE. Bila galat itu sempat muncul, ambil berkas terbaru dari master dan jalankan ulang berkas 3 saja; berkas 1 dan 2 tidak perlu diulang. Uji `scripts/nir/migration.test.js` sekarang menolak pola itu.
 
+**Tanda tangan digital wali kelas (2026-12-17).** Berkas keempat, `supabase/migrations/20261217110000_nir_ttd_walas.sql`, membuat tabel `nir_ttd_walas`: satu gambar tanda tangan (data URL PNG, paling besar 200 ribu karakter) per akun wali kelas, yang dicetak di kolom wali kelas pertama setiap PDF yang dibuat akun itu. RLS: pemilik akun membaca dan menulis barisnya sendiri (tulis hanya bila ia terikat ke kelas terbit), Admin Fammi membaca dan menghapus; anon tidak punya hak apa pun, dan fungsi publik rapor orang tua tidak membacanya. Jalankan sesudah tiga berkas di atas, sekali, di query baru. Aman diulang. Sebelum berkas ini dijalankan, tombol Tanda Tangan di dashboard wali kelas menampilkan "Fitur tanda tangan belum aktif" dan PDF tetap dibuat tanpa tanda tangan. Periksa: `select relrowsecurity, (select count(*) from pg_policy where polrelid = 'public.nir_ttd_walas'::regclass) from pg_class where oid = 'public.nir_ttd_walas'::regclass;` harus `true` dan `2`; sesudahnya `tabel` di kueri atas menjadi 14.
+
 Ketiganya aman diulang: setiap objek memakai `if not exists`, `create or replace`, atau `drop ... if exists` sebelum dibuat, dan kunci HMAC tidak ditimpa bila sudah ada. Bila sesi berhenti sesudah berkas 1, tabel tertutup untuk semua peran API sampai berkas 2 dan 3 dijalankan. Data modul lain tidak tersentuh; satu-satunya perubahan di luar tabel `nir_*` adalah nilai `'nir'` di check constraint `school_modules_modul_check`, yang dipasang ulang dari daftar modul yang sudah ada.
 
 ## 2. V1: hak akses database sesudah migration
@@ -494,6 +496,8 @@ SQL memanggil fungsi yang sama dengan CMS (`nir_mulai_draf`, `nir_simpan_draf_ba
 5. **Lanjutkan bagian 7 dari langkah 9**: di tab Penarikan Periode, periode November 2026 berstatus Draf dengan tombol Terbitkan. Periksa pratinjau beberapa siswa, jalankan V5 (langkah 10), lalu Terbitkan (langkah 11 sampai 16): CMS membuat akun wali kelas, Excel username dan PIN diunduh sekali, lalu Ikat akun dan terbitkan.
 
 Seluruh urutan sudah diuji pada Postgres 17 (PGlite) dengan replika minimal Supabase: ketiga migration, `01` tanpa logo (ditolak di `02`), semua berkas dua putaran, penghalang terbit yang tersisa hanya `kelas_tanpa_akun`, dan `nir_rapor_publik` menjawab `tidak_berlaku` untuk token murid yang periodenya masih Draf.
+
+**Gelar dan nama yang berubah.** Seed membuang gelar wali kelas dan kepala sekolah (bagian sesudah koma dan gelar depan seperti "Hj."), atas permintaan pemilik produk 2026-12-17; `-- --dengan-gelar` mempertahankannya. Bila draf sudah tertanam lalu nama perlu diubah, perbarui sheet kelengkapan di bundle, buat ulang seed, dan jalankan `05-perbarui-nama-draf.sql` saja: berkas itu menyunting nama di `nir_kelas`, data siswa, `nir_periode`, `nir_periode_admin`, dan isian bawaan sekolah, tanpa menyentuh murid, nilai, atau token, dan menolak periode yang sudah terbit.
 
 ## 8. Lembar catatan
 

@@ -90,7 +90,9 @@ function jenisGambar(b) {
 /**
  * Susun PDF satu siswa.
  * @param {{ template: object, periode: object, kelas: object, siswa: { nama: string, data: object },
- *   tindakLanjut?: Record<string, string[]>, tautan?: string|null, logo?: Uint8Array|null }} masukan
+ *   tindakLanjut?: Record<string, string[]>, tautan?: string|null, logo?: Uint8Array|null,
+ *   ttd?: Uint8Array|null }} masukan
+ *   ttd: PNG tanda tangan wali kelas (nir_ttd_walas), dipasang di kolom wali kelas pertama.
  *   tindakLanjut diterima demi kontrak 9.5 tetapi tidak digambar: tindak lanjut hanya ada di web.
  * @param {{ font: Record<400|500|600, Uint8Array>, logoContoh?: boolean }} sumber
  *   logoContoh: gambar kotak pengganti selebar logo maksimum (uji ekstrem tanpa logo sekolah).
@@ -126,10 +128,21 @@ export async function susunPdf(masukan, { font, logoContoh = false }) {
   }
   const ukuranLogo = gambarLogo ? { lebar: gambarLogo.width, tinggi: gambarLogo.height } : logoContoh ? { lebar: 5, tinggi: 1 } : null;
 
+  // Tanda tangan hanya PNG (bentuk yang disimpan nir_ttd_walas); gagal dibaca berarti kolom kosong.
+  let gambarTtd = null;
+  if (jenisGambar(masukan.ttd) === "png") {
+    try {
+      gambarTtd = await doc.embedPng(masukan.ttd);
+    } catch {
+      gambarTtd = null;
+    }
+  }
+  const ukuranTtd = gambarTtd ? { lebar: gambarTtd.width, tinggi: gambarTtd.height } : null;
+
   const tautan = masukan.tautan ?? null;
   const isi = isiPdf({ ...masukan, tautan });
   const matriks = tautan ? matriksQr(tautan) : null;
-  const { gambar, luber } = susunHalaman(isi, ukur, { logo: ukuranLogo, matriksQr: matriks });
+  const { gambar, luber } = susunHalaman(isi, ukur, { logo: ukuranLogo, matriksQr: matriks, ttd: ukuranTtd });
 
   const page = doc.addPage([HALAMAN.lebar * PT, TINGGI_PT]);
   for (const g of gambar) {
@@ -145,6 +158,8 @@ export async function susunPdf(masukan, { font, logoContoh = false }) {
     } else if (g.jenis === "qr") {
       const n = g.matriks.length;
       page.pushOperators(...opJalur(jalurQr(g.matriks), { isi: g.warna, x: g.x, y: g.y, skala: g.sisi / n }));
+    } else if (g.jenis === "ttd") {
+      if (gambarTtd) page.drawImage(gambarTtd, { x: g.x * PT, y: TINGGI_PT - (g.y + g.h) * PT, width: g.w * PT, height: g.h * PT });
     } else if (g.jenis === "logo") {
       if (gambarLogo) {
         page.drawImage(gambarLogo, { x: g.x * PT, y: TINGGI_PT - (g.y + g.h) * PT, width: g.w * PT, height: g.h * PT });

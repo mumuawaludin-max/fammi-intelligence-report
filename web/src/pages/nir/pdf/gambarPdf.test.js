@@ -69,3 +69,14 @@ test("PDF memuat glif di luar ASCII (apostrof tipografis, huruf beraksen)", { sk
   assert.deepEqual(luber, []);
   await periksaPdf(pdf, "glif");
 });
+
+test("PDF dengan tanda tangan wali kelas menanam gambarnya; byte rusak tetap jadi", { skip: lewati }, async () => {
+  const m = masukanFixture("telkom-sintetis");
+  const a = await susunPdf({ ...m, ttd: PNG_KECIL }, { font });
+  const doc = await periksaPdf(a.pdf, "ttd png");
+  const gambar = doc.context.enumerateIndirectObjects().filter(([, o]) => o?.dict?.get?.(PDFName.of("Subtype")) === PDFName.of("Image"));
+  assert.equal(gambar.length, 1, "ttd tertanam");
+  assert.deepEqual(a.luber, []);
+  const b = await susunPdf({ ...m, ttd: Uint8Array.from([0xff, 0xd8, 0xff, 1]) }, { font });
+  await periksaPdf(b.pdf, "ttd jpeg ditolak");
+});

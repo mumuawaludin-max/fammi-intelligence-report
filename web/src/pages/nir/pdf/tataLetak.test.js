@@ -13,6 +13,7 @@ import {
   pilihPerluPerhatian,
   pilihTop,
   potongElipsis,
+  RASIO_TTD,
   susunHalaman,
 } from "./tataLetak.js";
 import { matriksQr } from "./qr.js";
@@ -259,6 +260,45 @@ test("templateTampil fixture menyediakan semua label yang dipakai PDF", () => {
     const t = templateTampil(bacaJson(f.template));
     for (const k of ["pencapaian", "tercapai", "perlu_perhatian", "x_dari_n_karakter", "x_dari_n_indikator", "sudah_tercapai", "berita_baik", "top_karakter", "perlu_perhatian_pdf", "perlu_perhatian_kosong", "ttd_orang_tua", "ttd_wali_kelas", "ttd_kepala_sekolah", "scan_qr", "scan_qr_sub", "qr_menyusul"]) {
       assert.equal(typeof t.tampilan.label[k], "string", `${f.nama}: label ${k}`);
+    }
+  }
+});
+
+test("susunHalaman: tanda tangan wali kelas selalu di dalam bingkai kolomnya", () => {
+  const m = masukanFixture("telkom-sintetis");
+  const kasus = [
+    ["satu wali kelas", m.kelas.wali_kelas_nama],
+    ["dua wali kelas", "Wali Pertama, S.Pd; Wali Kedua, S.Pd"],
+  ];
+  const bentuk = [["lebar", { lebar: 2000, tinggi: 100 }], ["tinggi", { lebar: 100, tinggi: 900 }], ["biasa", { lebar: 660, tinggi: 240 }]];
+  for (const [namaKasus, wali] of kasus) {
+    const isi = isiPdf({ ...m, kelas: { ...m.kelas, wali_kelas_nama: wali } });
+    const tanpa = susunHalaman(isi, ukurPalsu, {});
+    assert.ok(!tanpa.gambar.some((g) => g.jenis === "ttd"), `${namaKasus}: tanpa ttd tidak ada gambar ttd`);
+    for (const [namaBentuk, ukuran] of bentuk) {
+      const h = susunHalaman(isi, ukurPalsu, { ttd: ukuran });
+      const label = `${namaKasus}, ${namaBentuk}`;
+      assert.deepEqual(h.luber, [], label);
+      const ttd = h.gambar.filter((g) => g.jenis === "ttd");
+      assert.equal(ttd.length, 1, `${label}: satu gambar ttd`);
+      const [g] = ttd;
+      // Rasio gambar asli dipertahankan.
+      assert.ok(Math.abs(g.w / g.h - ukuran.lebar / ukuran.tinggi) < 1e-6, `${label}: rasio berubah`);
+      assert.ok(g.w <= g.h * RASIO_TTD + 1e-6 || g.h < 11, `${label}: lebih lebar dari bingkai`);
+      // Kartu tanda tangan yang memuat gambar = kartu kedua (kolom wali kelas pertama).
+      const kartu = h.gambar.filter((k) => k.jenis === "kotak" && k.garis && k.y > 230).sort((a, b) => a.x - b.x);
+      const kolom = kartu[1];
+      assert.ok(kolom, `${label}: kartu wali kelas`);
+      assert.ok(g.x >= kolom.x + 3 - 1e-6 && g.x + g.w <= kolom.x + kolom.w - 3 + 1e-6, `${label}: keluar kiri/kanan kolom`);
+      assert.ok(g.y >= kolom.y && g.y + g.h <= kolom.y + kolom.h, `${label}: keluar atas/bawah kolom`);
+      // Tidak menimpa label (teks pertama di kolom) maupun nama (teks terakhir di kolom).
+      const teksKolom = h.gambar.filter((t) => t.jenis === "teks" && t.x >= kolom.x && t.x < kolom.x + kolom.w && t.y > kolom.y && t.y < kolom.y + kolom.h);
+      const labelBawah = Math.min(...teksKolom.map((t) => t.y));
+      // Puncak huruf kapital nama (sekitar 0,72 em di atas garis dasar).
+      const namaAtas = Math.max(...teksKolom.map((t) => t.y - t.ukuran * 0.3528 * 0.72));
+      assert.ok(g.y > labelBawah, `${label}: menimpa label`);
+      assert.ok(g.y + g.h <= namaAtas + 1e-6, `${label}: menimpa nama`);
+      periksaGambar(h.gambar, label);
     }
   }
 });
