@@ -132,13 +132,21 @@ export function cariKolomTtd(baris, halaman) {
       bawah = atas - TINGGI_AREA_BAWAAN;
       catatan.push(`nama_kosong_${j.peran}`);
     }
+    // Nama panjang terbungkus jadi beberapa baris; baris lanjutan ikut selama jaraknya rapat.
+    const namaUtuh = [];
+    for (const b of bawahJudul) {
+      const sebelum = namaUtuh.at(-1);
+      if (sebelum && sebelum.y - b.y > sebelum.ukuran * 1.7) break;
+      namaUtuh.push(b);
+      if (namaUtuh.length === 3) break;
+    }
     const urutan = j.peran === "walas" ? urutanWalas++ : 0;
     kolom.push({
       peran: j.peran,
       urutan,
       area: { x: kiri, y: bawah, w: kanan - kiri, h: atas - bawah },
       pusatX: tengah(j),
-      nama: nama?.teks ?? null,
+      nama: namaUtuh.length ? namaUtuh.map((b) => b.teks).join(" ") : null,
     });
   });
   for (const k of kolom) if (k.area.h < TINGGI_AREA_MIN) catatan.push(`sempit_${k.peran}`);
@@ -191,6 +199,23 @@ export function tandaiTtdAda(kolom, gambar) {
       return (w * h) / Math.min(g.w * g.h, k.area.w * k.area.h) > 0.3;
     }),
   }));
+}
+
+/**
+ * Nama yang tercetak di bawah kolom tiap slot, dari semua PDF, paling sering lebih dulu. Dipakai
+ * supaya admin tahu tanda tangan siapa yang diunggah ke kotak mana; lebih dari satu nama di satu slot
+ * berarti PDF dari kelas berbeda tercampur.
+ * @returns {Record<string, string[]>}
+ */
+export function namaPerSlot(daftar) {
+  const hitung = {};
+  for (const d of daftar) for (const h of d.halaman ?? []) for (const k of h.kolom) {
+    if (!k.nama) continue;
+    const s = slotKolom(k);
+    hitung[s] ??= new Map();
+    hitung[s].set(k.nama, (hitung[s].get(k.nama) ?? 0) + 1);
+  }
+  return Object.fromEntries(Object.entries(hitung).map(([s, m]) => [s, [...m].sort((a, b) => b[1] - a[1]).map(([n]) => n)]));
 }
 
 /** Jumlah kolom yang dilewati karena sudah bertanda tangan, per slot. */
