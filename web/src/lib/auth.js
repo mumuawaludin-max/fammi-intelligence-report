@@ -128,11 +128,13 @@ async function fetchProfileSession(userId) {
   // New Intelligence Report: wali kelas yang diikat ke kelas nir (nir_ikat_walas) masuk shell
   // dashboard nir. Lewat fungsi security definer nir_saya() (migration 20261216120000); galat
   // (migration belum dijalankan) diabaikan supaya login wali kelas modul lain tetap jalan.
+  // Akun kepala sekolah rapor juga berperan WaliKelas (cakupan nir:kepsek) dan ditandai
+  // nir_saya().kepsek (migration 20261217120000).
   let nir = null;
   if (profile.peran === "WaliKelas" && modules.includes("nir")) {
     const { data: nirSaya, error: nirErr } = await supabase.rpc("nir_saya");
     if (!nirErr && nirSaya && typeof nirSaya === "object") {
-      nir = { walas: nirSaya.walas === true, jumlah_kelas: Number(nirSaya.jumlah_kelas) || 0 };
+      nir = { walas: nirSaya.walas === true, kepsek: nirSaya.kepsek === true, jumlah_kelas: Number(nirSaya.jumlah_kelas) || 0 };
     }
   }
 

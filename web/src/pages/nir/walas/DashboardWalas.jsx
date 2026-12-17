@@ -16,6 +16,7 @@ import { LABEL_LENCANA, bolehBagikan, bolehPdf, lencanaSiswa, potongHalaman, sar
 import ModalWhatsApp from "./ModalWhatsApp.jsx";
 import DialogTautan from "./DialogTautan.jsx";
 import DialogTtd from "./DialogTtd.jsx";
+import DialogNama from "./DialogNama.jsx";
 import css from "./walas.module.css";
 
 const PESAN_PDF_BELUM = "Pembuat PDF belum tersedia di versi ini.";
@@ -48,7 +49,7 @@ async function salinTeks(teks) {
   t.remove();
 }
 
-function Kepala({ periode, session, onKeluar, onTtd }) {
+export function Kepala({ periode, nama, peranLabel = "Wali Kelas", onKeluar, onTtd, onNama }) {
   const [buka, setBuka] = useState(false);
   const ref = useRef(null);
   const logo = logoAman(periode?.identitas?.logo_url);
@@ -80,8 +81,11 @@ function Kepala({ periode, session, onKeluar, onTtd }) {
       <span className={css.sekolah}>{periode?.identitas?.sekolah_nama ?? ""}</span>
       {buka && (
         <div className={css.menu} role="menu">
-          <span className={css.menuNama}>{session?.nama ?? ""}</span>
-          <span className={css.menuKet}>Wali Kelas</span>
+          <span className={css.menuNama}>{nama ?? ""}</span>
+          <span className={css.menuKet}>{peranLabel}</span>
+          {onNama && (
+            <Tombol gaya="garis" ikon="edit" role="menuitem" onClick={() => { setBuka(false); onNama(); }}>Ubah Nama</Tombol>
+          )}
           {onTtd && (
             <Tombol gaya="garis" ikon="draw" role="menuitem" onClick={() => { setBuka(false); onTtd(); }}>Tanda Tangan Digital</Tombol>
           )}
@@ -243,6 +247,7 @@ export default function DashboardWalas({ klien, session, onKeluar }) {
   const [wa, setWa] = useState(null);
   const [tautan, setTautan] = useState(null);
   const [bukaTtd, setBukaTtd] = useState(false);
+  const [bukaNama, setBukaNama] = useState(false);
   const [sibuk, setSibuk] = useState(false);
   const [kemajuan, setKemajuan] = useState(null);
   const [toast, tampilToast] = useToast();
@@ -252,6 +257,9 @@ export default function DashboardWalas({ klien, session, onKeluar }) {
   const l = tt.tampilan?.label ?? {};
   const aturan = { pembulatan: tt.aturan?.pembulatan ?? {}, per: tt.aturan?.per_halaman_dashboard };
   const ringkasan = d.kelasObj?.ringkasan ?? {};
+
+  // Nama akun ini sebagai wali kelas: nama pertama di kolom wali kelas kelas terpilih.
+  const namaSaya = waliKelasUtama(d.kelasObj?.wali_kelas_nama) || session?.nama || "";
 
   const tersaring = useMemo(() => saringSiswa(d.siswa, cari), [d.siswa, cari]);
   const potong = potongHalaman(tersaring, halaman, aturan.per ?? tersaring.length);
@@ -281,7 +289,7 @@ export default function DashboardWalas({ klien, session, onKeluar }) {
     }
     setSibuk(true);
     try {
-      const h = await unduhPdfSiswa({ periode: p, kelas: d.kelasObj, siswa: s, tindakLanjut: d.tindakLanjut, ttd: d.ttd.gambar });
+      const h = await unduhPdfSiswa({ periode: p, kelas: d.kelasObj, siswa: s, tindakLanjut: d.tindakLanjut, ttd: d.ttd.gambar, ttdKepsek: d.ttdKepsek });
       if (!h?.ok) tampilToast(h?.kode === "pdf_ditahan" ? "PDF siswa ini ditahan admin." : "Siswa ini belum punya tautan rapor.");
       else if (h.luber?.length) tampilToast("PDF terunduh, tetapi sebagian teks terpotong. Laporkan ke admin.");
     } catch {
@@ -300,7 +308,7 @@ export default function DashboardWalas({ klien, session, onKeluar }) {
     setSibuk(true);
     try {
       const h = await (cetak ? unduhCetakKelas : unduhZipKelas)(
-        { periode: p, kelas: d.kelasObj, siswa: d.siswa, tindakLanjut: d.tindakLanjut, ttd: d.ttd.gambar },
+        { periode: p, kelas: d.kelasObj, siswa: d.siswa, tindakLanjut: d.tindakLanjut, ttd: d.ttd.gambar, ttdKepsek: d.ttdKepsek },
         (k) => setKemajuan({ selesai: k.selesai, total: k.total }),
       );
       if (h?.ok) {
@@ -341,7 +349,7 @@ export default function DashboardWalas({ klien, session, onKeluar }) {
     <div className={`${tokens.scope} ${css.halaman}`}>
       <main className={css.bungkus}>
         <div className={css.atas}>
-          <Kepala periode={p} session={session} onKeluar={onKeluar} onTtd={() => setBukaTtd(true)} />
+          <Kepala periode={p} nama={namaSaya} onKeluar={onKeluar} onTtd={() => setBukaTtd(true)} onNama={() => setBukaNama(true)} />
           {d.periode.length > 0 && (
             <div className={css.pemilihGrup}>
               <div className={css.kotak}>
@@ -365,6 +373,9 @@ export default function DashboardWalas({ klien, session, onKeluar }) {
                     pilihan={d.kelas.map((k) => ({ nilai: k.id, label: k.label }))}
                     keterangan={d.kelasObj?.wali_kelas_nama ? `${l.ttd_wali_kelas ?? "Wali Kelas"}: ${teksWaliKelas(d.kelasObj.wali_kelas_nama)}` : undefined}
                   />
+                  <button type="button" className={css.ubahNama} onClick={() => setBukaNama(true)} aria-haspopup="dialog" title="Ubah nama wali kelas">
+                    <Ikon nama="edit" ukuran={18} judul="Ubah nama wali kelas" />
+                  </button>
                 </div>
               )}
               <button type="button" className={`${css.kotak} ${css.ttdKotak}`} onClick={() => setBukaTtd(true)} aria-haspopup="dialog">
@@ -494,11 +505,23 @@ export default function DashboardWalas({ klien, session, onKeluar }) {
         <DialogTtd
           ttd={d.ttd}
           label={l.ttd_wali_kelas ?? "Wali Kelas"}
-          nama={waliKelasUtama(d.kelasObj?.wali_kelas_nama) || session?.nama || ""}
+          nama={namaSaya}
           duaWaliKelas={daftarWaliKelas(d.kelasObj?.wali_kelas_nama).length > 1}
           onSimpan={d.simpanTtd}
           onHapus={d.hapusTtd}
           onTutup={() => setBukaTtd(false)}
+          onToast={tampilToast}
+        />
+      )}
+      {bukaNama && (
+        <DialogNama
+          namaAwal={namaSaya}
+          label={`Nama ${l.ttd_wali_kelas ?? "Wali Kelas"}`}
+          keterangan={daftarWaliKelas(d.kelasObj?.wali_kelas_nama).length > 1
+            ? "Tercetak di kolom wali kelas pertama pada rapor web dan PDF semua kelas Anda. Nama wali kelas kedua tidak berubah."
+            : "Tercetak di kolom wali kelas pada rapor web dan PDF semua kelas Anda."}
+          onSimpan={d.ubahNama}
+          onTutup={() => setBukaNama(false)}
           onToast={tampilToast}
         />
       )}

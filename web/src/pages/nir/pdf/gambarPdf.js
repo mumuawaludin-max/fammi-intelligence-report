@@ -108,7 +108,7 @@ async function dokumenBaru(font) {
 }
 
 /**
- * Logo (PNG atau JPEG) dan tanda tangan (hanya PNG, bentuk yang disimpan nir_ttd_walas) ditanam
+ * Logo (PNG atau JPEG) dan tanda tangan (hanya PNG, bentuk yang disimpan nir_ttd_walas dan nir_kepsek) ditanam
  * sekali per dokumen. Gagal dibaca berarti PDF tanpa logo atau kolom tanda tangan kosong.
  */
 async function tanamGambar(doc, masukan, logoContoh) {
@@ -121,29 +121,33 @@ async function tanamGambar(doc, masukan, logoContoh) {
       logo = null;
     }
   }
-  let ttd = null;
-  if (jenisGambar(masukan.ttd) === "png") {
+  const tanamPng = async (b) => {
+    if (jenisGambar(b) !== "png") return null;
     try {
-      ttd = await doc.embedPng(masukan.ttd);
+      return await doc.embedPng(b);
     } catch {
-      ttd = null;
+      return null;
     }
-  }
+  };
+  const ttd = await tanamPng(masukan.ttd);
+  const ttdKepsek = await tanamPng(masukan.ttdKepsek);
   return {
     logo,
     ttd,
+    ttdKepsek,
     ukuranLogo: logo ? { lebar: logo.width, tinggi: logo.height } : logoContoh ? { lebar: 5, tinggi: 1 } : null,
     ukuranTtd: ttd ? { lebar: ttd.width, tinggi: ttd.height } : null,
+    ukuranTtdKepsek: ttdKepsek ? { lebar: ttdKepsek.width, tinggi: ttdKepsek.height } : null,
   };
 }
 
 /** Gambar satu halaman rapor satu siswa ke dokumen. */
 function gambarHalaman({ doc, hurufUntuk, ukur }, gambarTanam, masukan) {
-  const { logo: gambarLogo, ttd: gambarTtd, ukuranLogo, ukuranTtd } = gambarTanam;
+  const { logo: gambarLogo, ttd: gambarTtd, ttdKepsek: gambarTtdKepsek, ukuranLogo, ukuranTtd, ukuranTtdKepsek } = gambarTanam;
   const tautan = masukan.tautan ?? null;
   const isi = isiPdf({ ...masukan, tautan });
   const matriks = tautan ? matriksQr(tautan) : null;
-  const { gambar, luber } = susunHalaman(isi, ukur, { logo: ukuranLogo, matriksQr: matriks, ttd: ukuranTtd });
+  const { gambar, luber } = susunHalaman(isi, ukur, { logo: ukuranLogo, matriksQr: matriks, ttd: ukuranTtd, ttdKepsek: ukuranTtdKepsek });
 
   const page = doc.addPage([HALAMAN.lebar * PT, TINGGI_PT]);
   for (const g of gambar) {
@@ -160,7 +164,8 @@ function gambarHalaman({ doc, hurufUntuk, ukur }, gambarTanam, masukan) {
       const n = g.matriks.length;
       page.pushOperators(...opJalur(jalurQr(g.matriks), { isi: g.warna, x: g.x, y: g.y, skala: g.sisi / n }));
     } else if (g.jenis === "ttd") {
-      if (gambarTtd) page.drawImage(gambarTtd, { x: g.x * PT, y: TINGGI_PT - (g.y + g.h) * PT, width: g.w * PT, height: g.h * PT });
+      const img = g.sumber === "kepsek" ? gambarTtdKepsek : gambarTtd;
+      if (img) page.drawImage(img, { x: g.x * PT, y: TINGGI_PT - (g.y + g.h) * PT, width: g.w * PT, height: g.h * PT });
     } else if (g.jenis === "logo") {
       if (gambarLogo) {
         page.drawImage(gambarLogo, { x: g.x * PT, y: TINGGI_PT - (g.y + g.h) * PT, width: g.w * PT, height: g.h * PT });
@@ -184,8 +189,9 @@ function metadata(doc, judul) {
  * Susun PDF satu siswa.
  * @param {{ template: object, periode: object, kelas: object, siswa: { nama: string, data: object },
  *   tindakLanjut?: Record<string, string[]>, tautan?: string|null, logo?: Uint8Array|null,
- *   ttd?: Uint8Array|null }} masukan
+ *   ttd?: Uint8Array|null, ttdKepsek?: Uint8Array|null }} masukan
  *   ttd: PNG tanda tangan wali kelas (nir_ttd_walas), dipasang di kolom wali kelas pertama.
+ *   ttdKepsek: PNG tanda tangan kepala sekolah (nir_kepsek.ttd), dipasang di kolom kepala sekolah.
  *   tindakLanjut diterima demi kontrak 9.5 tetapi tidak digambar: tindak lanjut hanya ada di web.
  * @param {{ font: Record<400|500|600, Uint8Array>, logoContoh?: boolean }} sumber
  *   logoContoh: gambar kotak pengganti selebar logo maksimum (uji ekstrem tanpa logo sekolah).

@@ -74,7 +74,7 @@ export function simpanBerkas(blob, nama) {
 const AWALAN_TTD = "data:image/png;base64,";
 
 /**
- * Byte PNG tanda tangan wali kelas dari data URL nir_ttd_walas. Bentuk lain berarti tanpa tanda
+ * Byte PNG tanda tangan dari data URL (nir_ttd_walas atau nir_kepsek). Bentuk lain berarti tanpa tanda
  * tangan (PDF tetap dibuat).
  * @param {string|null|undefined} dataUrl
  * @returns {Uint8Array|null}
@@ -101,6 +101,7 @@ function masukanSiswa(siswa, konteks, logo) {
     tautan: tautanRapor(siswa.token),
     logo,
     ttd: konteks.ttd ?? null,
+    ttdKepsek: konteks.ttdKepsek ?? null,
   };
 }
 
@@ -117,12 +118,13 @@ function namaPdf(siswa, konteks) {
  * @param {{ nama: string, data: object, token: string|null, aktif?: boolean|null, pdf_ditahan?: boolean }} siswa
  *   baris DashboardWalas.siswa (arsitektur 9.4)
  * @param {{ template: object, periode: object, kelas: { label, wali_kelas_nama }, tindakLanjut?: object,
- *   ttdWaliKelas?: string|null }} konteks ttdWaliKelas: data URL PNG dari nir_ttd_walas
+ *   ttdWaliKelas?: string|null, ttdKepalaSekolah?: string|null }} konteks ttdWaliKelas: data URL PNG
+ *   dari nir_ttd_walas, ttdKepalaSekolah: data URL PNG dari nir_ttd_kepsek()
  * @param {{ simpan?: (blob: Blob, nama: string) => void }} [opsi] simpan: pengganti unduhan (pratinjau, uji)
  * @returns {Promise<{ ok: true, nama: string, luber: string[] } | { ok: false, kode: 'pdf_ditahan'|'tanpa_tautan' }>}
  */
 export async function unduhPdf(siswa, konteks, opsi = {}) {
-  konteks = { ...konteks, ttd: bytesTtd(konteks.ttdWaliKelas) };
+  konteks = { ...konteks, ttd: bytesTtd(konteks.ttdWaliKelas), ttdKepsek: bytesTtd(konteks.ttdKepalaSekolah) };
   if (siswa?.pdf_ditahan) return { ok: false, kode: "pdf_ditahan" };
   if (!tautanBerlaku(siswa)) return { ok: false, kode: "tanpa_tautan" };
   const logo = await muatLogo(konteks.periode?.identitas?.logo_url);
@@ -146,7 +148,7 @@ const jeda = () => new Promise((r) => setTimeout(r, 0));
  */
 export async function unduhZipKelas(daftarSiswa, konteks, opsi = {}) {
   const { onKemajuan, sinyal } = opsi;
-  konteks = { ...konteks, ttd: bytesTtd(konteks.ttdWaliKelas) };
+  konteks = { ...konteks, ttd: bytesTtd(konteks.ttdWaliKelas), ttdKepsek: bytesTtd(konteks.ttdKepalaSekolah) };
   const { masuk, dilewati: lewat } = saringSiswaZip(daftarSiswa);
   const dilewati = lewat.map((d) => ({ nama: d.siswa?.nama ?? "", alasan: d.alasan }));
   if (!masuk.length) return { ok: false, kode: "kosong", dilewati };
@@ -185,7 +187,7 @@ export async function unduhZipKelas(daftarSiswa, konteks, opsi = {}) {
  */
 export async function unduhPdfKelas(daftarSiswa, konteks, opsi = {}) {
   const { onKemajuan, sinyal } = opsi;
-  konteks = { ...konteks, ttd: bytesTtd(konteks.ttdWaliKelas) };
+  konteks = { ...konteks, ttd: bytesTtd(konteks.ttdWaliKelas), ttdKepsek: bytesTtd(konteks.ttdKepalaSekolah) };
   const { masuk, dilewati: lewat } = saringSiswaZip(daftarSiswa);
   const dilewati = lewat.map((d) => ({ nama: d.siswa?.nama ?? "", alasan: d.alasan }));
   if (!masuk.length) return { ok: false, kode: "kosong", dilewati };

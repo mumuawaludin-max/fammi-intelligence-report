@@ -46,6 +46,7 @@ export default function PdfPreview() {
   const [galat, setGalat] = useState(null);
   const [logo, setLogo] = useState(null);
   const [ttd, setTtd] = useState(null);
+  const [ttdKepsek, setTtdKepsek] = useState(null);
   const [hasil, setHasil] = useState(null);
   const [kemajuan, setKemajuan] = useState(null);
   const [pesan, setPesan] = useState(null);
@@ -81,6 +82,7 @@ export default function PdfPreview() {
             tautan: token ? tautanRapor(token) : null,
             logo,
             ttd: bytesTtd(ttd),
+            ttdKepsek: bytesTtd(ttdKepsek),
           });
           const nama = namaBerkasPdf(siap.template, { nama: siswa.nama, kelas_label: konteks.kelas.label, periode_label: konteks.periode.label });
           return { ...r, nama };
@@ -99,7 +101,7 @@ export default function PdfPreview() {
     return () => {
       batal = true;
     };
-  }, [siap, siswa, token, ekstrem, logo, ttd]);
+  }, [siap, siswa, token, ekstrem, logo, ttd, ttdKepsek]);
 
   useEffect(() => () => urlRef.current && URL.revokeObjectURL(urlRef.current), []);
 
@@ -109,13 +111,13 @@ export default function PdfPreview() {
   }
 
   // Tanda tangan uji diolah sama persis dengan dashboard wali kelas (siapkanTtd).
-  async function pilihTtd(e) {
+  const pilihTtd = (simpan) => async (e) => {
     const f = e.target.files?.[0];
-    if (!f) return setTtd(null);
+    if (!f) return simpan(null);
     const h = await siapkanTtd(f);
-    if (h.ok) setTtd(h.gambar);
+    if (h.ok) simpan(h.gambar);
     else setPesan(`Tanda tangan uji ditolak: ${h.kode}`);
-  }
+  };
 
   async function unduhKelas() {
     const konteks = konteksDari(siap, siswa);
@@ -125,7 +127,7 @@ export default function PdfPreview() {
     setPesan(null);
     setKemajuan({ selesai: 0, total: saringSiswaZip(daftar).masuk.length, tahap: "pdf" });
     try {
-      const r = await unduhZipKelas(daftar, { ...konteks, ttdWaliKelas: ttd }, { onKemajuan: setKemajuan });
+      const r = await unduhZipKelas(daftar, { ...konteks, ttdWaliKelas: ttd, ttdKepalaSekolah: ttdKepsek }, { onKemajuan: setKemajuan });
       setPesan(r.ok ? `ZIP ${r.nama}: ${r.jumlah} PDF, ${r.dilewati.length} dilewati (${r.dilewati.map((d) => d.alasan).join(", ") || "tidak ada"}).` : `ZIP gagal: ${r.kode}`);
     } catch (e) {
       setPesan(`ZIP gagal: ${String(e?.message ?? e)}`);
@@ -183,7 +185,13 @@ export default function PdfPreview() {
             {!ekstrem && (
               <label className={css.logo}>
                 <span>Tanda tangan wali kelas uji (PNG/JPEG/WEBP)</span>
-                <input type="file" accept="image/png,image/jpeg,image/webp" onChange={pilihTtd} />
+                <input type="file" accept="image/png,image/jpeg,image/webp" onChange={pilihTtd(setTtd)} />
+              </label>
+            )}
+            {!ekstrem && (
+              <label className={css.logo}>
+                <span>Tanda tangan kepala sekolah uji (PNG/JPEG/WEBP)</span>
+                <input type="file" accept="image/png,image/jpeg,image/webp" onChange={pilihTtd(setTtdKepsek)} />
               </label>
             )}
             <div className={css.tombol}>

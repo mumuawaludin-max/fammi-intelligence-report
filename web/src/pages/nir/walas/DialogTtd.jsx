@@ -15,7 +15,9 @@ import css from "./walas.module.css";
  *   duaWaliKelas: boolean, onSimpan: (gambar: string) => Promise<{ error?: any }>,
  *   onHapus: () => Promise<{ error?: any }>, onTutup: () => void, onToast: (t: string) => void }} props
  */
-export default function DialogTtd({ ttd, label, nama, duaWaliKelas, onSimpan, onHapus, onTutup, onToast }) {
+const CATATAN_WALAS = "Tanda tangan ini dicetak di kolom wali kelas pada setiap PDF yang Anda unduh. Rapor web orang tua tidak menampilkannya.";
+
+export default function DialogTtd({ ttd, label, nama, duaWaliKelas, catatan = CATATAN_WALAS, onSimpan, onHapus, onTutup, onToast }) {
   const idJudul = useId();
   const input = useRef(null);
   const [draf, setDraf] = useState(null);
@@ -83,9 +85,7 @@ export default function DialogTtd({ ttd, label, nama, duaWaliKelas, onSimpan, on
 
   return (
     <Dialog judul="Tanda Tangan Digital" ikon="draw" idJudul={idJudul} onTutup={onTutup} kaki={kaki}>
-      <p className={css.catatan}>
-        Tanda tangan ini dicetak di kolom wali kelas pada setiap PDF yang Anda unduh. Rapor web orang tua tidak menampilkannya.
-      </p>
+      <p className={css.catatan}>{catatan}</p>
 
       <div className={css.ttdPratinjau} aria-label="Pratinjau kolom tanda tangan di PDF">
         <span className={css.ttdLabel}>{label}</span>

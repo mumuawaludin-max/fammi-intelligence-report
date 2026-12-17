@@ -302,3 +302,26 @@ test("susunHalaman: tanda tangan wali kelas selalu di dalam bingkai kolomnya", (
     }
   }
 });
+
+test("susunHalaman: tanda tangan kepala sekolah di kolom kepala sekolah, dua tanda tangan tidak bertumpuk", () => {
+  const m = masukanFixture("telkom-sintetis");
+  for (const wali of [m.kelas.wali_kelas_nama, "Wali Pertama, S.Pd; Wali Kedua, S.Pd"]) {
+    const isi = isiPdf({ ...m, kelas: { ...m.kelas, wali_kelas_nama: wali } });
+    for (const ukuran of [{ lebar: 2000, tinggi: 100 }, { lebar: 100, tinggi: 900 }, { lebar: 660, tinggi: 240 }]) {
+      const h = susunHalaman(isi, ukurPalsu, { ttd: { lebar: 660, tinggi: 240 }, ttdKepsek: ukuran });
+      const label = `${wali}, ${ukuran.lebar}x${ukuran.tinggi}`;
+      assert.deepEqual(h.luber, [], label);
+      const ttd = h.gambar.filter((g) => g.jenis === "ttd");
+      assert.deepEqual(ttd.map((g) => g.sumber).sort(), ["kepsek", "walas"], label);
+      const kartu = h.gambar.filter((k) => k.jenis === "kotak" && k.garis && k.y > 230).sort((a, b) => a.x - b.x);
+      const kolomKepsek = kartu.at(-1);
+      const g = ttd.find((x) => x.sumber === "kepsek");
+      assert.ok(Math.abs(g.w / g.h - ukuran.lebar / ukuran.tinggi) < 1e-6, `${label}: rasio berubah`);
+      assert.ok(g.x >= kolomKepsek.x + 3 - 1e-6 && g.x + g.w <= kolomKepsek.x + kolomKepsek.w - 3 + 1e-6, `${label}: keluar kolom kepala sekolah`);
+      assert.ok(g.y >= kolomKepsek.y && g.y + g.h <= kolomKepsek.y + kolomKepsek.h, `${label}: keluar atas/bawah`);
+      periksaGambar(h.gambar, label);
+    }
+    const hanyaKepsek = susunHalaman(isi, ukurPalsu, { ttdKepsek: { lebar: 660, tinggi: 240 } }).gambar.filter((g) => g.jenis === "ttd");
+    assert.deepEqual(hanyaKepsek.map((g) => g.sumber), ["kepsek"]);
+  }
+});

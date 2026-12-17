@@ -151,3 +151,11 @@ Untuk satu angkatan lulus, ulangi per siswa. Mematikan modul sekolah (tab Sekola
 - PIN tidak disimpan di mana pun. Wali kelas yang lupa PIN: tab Akun & Tautan > kartu Akun wali kelas, centang akunnya, Reset PIN, lalu unduh Excel PIN baru. PIN lama langsung mati.
 - Akun wali kelas yang dulu dipakai modul lain (chip "akun dipakai modul lain") akan masuk dashboard Rapor Karakter secara eksklusif sesudah diikat; pastikan ke sekolah dulu (runbook V5.3).
 - Kirim username dan PIN secara pribadi. Excel PIN berisi akses ke nilai dan tautan seluruh kelas.
+- Wali kelas bisa mengganti namanya sendiri lewat tombol pensil di kotak Kelas (atau menu > Ubah Nama). Nama baru langsung dipakai rapor web dan PDF semua kelasnya, termasuk periode yang sudah terbit. Bila kelas punya dua wali kelas, yang diubah hanya nama wali kelas pertama (pemilik akun).
+
+## 10. Akun kepala sekolah
+
+- Satu akun per sekolah, dibuat di tab Akun & Tautan > kartu "Akun kepala sekolah". Username `<kode akun>.kepsek`, PIN 6 angka yang tampil sekali; unduh Excel PIN saat itu juga.
+- Kepala sekolah masuk di `https://fammi.id` dan melihat dashboard sederhana: nama di rapor (bisa diubah), tanda tangan digital (unggah foto, latar putih dibuang otomatis), dan daftar periode terbit. Ia tidak melihat nilai siswa.
+- Tanda tangan kepala sekolah dicetak di kolom Kepala Sekolah pada setiap PDF yang diunduh wali kelas sekolah itu. Rapor web orang tua tidak menampilkan tanda tangan.
+- Akun ini berperan WaliKelas dengan cakupan `nir:kepsek`, bukan KepalaSekolah, supaya tidak membuka data modul lain sekolah itu.

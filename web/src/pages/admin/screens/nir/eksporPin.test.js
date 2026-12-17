@@ -24,3 +24,13 @@ test("nama berkas PIN tanpa karakter terlarang", () => {
   assert.equal(namaBerkasPin("SMA/Telkom: Bandung", "November 2026"), "PIN wali kelas SMA Telkom Bandung November 2026.xlsx");
   assert.equal(namaBerkasPin("", ""), "PIN wali kelas.xlsx");
 });
+
+test("Excel PIN kepala sekolah memakai label kepala sekolah, bukan wali kelas", async () => {
+  const wb = susunBukuKerjaPin(ExcelJS, { baris: [{ nama: "Kepala Uji", kelas: [], username: "uji.kepsek", pin: "012345" }], jenis: "kepala sekolah" });
+  const ws = wb.worksheets[0];
+  assert.equal(ws.name, "Akun kepala sekolah");
+  assert.match(ws.getCell("A1").value, /PIN kepala sekolah/);
+  assert.equal(ws.getCell("A3").value, "Kepala sekolah");
+  assert.equal(ws.getCell("D4").value, "012345");
+  assert.equal(namaBerkasPin("SMA Uji", "", "kepala sekolah"), "PIN kepala sekolah SMA Uji.xlsx");
+});

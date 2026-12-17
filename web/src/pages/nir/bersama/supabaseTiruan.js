@@ -37,6 +37,7 @@ const KOLOM = {
   nir_tindak_lanjut: { id: UUID, template_kode: null, school_id: null, indikator: null, kategori: null, versi: null, tahap: null, status: "menunggu_persetujuan", sumber: null, catatan_peninjau: null, dibuat_oleh: null, dibuat_pada: SEKARANG, ditinjau_oleh: null, ditinjau_pada: null, diganti_pada: null },
   nir_template_wa: { profile_id: null, isi: null, diperbarui_pada: SEKARANG },
   nir_ttd_walas: { profile_id: null, gambar: null, diperbarui_pada: SEKARANG },
+  nir_kepsek: { school_id: null, profile_id: null, username: null, ttd: null, diperbarui_pada: SEKARANG },
   nir_akses_log: { id: null, waktu: SEKARANG, jenis: null, klien: null, school_id: null, murid_id: null, periode_id: null, pelaku: null },
   nir_rahasia: { id: true, pepper: null },
   profiles: { id: UUID, username: null, nama: null, peran: null, school_id: null, cakupan: null, murid_id: null },
@@ -49,7 +50,7 @@ export const TABEL_TIRUAN = Object.freeze(Object.keys(KOLOM));
 const KUNCI_UTAMA = {
   nir_template: ["id"], nir_sekolah: ["school_id"], nir_periode: ["id"], nir_periode_admin: ["periode_id"],
   nir_kelas: ["id"], nir_murid: ["id"], nir_murid_alias: ["id"], nir_siswa_periode: ["periode_id", "murid_id"],
-  nir_tindak_lanjut: ["id"], nir_template_wa: ["profile_id"], nir_ttd_walas: ["profile_id"], nir_akses_log: ["id"], nir_rahasia: ["id"],
+  nir_tindak_lanjut: ["id"], nir_template_wa: ["profile_id"], nir_ttd_walas: ["profile_id"], nir_kepsek: ["school_id"], nir_akses_log: ["id"], nir_rahasia: ["id"],
   profiles: ["id"], schools: ["id"], school_modules: ["school_id", "modul"],
 };
 
@@ -80,6 +81,7 @@ const WAJIB = {
   nir_tindak_lanjut: ["id", "template_kode", "indikator", "kategori", "versi", "tahap", "status", "sumber"],
   nir_template_wa: ["profile_id", "isi"],
   nir_ttd_walas: ["profile_id", "gambar"],
+  nir_kepsek: ["school_id"],
   nir_akses_log: ["id", "jenis"],
   profiles: ["id"], schools: ["id"], school_modules: ["school_id", "modul", "aktif"],
 };
@@ -87,6 +89,17 @@ const WAJIB = {
 const panjangAntara = (v, min, maks) => typeof v === "string" && v.length >= min && v.length <= maks;
 const trimAntara = (v, min, maks) => typeof v === "string" && panjangAntara(v.trim(), min, maks);
 const objek = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+/** Padanan nir_nama_sah (migration 20261217120000). */
+function namaSah(teks) {
+  const v = String(teks ?? "").trim().replace(/\s+/g, " ");
+  if (v.length < 1 || v.length > 80 || v.includes(";") || /\s&\s/.test(v) || /[<>]/.test(v)) angkat("nir:nama_tidak_sah");
+  return v;
+}
+/** Padanan nir_kunci_walas (migration 20261217120000). */
+function kunciWalasSql(teks) {
+  const pertama = String(teks ?? "").split(";")[0].trim().split(",")[0];
+  return pertama.trim().replace(/\s+/g, " ").replace(/[\u2019\u2018]/g, "'").toUpperCase();
+}
 const pesanWaSah = (isi) => typeof isi === "string" && isi.includes("[LINK_LAPORAN]") && isi.includes("[NAMA_SISWA]") && !/\[(USERNAME|PASSWORD)\]/.test(isi);
 
 /** CHECK per tabel: [nama constraint, (baris) => boolean]. */
@@ -158,6 +171,9 @@ const CEK = {
   nir_ttd_walas: [
     ["nir_ttd_walas_gambar_check", (b) => panjangAntara(b.gambar, 100, 200000) && b.gambar.startsWith("data:image/png;base64,") && /^[A-Za-z0-9+/]+={0,2}$/.test(b.gambar.slice(22))],
   ],
+  nir_kepsek: [
+    ["nir_kepsek_ttd_check", (b) => b.ttd == null || (panjangAntara(b.ttd, 100, 200000) && b.ttd.startsWith("data:image/png;base64,") && /^[A-Za-z0-9+/]+={0,2}$/.test(b.ttd.slice(22)))],
+  ],
   nir_akses_log: [
     ["nir_akses_log_jenis_check", (b) => ["buka_ok", "buka_gagal", "ganti_token", "murid_aktif", "murid_nonaktif", "terbit", "tarik_terbit"].includes(b.jenis)],
   ],
@@ -179,6 +195,7 @@ const FK = {
   nir_tindak_lanjut: [["nir_tindak_lanjut_school_id_fkey", ["school_id"], "nir_sekolah", ["school_id"]]],
   nir_template_wa: [["nir_template_wa_profile_id_fkey", ["profile_id"], "profiles", ["id"]]],
   nir_ttd_walas: [["nir_ttd_walas_profile_id_fkey", ["profile_id"], "profiles", ["id"]]],
+  nir_kepsek: [["nir_kepsek_school_id_fkey", ["school_id"], "nir_sekolah", ["school_id"]]],
 };
 
 /** Relasi untuk embed select `tabel(kolom)`: [anak, kolom anak, induk, kolom induk]. */
@@ -230,6 +247,7 @@ const HAK = {
   },
   nir_template_wa: { select: "*", insert: "*", update: "*", delete: true },
   nir_ttd_walas: { select: "*", insert: "*", update: "*", delete: true },
+  nir_kepsek: { select: "*", delete: true },
   nir_akses_log: { select: "*" },
   nir_rahasia: {},
   profiles: { select: "*", insert: "*", update: "*", delete: true },
@@ -237,7 +255,7 @@ const HAK = {
   school_modules: { select: "*", insert: "*", update: "*", delete: true },
 };
 
-const TABEL_SENTUH = new Set(["nir_template", "nir_sekolah", "nir_periode", "nir_periode_admin", "nir_siswa_periode", "nir_template_wa", "nir_ttd_walas"]);
+const TABEL_SENTUH = new Set(["nir_template", "nir_sekolah", "nir_periode", "nir_periode_admin", "nir_siswa_periode", "nir_template_wa", "nir_ttd_walas", "nir_kepsek"]);
 
 // ── Galat ────────────────────────────────────────────────────────────────────────────────────
 
@@ -466,7 +484,13 @@ export function buatSupabaseTiruan(opsi = {}) {
       template = t.nir_periode.filter((p) => ps.has(p.id)).map((p) => ({ template_kode: p.template_kode, school_id: p.school_id }));
       return template;
     };
-    return { uid, prof, admin, anon: !uid, kelasSaya, periodeSaya, muridSaya, templateSaya, modulAktif };
+    // Padanan nir_kepsek_sekolah() (migration 20261217120000).
+    const kepsekSekolah = () => {
+      const k = t.nir_kepsek.find((x) => x.profile_id && x.profile_id === uid);
+      if (!k || !prof || prof.peran !== "WaliKelas" || prof.school_id !== k.school_id || !modulAktif(k.school_id)) return null;
+      return k.school_id;
+    };
+    return { uid, prof, admin, anon: !uid, kelasSaya, periodeSaya, muridSaya, templateSaya, modulAktif, kepsekSekolah };
   }
 
   /** Policy SELECT (using). */
@@ -482,7 +506,7 @@ export function buatSupabaseTiruan(opsi = {}) {
       case "nir_murid": return h.admin || h.muridSaya().has(b.id);
       case "nir_tindak_lanjut":
         return h.admin || (b.status === "disetujui" && h.templateSaya().some((x) => x.template_kode === b.template_kode && (b.school_id == null || b.school_id === x.school_id)));
-      case "nir_template_wa": case "nir_ttd_walas": return h.admin || b.profile_id === h.uid;
+      case "nir_template_wa": case "nir_ttd_walas": case "nir_kepsek": return h.admin || b.profile_id === h.uid;
       case "profiles": return h.admin || b.id === h.uid;
       case "schools": return h.admin || b.id === h.prof?.school_id;
       case "school_modules": return h.admin || b.school_id === h.prof?.school_id;
@@ -579,6 +603,9 @@ export function buatSupabaseTiruan(opsi = {}) {
         } else if (op === "UPDATE" && tabel === "nir_kelas") {
           const buang = (x) => { const { walas_profile_id: _a, ...sisa } = x; return sisa; };
           boleh = samaJsonb(buang(baru), buang(lama)) && (baru.walas_profile_id == null || ctx?.sedangTerbit);
+          // Ganti nama wali kelas dari nir_walas_ubah_nama (GUC nir.ubah_nama).
+          const buangNama = (x) => { const { wali_kelas_nama: _a, diperbarui_pada: _b, ...sisa } = x; return sisa; };
+          if (!boleh && ctx?.ubahNama) boleh = samaJsonb(buangNama(baru), buangNama(lama));
         }
         if (!boleh) angkat("nir:periode_terbit_terkunci");
       }
@@ -634,10 +661,20 @@ export function buatSupabaseTiruan(opsi = {}) {
       for (const sp of t.nir_siswa_periode.filter((x) => x.kelas_id === lama.id)) hapus(t, "nir_siswa_periode", sp, ctx);
     }
     if (tabel === "nir_murid") t.nir_murid_alias = t.nir_murid_alias.filter((a) => a.murid_id !== lama.id);
+    if (tabel === "nir_sekolah") t.nir_kepsek = t.nir_kepsek.filter((k) => k.school_id !== lama.school_id);
     if (tabel === "profiles") {
+      t.nir_kepsek = t.nir_kepsek.map((k) => (k.profile_id === lama.id ? { ...k, profile_id: null } : k));
       t.nir_template_wa = t.nir_template_wa.filter((w) => w.profile_id !== lama.id);
       t.nir_kelas = t.nir_kelas.map((k) => (k.walas_profile_id === lama.id ? { ...k, walas_profile_id: null } : k));
     }
+  }
+
+  /** Padanan nir_kepsek_nama_kini: nama di periode terbaru, selain itu isian bawaan sekolah. */
+  function namaKepsekKini(t, sid) {
+    const p = t.nir_periode.filter((x) => x.school_id === sid).sort((x, y) => bandingNilai(y.tanggal_acuan, x.tanggal_acuan))[0];
+    if (p?.kepala_sekolah) return p.kepala_sekolah;
+    const kb = t.nir_sekolah.find((s) => s.school_id === sid)?.kelengkapan_bawaan;
+    return (objek(kb?.periode) && String(kb.periode.kepala_sekolah ?? "").trim()) || "";
   }
 
   /** Jalankan fn di salinan db; komit bila berhasil (satu transaksi). */
@@ -1086,7 +1123,132 @@ export function buatSupabaseTiruan(opsi = {}) {
       arg: [],
       jalankan(t, a, h) {
         const n = h.kelasSaya().size;
-        return { walas: n > 0, jumlah_kelas: n };
+        return { walas: n > 0, jumlah_kelas: n, kepsek: h.kepsekSekolah() != null };
+      },
+    },
+
+    // ── Akun kepala sekolah dan ganti nama sendiri (migration 20261217120000) ──
+    nir_ikat_kepsek: {
+      arg: ["p_school", "p_profile", "p_username"],
+      jalankan(t, a, h) {
+        wajibAdmin(h);
+        if (!t.nir_sekolah.some((s) => s.school_id === a.p_school)) angkat("nir:sekolah_tidak_ada");
+        const pid = uuidSah(a.p_profile) ? String(a.p_profile).toLowerCase() : null;
+        const pr = t.profiles.find((p) => p.id === pid);
+        const sah = pr && pr.peran === "WaliKelas" && pr.school_id === a.p_school && pr.username === a.p_username
+          && Array.isArray(pr.cakupan) && pr.cakupan.length === 1 && pr.cakupan[0] === "nir:kepsek";
+        const walas = t.nir_sekolah.some((s) => Object.values(s.wali_kelas ?? {}).some((v) => v?.profile_id === pid))
+          || t.nir_kelas.some((k) => k.walas_profile_id === pid);
+        if (!sah || walas) angkat("nir:akun_tidak_sah", a.p_username ?? "(kosong)");
+        const ada = t.nir_kepsek.find((k) => k.school_id === a.p_school);
+        if (ada) ubah(t, "nir_kepsek", ada, { profile_id: pid, username: a.p_username, ttd: ada.profile_id === pid ? ada.ttd : null }, {});
+        else sisip(t, "nir_kepsek", { school_id: a.p_school, profile_id: pid, username: a.p_username }, {});
+        return { ok: true };
+      },
+    },
+
+    nir_ttd_kepsek: {
+      arg: ["p_periode"],
+      jalankan(t, a, h) {
+        const id = keUuid(a.p_periode);
+        const p = t.nir_periode.find((x) => x.id === id);
+        if (!p) return null;
+        const k = t.nir_kepsek.find((x) => x.school_id === p.school_id);
+        if (!k) return null;
+        return h.periodeSaya().has(id) || h.admin || h.kepsekSekolah() === k.school_id ? k.ttd ?? null : null;
+      },
+    },
+
+    nir_kepsek_saya: {
+      arg: [],
+      jalankan(t, a, h) {
+        const sid = h.kepsekSekolah();
+        if (!sid) return { ok: false };
+        const k = t.nir_kepsek.find((x) => x.school_id === sid);
+        const per = t.nir_periode.filter((p) => p.school_id === sid).sort((x, y) => bandingNilai(y.tanggal_acuan, x.tanggal_acuan));
+        const terbaru = per[0];
+        const sek = t.nir_sekolah.find((s) => s.school_id === sid);
+        return {
+          ok: true,
+          school_id: sid,
+          sekolah: terbaru
+            ? { sekolah_nama: terbaru.identitas?.sekolah_nama ?? null, logo_url: terbaru.identitas?.logo_url ?? null }
+            : { sekolah_nama: sek?.identitas?.nama_tampil ?? null, logo_url: null },
+          nama: namaKepsekKini(t, sid),
+          username: k?.username ?? null,
+          ttd: k?.ttd ?? null,
+          periode: per.filter((p) => p.status === "terbit").map((p) => ({
+            kode: p.kode, label: p.label, kepala_sekolah: p.kepala_sekolah,
+            jumlah_kelas: p.jumlah_kelas ?? null, jumlah_siswa: p.jumlah_siswa ?? null, terbit_pada: p.terbit_pada ?? null,
+          })),
+        };
+      },
+    },
+
+    nir_kepsek_ubah_nama: {
+      arg: ["p_nama"],
+      jalankan(t, a, h) {
+        const sid = h.kepsekSekolah();
+        const nama = namaSah(a.p_nama);
+        if (!sid) angkat("nir:bukan_kepsek");
+        const lama = namaKepsekKini(t, sid);
+        let n = 0;
+        for (const p of t.nir_periode.filter((x) => x.school_id === sid && lama && x.kepala_sekolah === lama)) {
+          ubah(t, "nir_periode", p, { kepala_sekolah: nama }, {});
+          n++;
+        }
+        const sek = t.nir_sekolah.find((s) => s.school_id === sid);
+        const kb = sek.kelengkapan_bawaan ?? {};
+        ubah(t, "nir_sekolah", sek, { kelengkapan_bawaan: { ...kb, periode: { ...(objek(kb.periode) ? kb.periode : {}), kepala_sekolah: nama } } }, {});
+        const pr = t.profiles.find((p) => p.id === h.uid);
+        if (pr) ubah(t, "profiles", pr, { nama }, {});
+        return { ok: true, nama, periode: n };
+      },
+    },
+
+    nir_kepsek_simpan_ttd: {
+      arg: ["p_ttd"],
+      jalankan(t, a, h) {
+        const sid = h.kepsekSekolah();
+        if (!sid) angkat("nir:bukan_kepsek");
+        const k = t.nir_kepsek.find((x) => x.school_id === sid && x.profile_id === h.uid);
+        if (k) ubah(t, "nir_kepsek", k, { ttd: a.p_ttd ?? null }, {});
+        return { ok: true };
+      },
+    },
+
+    nir_walas_ubah_nama: {
+      arg: ["p_nama"],
+      jalankan(t, a, h) {
+        const nama = namaSah(a.p_nama);
+        const ks = h.kelasSaya();
+        const kelasSaya = t.nir_kelas.filter((k) => ks.has(k.id));
+        if (!kelasSaya.length) angkat("nir:bukan_walas");
+        const sid = kelasSaya[0].school_id;
+        const sek = t.nir_sekolah.find((s) => s.school_id === sid);
+        const peta = { ...(sek.wali_kelas ?? {}) };
+        const kunciLama = Object.keys(peta).filter((k) => peta[k]?.profile_id === h.uid);
+        const kunciBaru = kunciWalasSql(nama);
+        if (peta[kunciBaru] && peta[kunciBaru].profile_id !== h.uid) angkat("nir:nama_dipakai");
+        const ekor = (teks) => (String(teks ?? "").includes(";") ? "; " + String(teks).slice(String(teks).indexOf(";") + 1).trim() : "");
+        let n = 0;
+        for (const k of kelasSaya.filter((x) => x.walas_profile_id === h.uid)) {
+          ubah(t, "nir_kelas", k, { wali_kelas_nama: nama + ekor(k.wali_kelas_nama) }, { ubahNama: true });
+          n++;
+        }
+        if (kunciLama.length) {
+          const entri = peta[kunciLama[0]];
+          for (const k of kunciLama) peta[k] = { ...peta[k], nama };
+          peta[kunciBaru] = { ...entri, nama };
+        }
+        const kb = sek.kelengkapan_bawaan ?? {};
+        const kelasBawaan = Array.isArray(kb.kelas) && kunciLama.length
+          ? kb.kelas.map((x) => (objek(x) && kunciLama.includes(kunciWalasSql(x.wali_kelas)) ? { ...x, wali_kelas: nama + ekor(x.wali_kelas) } : x))
+          : kb.kelas;
+        ubah(t, "nir_sekolah", sek, { wali_kelas: peta, kelengkapan_bawaan: kelasBawaan === kb.kelas ? kb : { ...kb, kelas: kelasBawaan } }, {});
+        const pr = t.profiles.find((p) => p.id === h.uid);
+        if (pr) ubah(t, "profiles", pr, { nama }, {});
+        return { ok: true, nama, kelas: n };
       },
     },
 

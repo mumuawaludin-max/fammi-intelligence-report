@@ -186,7 +186,7 @@ test("wali kelas hanya melihat kelas, siswa, dan murid miliknya; tindak lanjut h
   assert.deepEqual(periode, [{ id: hasil.periode_id, status: "terbit" }]);
   const tl = (await klien.from("nir_tindak_lanjut").select("id, status")).data;
   assert.ok(tl.length > 0 && tl.every((x) => x.status === "disetujui"));
-  assert.deepEqual((await klien.rpc("nir_saya", {})).data, { walas: true, jumlah_kelas: 1 });
+  assert.deepEqual((await klien.rpc("nir_saya", {})).data, { walas: true, jumlah_kelas: 1, kepsek: false });
   // Wali kelas tidak bisa menulis tabel lain.
   assert.equal((await klien.from("nir_murid").update({ nama: "X" }).eq("id", murid[0].id).select("id")).data.length, 0);
   assert.equal((await klien.from("nir_kelas").update({ walas_profile_id: null }).eq("id", w.kelas_id)).error.code, "42501");
@@ -221,7 +221,7 @@ test("template WA: walas menyimpan miliknya, placeholder wajib dicek, akun tanpa
   klien.tiruan.sebagai({ id: "00000000-0000-4000-8000-0000000000b1", peran: "WaliKelas", school_id: SEKOLAH });
   const tanpa = await klien.from("nir_template_wa").insert({ profile_id: "00000000-0000-4000-8000-0000000000b1", isi });
   assert.equal(tanpa.error.code, "42501");
-  assert.deepEqual((await klien.rpc("nir_saya", {})).data, { walas: false, jumlah_kelas: 0 });
+  assert.deepEqual((await klien.rpc("nir_saya", {})).data, { walas: false, jumlah_kelas: 0, kepsek: false });
 });
 
 test("nir_ganti_token: walas untuk muridnya saja, token lama mati", async () => {
@@ -437,4 +437,71 @@ test("logo sekolah wajib sebelum draf: tanpa logo atau logo di luar bucket proye
       /logo_wajib/,
     );
   }
+});
+
+// ── Akun kepala sekolah dan ganti nama sendiri (migration 20261217120000) ────────────────────
+
+const ID_KEPSEK = "00000000-0000-4000-8000-0000000000c1";
+const PNG_TTD = "data:image/png;base64," + "iVBORw0KGgo".repeat(20) + "AA==";
+
+test("akun kepala sekolah: diikat admin, ganti nama dan tanda tangan, wali kelas membaca tanda tangannya", async () => {
+  const { klien, hasil } = await siap();
+  klien.tiruan.tanam("profiles", { id: ID_KEPSEK, username: "smat.kepsek", nama: "Kepala", peran: "WaliKelas", school_id: SEKOLAH, cakupan: ["nir:kepsek"] });
+  // Bukan admin ditolak; akun wali kelas tidak boleh jadi akun kepala sekolah.
+  klien.tiruan.sebagai({ id: hasil.walas[0].profile_id });
+  galatNir(await klien.rpc("nir_ikat_kepsek", { p_school: SEKOLAH, p_profile: ID_KEPSEK, p_username: "smat.kepsek" }), "bukan_admin");
+  klien.tiruan.sebagai(ADMIN_TIRUAN);
+  const w0 = klien.tiruan.baca("profiles").find((p) => p.id === hasil.walas[0].profile_id);
+  galatNir(await klien.rpc("nir_ikat_kepsek", { p_school: SEKOLAH, p_profile: w0.id, p_username: w0.username }), "akun_tidak_sah");
+  assert.equal((await klien.rpc("nir_ikat_kepsek", { p_school: SEKOLAH, p_profile: ID_KEPSEK, p_username: "smat.kepsek" })).error, null);
+
+  klien.tiruan.sebagai({ id: ID_KEPSEK });
+  assert.deepEqual((await klien.rpc("nir_saya", {})).data, { walas: false, jumlah_kelas: 0, kepsek: true });
+  const saya = (await klien.rpc("nir_kepsek_saya", {})).data;
+  assert.equal(saya.ok, true);
+  assert.equal(saya.periode.length, 1);
+  const namaLama = saya.nama;
+  assert.ok(namaLama);
+  // Akun kepala sekolah tidak membaca tabel rapor lewat RLS.
+  assert.equal((await klien.from("nir_kelas").select("id")).data.length, 0);
+  assert.equal((await klien.from("nir_siswa_periode").select("murid_id")).data.length, 0);
+  galatNir(await klien.rpc("nir_kepsek_ubah_nama", { p_nama: "A; B" }), "nama_tidak_sah");
+  const ubah = await klien.rpc("nir_kepsek_ubah_nama", { p_nama: "  Kepala   Baru, M.Pd. " });
+  assert.deepEqual(ubah.data, { ok: true, nama: "Kepala Baru, M.Pd.", periode: 1 });
+  assert.equal(klien.tiruan.baca("nir_periode")[0].kepala_sekolah, "Kepala Baru, M.Pd.");
+  assert.equal(klien.tiruan.baca("nir_sekolah")[0].kelengkapan_bawaan.periode.kepala_sekolah, "Kepala Baru, M.Pd.");
+  assert.equal((await klien.rpc("nir_kepsek_simpan_ttd", { p_ttd: "data:image/svg+xml;base64,AAAA" })).error.code, "23514");
+  assert.equal((await klien.rpc("nir_kepsek_simpan_ttd", { p_ttd: PNG_TTD })).error, null);
+  assert.equal((await klien.from("nir_kepsek").update({ ttd: null }).eq("school_id", SEKOLAH)).error.code, "42501");
+
+  // Wali kelas membaca tanda tangan lewat fungsi, bukan tabel; tidak bisa menulis milik kepala sekolah.
+  const w = hasil.walas[0];
+  klien.tiruan.sebagai({ id: w.profile_id });
+  assert.equal((await klien.rpc("nir_ttd_kepsek", { p_periode: hasil.periode_id })).data, PNG_TTD);
+  assert.equal((await klien.from("nir_kepsek").select("school_id")).data.length, 0);
+  galatNir(await klien.rpc("nir_kepsek_simpan_ttd", { p_ttd: PNG_TTD }), "bukan_kepsek");
+  galatNir(await klien.rpc("nir_kepsek_ubah_nama", { p_nama: "X" }), "bukan_kepsek");
+  klien.tiruan.sebagai(null);
+  assert.equal((await klien.rpc("nir_ttd_kepsek", { p_periode: hasil.periode_id })).error.code, "42501");
+});
+
+test("wali kelas mengganti namanya sendiri: kelas terbit, peta akun, dan isian bawaan ikut", async () => {
+  const { klien, hasil } = await siap();
+  const w = hasil.walas[0];
+  klien.tiruan.sebagai({ id: w.profile_id });
+  galatNir(await klien.rpc("nir_walas_ubah_nama", { p_nama: "" }), "nama_tidak_sah");
+  const r = await klien.rpc("nir_walas_ubah_nama", { p_nama: "Guru Baru, S.Pd." });
+  assert.deepEqual(r.data, { ok: true, nama: "Guru Baru, S.Pd.", kelas: 1 });
+  const kelas = klien.tiruan.baca("nir_kelas").find((k) => k.id === w.kelas_id);
+  assert.equal(kelas.wali_kelas_nama, "Guru Baru, S.Pd.");
+  const sek = klien.tiruan.baca("nir_sekolah")[0];
+  assert.equal(sek.wali_kelas["GURU BARU"].profile_id, w.profile_id);
+  assert.equal(sek.wali_kelas[kelas.walas_kunci].profile_id, w.profile_id, "kunci lama tetap");
+  // Nama wali kelas lain ditolak supaya akun tidak tertukar di periode berikutnya.
+  const lain = hasil.walas.find((x) => x.profile_id !== w.profile_id);
+  const namaLain = klien.tiruan.baca("nir_kelas").find((k) => k.id === lain.kelas_id).wali_kelas_nama;
+  galatNir(await klien.rpc("nir_walas_ubah_nama", { p_nama: namaLain }), "nama_dipakai");
+  // Kolom lain kelas terbit tetap terkunci.
+  klien.tiruan.sebagai(ADMIN_TIRUAN);
+  galatNir(await klien.from("nir_kelas").update({ wali_kelas_nama: "Z" }).eq("id", w.kelas_id), "periode_terbit_terkunci");
 });
