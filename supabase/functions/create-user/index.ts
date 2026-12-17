@@ -58,7 +58,9 @@ const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
 // KepalaUnit, HumanCapital, Pegawai: peran modul Screening Awal Wellbeing (migration 20260917100000).
-const PERAN_VALID = ["AdminFammi", "Yayasan", "KepalaSekolah", "WakilKepalaSekolah", "Manajemen", "Karyawan", "WaliKelas", "OrangTua", "Siswa", "KepalaUnit", "HumanCapital", "Pegawai"];
+// OperatorTtd: akun sekolah untuk alat Tempel TTD Rapor (migration 20261217130000). Tanpa
+// school_id dan cakupan, supaya tidak membaca data sekolah apa pun lewat RLS.
+const PERAN_VALID = ["AdminFammi", "Yayasan", "KepalaSekolah", "WakilKepalaSekolah", "Manajemen", "Karyawan", "WaliKelas", "OrangTua", "Siswa", "KepalaUnit", "HumanCapital", "Pegawai", "OperatorTtd"];
 
 Deno.serve(async (req) => {
   const corsHeaders = buildCorsHeaders(req);
@@ -180,8 +182,9 @@ async function createOne(admin, row) {
     username: usernameTrim,
     nama,
     peran,
-    school_id: school_id || null,
-    cakupan: Array.isArray(cakupan) && cakupan.length > 0 ? cakupan : null,
+    // Akun OperatorTtd selalu tanpa sekolah dan cakupan, apa pun yang dikirim pemanggil.
+    school_id: peran === "OperatorTtd" ? null : (school_id || null),
+    cakupan: peran !== "OperatorTtd" && Array.isArray(cakupan) && cakupan.length > 0 ? cakupan : null,
     murid_id: null,
     sw_unit_id: peran === "KepalaUnit" ? String(sw_unit_id).trim() : null,
     sw_individu_id: peran === "Pegawai" && sw_individu_id ? String(sw_individu_id).trim() : null,

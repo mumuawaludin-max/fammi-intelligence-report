@@ -12,9 +12,11 @@ import {
   MAKS_BERKAS, MAKS_UKURAN_PDF, PESAN_STATUS, hitungSudahAda, lengkapiPerkiraan, namaPerSlot, periksaNip, slotKolom, rencanaTempel, saringMasukan, slotTerpakai,
 } from './ttdRaporAlat.js';
 import { muatPdfjs } from './pdfjsBrowser.js';
+import { TombolAkunSekolah } from './AkunSekolah.jsx';
 
 /**
- * Admin CMS > Tempel TTD Rapor.
+ * Admin CMS > Tempel TTD Rapor. Layar yang sama dibuka akun sekolah berperan OperatorTtd
+ * (TtdSekolahApp.jsx); di Admin CMS ada tambahan tombol Akun sekolah untuk membuat akun itu.
  *
  * Admin memilih PDF rapor satu kelas (paling banyak 40) yang sudah jadi, mengunggah gambar tanda
  * tangan wali kelas dan kepala sekolah, lalu mengunduh PDF yang sama dengan tanda tangan di
@@ -36,7 +38,12 @@ let nomor = 0;
 const idBaru = () => `b${++nomor}`;
 const ukuranMb = (n) => (n < 1024 * 1024 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / 1024 / 1024).toFixed(1)} MB`);
 
-export function TtdRapor() {
+/**
+ * @param {{ klienAkun?: any, namaSekolah?: string }} props
+ *   klienAkun: klien Supabase untuk mengelola akun sekolah (hanya diberikan di Admin CMS).
+ *   namaSekolah: diisi saat dibuka akun sekolah (peran OperatorTtd), mengganti judul kepala.
+ */
+export function TtdRapor({ klienAkun = null, namaSekolah = null } = {}) {
   const [berkas, setBerkas] = useState([]);
   const [ttd, setTtd] = useState({ walas: null, walas2: null, kepsek: null });
   const [ttdSibuk, setTtdSibuk] = useState(null);
@@ -219,11 +226,14 @@ export function TtdRapor() {
     <div className={`${c.akar} ${t.akar}`}>
       <header className={c.kepala}>
         <div>
-          <p className={c.eyebrow}>Rapor</p>
+          <p className={c.eyebrow}>{namaSekolah || 'Rapor'}</p>
           <h1 className={c.judulLayar}>Tempel TTD Rapor</h1>
           <p className={c.subjudul}>Pilih PDF rapor satu kelas, unggah tanda tangan wali kelas dan kepala sekolah, lalu unduh lagi. Isi PDF tidak berubah. Yang ditambahkan hanya tanda tangan, dan nama atau NIP bila Anda menggantinya.</p>
         </div>
-        <p className={t.privasi}><ShieldCheck size={16} weight="fill" aria-hidden="true" /> Diproses di browser ini. Tidak ada yang disimpan di server.</p>
+        <div className={t.kepalaKanan}>
+          <p className={t.privasi}><ShieldCheck size={16} weight="fill" aria-hidden="true" /> Diproses di browser ini. Tidak ada yang disimpan di server.</p>
+          {klienAkun && <TombolAkunSekolah klien={klienAkun} tanya={tanya} />}
+        </div>
       </header>
 
       <div className={t.tata}>
