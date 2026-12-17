@@ -257,6 +257,7 @@ export function bangunDataset(sumber, template, opsi = {}) {
       if (caraJenjang === "dokumen") jenjang = infoDok?.jenjang ?? null;
       else if (caraJenjang === "pola_kelas") jenjang = jenjangDariKunci(kelas_kunci, t.sumber.jenjang.pola ?? []);
       else if (caraJenjang === "kolom") jenjang = spasiTunggal(keTeks(baris?.[kJenjang])).toUpperCase() || null;
+      else if (caraJenjang === "peta_kelas") jenjang = t.sumber.jenjang.peta?.[kelas_kunci] ?? null;
       if (!jenjang && caraJenjang !== "dokumen") {
         galat.push(buatIsu("jenjang_tak_terbaca", `Jenjang tidak terbaca untuk kelas ${kelas_kunci}.`, lokasiDasar));
       }
@@ -405,9 +406,12 @@ export function bangunDataset(sumber, template, opsi = {}) {
     anggota.sort((x, y) => bandingCodePoint(x.nama, y.nama));
     anggota.forEach((s, i) => { s.no = i + 1; });
     const bernilai = anggota.filter((s) => s.nilai_akhir != null);
+    // "tidak_ada": template ini tidak memberi badge Terbaik (mis. rubrik ABK, yang kelompoknya kecil
+    // dan tidak dibandingkan dengan rubrik reguler di kelas yang sama).
     const persenTertinggi = bernilai.length ? Math.max(...bernilai.map((s) => s.nilai_akhir_persen)) : null;
+    const adaTerbaik = a.badge.terbaik !== "tidak_ada";
     for (const s of anggota) {
-      s.badge_terbaik = s.nilai_akhir_persen != null && s.nilai_akhir_persen === persenTertinggi;
+      s.badge_terbaik = adaTerbaik && s.nilai_akhir_persen != null && s.nilai_akhir_persen === persenTertinggi;
       s.badge = [
         ...(s.badge_terbaik ? ["terbaik"] : []),
         ...(s.badge_perlu_perhatian ? ["perlu_perhatian"] : []),

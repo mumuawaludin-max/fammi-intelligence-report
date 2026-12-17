@@ -4,6 +4,12 @@
 //
 //   npm run nir:seed-paket -- --paket nir-data-lokal/<folder paket> --kode-akun <kode>
 //     [--kode-bulan 2026-11] [--tanpa-gelar] [--batas-kb 250] [--versi-template 2]
+//     [--sheet-tindak-lanjut <link Google Sheet>]
+//
+// Paket satu lembaga dengan beberapa sekolah (`sekolah` berupa larik) memakai kode akun per sekolah:
+// --kode-akun KB=kbashfiya,TK=tkashfiya. Dengan --sheet-tindak-lanjut, master tindak lanjut ditarik
+// dari spreadsheet tim konten (tab dan Kelas dicari otomatis per rubrik) dan template mencatat tab
+// serta saringan Kelasnya, sehingga tombol "Tarik dari Google Sheet" di CMS membaca tempat yang sama.
 //
 // Paket berisi nama siswa: hanya boleh di web/nir-data-lokal/ (gitignored). Keluaran di
 // <paket>/seed/<nn-rubrik>/ dengan berkas 01 sampai 04 yang sama dengan nir:seed-sql (runbook 7b),
@@ -18,7 +24,7 @@ import { bacaCsv } from "../../src/pages/nir/lib/csv.js";
 import { bacaMasterTindakLanjut } from "../../src/pages/nir/lib/sumber.js";
 import { hapusGelar } from "../../src/pages/nir/lib/teks.js";
 import { siapkanSeed, susunSeed } from "./seed-sql.mjs";
-import { bandingkanDenganPaket, berkasCsvKelas, kelengkapanDariPaket, periodeRubrik, sumberDariPaket, templateDariPaket } from "./paket.js";
+import { bandingkanDenganPaket, berkasCsvKelas, cocokkanTabRubrik, kelengkapanDariPaket, pecahPaketSekolah, periodeRubrik, sumberDariPaket, templateDariPaket } from "./paket.js";
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
 const DIR_WEB = path.resolve(DIR, "..", "..");
@@ -34,8 +40,48 @@ export function kodeBulanDariLabel(label) {
 
 const baca = (...p) => fs.readFileSync(path.join(...p), "utf8").replace(/^﻿/, "");
 
+/** "KB=kbashfiya,TK=tkashfiya" -> peta per id sekolah; satu kode tanpa "=" berlaku untuk semua. */
+export function bacaKodeAkun(teks, idSekolah) {
+  const t = String(teks ?? "").trim();
+  if (!t.includes("=")) return Object.fromEntries(idSekolah.map((id) => [id ?? "", t]));
+  const peta = Object.fromEntries(t.split(",").map((x) => x.split("=").map((y) => y.trim())));
+  const kurang = idSekolah.filter((id) => !peta[id]);
+  if (kurang.length) throw new Error(`--kode-akun belum menyebut sekolah ${kurang.join(", ")} (pakai ${idSekolah.map((id) => `${id}=<kode>`).join(",")}).`);
+  return peta;
+}
+
+/** Id spreadsheet dari link Google Sheet atau berkas Drive (sama dengan idSheetDariTautan CMS). */
+function idSheet(teks) {
+  const t = String(teks ?? "").trim();
+  const m = /\/(?:spreadsheets|file)\/d\/([A-Za-z0-9_-]+)/.exec(t) ?? /[?&]id=([A-Za-z0-9_-]+)/.exec(t);
+  const id = m ? m[1] : t;
+  if (!/^[A-Za-z0-9_-]{25,100}$/.test(id)) throw new Error("--sheet-tindak-lanjut bukan link Google Sheet yang dikenali.");
+  return id;
+}
+
+async function unduhTabSheet(id) {
+  const r = await fetch(`https://docs.google.com/spreadsheets/d/${id}/export?format=xlsx`, { redirect: "follow" });
+  if (!r.ok) throw new Error(`Spreadsheet tindak lanjut tidak bisa diunduh (HTTP ${r.status}); pastikan dibagikan "Siapa saja yang memiliki link".`);
+  const XLSX = await import("xlsx");
+  const wb = XLSX.read(new Uint8Array(await r.arrayBuffer()), { type: "array" });
+  return wb.SheetNames.map((nama) => ({ nama, baris: XLSX.utils.sheet_to_json(wb.Sheets[nama], { defval: null, raw: false }) }));
+}
+
+/** Peta label kelas -> isi CSV, dari kolom Kelas setiap CSV di folder csv/ paket. */
+function csvPerKelasDariFolder(dirCsv) {
+  const peta = {};
+  for (const berkas of fs.readdirSync(dirCsv).filter((b) => b.toLowerCase().endsWith(".csv"))) {
+    const teks = baca(dirCsv, berkas);
+    for (const kelas of new Set(bacaCsv(teks).baris.map((b) => String(b.Kelas ?? "").trim()).filter(Boolean))) {
+      if (peta[kelas]) throw new Error(`Kelas ${kelas} muncul di lebih dari satu CSV.`);
+      peta[kelas] = teks;
+    }
+  }
+  return peta;
+}
+
 function teksBacaPaket({ sekolah, kodeAkun, rubrik }) {
-  const daftar = rubrik.map((r, i) => `   ${String.fromCharCode(97 + i)}. Folder ${r.folder} (periode ${r.kode}, "${r.label}"):\n${r.berkas.map((b) => `        ${b}`).join("\n")}`).join("\n");
+  const daftar = rubrik.map((r, i) => `   ${String.fromCharCode(97 + i)}. Folder ${r.folder} (${r.sekolah}, periode ${r.kode}, "${r.label}"):\n${r.berkas.map((b) => `        ${b}`).join("\n")}`).join("\n");
   return `Seed NIR ${sekolah}. BERISI DATA SISWA: jangan di-commit, jangan dibagikan, hapus sesudah dipakai.
 
 Prasyarat: migration NIR sudah jalan, sekolah sudah ada di Admin CMS > Sekolah & Modul.
@@ -72,15 +118,22 @@ async function jalankanCli() {
     throw new Error("Folder paket wajib di dalam web/nir-data-lokal/ (gitignored), karena berisi nama siswa.");
   }
   const tanpaGelar = argv.includes("--tanpa-gelar");
+  const tautanSheet = nilai("--sheet-tindak-lanjut");
   const versiTemplate = nilai("--versi-template") ? Number(nilai("--versi-template")) : 1;
   if (!Number.isInteger(versiTemplate) || versiTemplate < 1) throw new Error("--versi-template harus bilangan bulat 1 atau lebih.");
   const batasBerkas = nilai("--batas-kb") ? Number(nilai("--batas-kb")) * 1000 : undefined;
 
-  const paket = JSON.parse(baca(dirPaket, "laporan_karakter.json"));
-  const kodeBulan = nilai("--kode-bulan") ?? kodeBulanDariLabel(paket.periode);
-  if (!kodeBulan) throw new Error(`Periode paket "${paket.periode}" tidak terbaca; isi --kode-bulan TTTT-BB.`);
+  const paketLembaga = JSON.parse(baca(dirPaket, "laporan_karakter.json"));
+  const kodeBulan = nilai("--kode-bulan") ?? kodeBulanDariLabel(paketLembaga.periode);
+  if (!kodeBulan) throw new Error(`Periode paket "${paketLembaga.periode}" tidak terbaca; isi --kode-bulan TTTT-BB.`);
   const dasar = JSON.parse(baca(DIR_WEB, "src", "pages", "nir", "lib", "__fixtures__", "template-telkom.json"));
-  const kelasBawaan = kelengkapanDariPaket(paket).kelas.map((k) => (tanpaGelar ? { ...k, wali_kelas: hapusGelar(k.wali_kelas) } : k));
+  const sekolahPaket = pecahPaketSekolah(paketLembaga);
+  const petaKodeAkun = bacaKodeAkun(kodeAkun, sekolahPaket.map((x) => x.id));
+  const tabSheet = tautanSheet ? await unduhTabSheet(idSheet(tautanSheet)) : null;
+  // Kolom sheet tim konten sama dengan template Telkom (Indikator, Rubrik, Tindak Lanjut 1-3, awalan "Tahap n:").
+  const cfgSheet = dasar.sumber.tindak_lanjut;
+  const dirCsv = path.join(dirPaket, "csv");
+  const csvSemua = csvPerKelasDariFolder(dirCsv);
 
   const { fontPaket, masukanEkstrem } = await import("../../src/pages/nir/pdf/__uji__/bantuPdf.js");
   const { susunPdf } = await import("../../src/pages/nir/pdf/gambarPdf.js");
@@ -88,24 +141,40 @@ async function jalankanCli() {
   if (!font) throw new Error("Paket @fontsource/google-sans-flex belum terpasang; jalankan npm install.");
 
   const keluaran = [];
-  for (const [i, rubrik] of paket.kelompok_rubrik.entries()) {
-    const csvPerKelas = Object.fromEntries(rubrik.kelas.map((k) => [k, baca(dirPaket, "csv", berkasCsvKelas(k))]));
-    const judulCsv = Object.fromEntries(Object.entries(csvPerKelas).map(([k, teks]) => [k, bacaCsv(teks).judul]));
-    const template = templateDariPaket({ paket, rubrik, dasar, kodeAkun, judulCsv, versi: versiTemplate });
-    const sumber = sumberDariPaket(paket, rubrik, csvPerKelas);
-    const master = bacaMasterTindakLanjut(bacaCsv(baca(dirPaket, "tindak_lanjut", `${rubrik.id}.csv`)).baris, template);
-    const { kode, label } = periodeRubrik(paket, rubrik, kodeBulan);
-    const bahan = siapkanSeed({ template, sumber, master, sekolahNama: paket.sekolah, label, tanpaGelar });
+  for (const { id: idSekolah, paket } of sekolahPaket) {
+    const akun = petaKodeAkun[idSekolah ?? ""];
+    const kelasBawaan = kelengkapanDariPaket(paket).kelas.map((k) => (tanpaGelar ? { ...k, wali_kelas: hapusGelar(k.wali_kelas) } : k));
+    for (const [i, rubrik] of paket.kelompok_rubrik.entries()) {
+      const csvPerKelas = Object.fromEntries(rubrik.kelas.map((k) => {
+        const teks = csvSemua[k] ?? (fs.existsSync(path.join(dirCsv, berkasCsvKelas(k))) ? baca(dirCsv, berkasCsvKelas(k)) : null);
+        if (teks == null) throw new Error(`CSV kelas ${k} tidak ditemukan di folder csv/.`);
+        return [k, teks];
+      }));
+      const judulCsv = Object.fromEntries(Object.entries(csvPerKelas).map(([k, teks]) => [k, bacaCsv(teks).judul]));
+      let template = templateDariPaket({ paket, rubrik, dasar, kodeAkun: akun, judulCsv, versi: versiTemplate });
+      let master;
+      if (tabSheet) {
+        const { sheet, kelas } = cocokkanTabRubrik(tabSheet, template, cfgSheet);
+        const cfg = { ...structuredClone(cfgSheet), sheet, saring: { kolom: "Kelas", nilai: kelas } };
+        template = templateDariPaket({ paket, rubrik, dasar, kodeAkun: akun, judulCsv, versi: versiTemplate, tindakLanjut: cfg });
+        master = bacaMasterTindakLanjut(tabSheet.find((x) => x.nama === sheet).baris, template);
+      } else {
+        master = bacaMasterTindakLanjut(bacaCsv(baca(dirPaket, "tindak_lanjut", `${rubrik.id}.csv`)).baris, template);
+      }
+      const sumber = sumberDariPaket(paket, rubrik, csvPerKelas);
+      const { kode, label } = periodeRubrik(paket, rubrik, kodeBulan);
+      const bahan = siapkanSeed({ template, sumber, master, sekolahNama: paket.sekolah, label, tanpaGelar });
 
-    const banding = bandingkanDenganPaket(bahan.dataset, paket, rubrik);
-    if (Object.keys(banding.selisih).length) throw new Error(`Rubrik ${rubrik.id}: angka mesin beda dengan paket ${JSON.stringify(banding.selisih)}.`);
-    const { luber } = await susunPdf(masukanEkstrem(template), { font, logoContoh: true });
-    if (luber.length) throw new Error(`Rubrik ${rubrik.id}: uji teks terpanjang gagal (${luber.join(", ")}).`);
+      const banding = bandingkanDenganPaket(bahan.dataset, paket, rubrik);
+      if (Object.keys(banding.selisih).length) throw new Error(`Rubrik ${rubrik.id}: angka mesin beda dengan paket ${JSON.stringify(banding.selisih)}.`);
+      const { luber } = await susunPdf(masukanEkstrem(template), { font, logoContoh: true });
+      if (luber.length) throw new Error(`Rubrik ${rubrik.id}: uji teks terpanjang gagal (${luber.join(", ")}).`);
 
-    const berkas = susunSeed(bahan, { sekolahNama: paket.sekolah, kodeAkun, kode, kelasBawaan, aturTemplateBawaan: i === 0, ...(batasBerkas ? { batasBerkas } : {}) })
-      .filter((b) => !b.nama.startsWith("05-"));
-    const folder = `${String(i + 1).padStart(2, "0")}-${template.kode}`;
-    keluaran.push({ folder, kode, label, berkas, bahan, banding, template });
+      const berkas = susunSeed(bahan, { sekolahNama: paket.sekolah, kodeAkun: akun, kode, kelasBawaan, aturTemplateBawaan: i === 0, ...(batasBerkas ? { batasBerkas } : {}) })
+        .filter((b) => !b.nama.startsWith("05-"));
+      const folder = `${String(keluaran.length + 1).padStart(2, "0")}-${template.kode}`;
+      keluaran.push({ folder, kode, label, berkas, bahan, banding, template, sekolah: paket.sekolah, kodeAkun: akun, sumberTl: template.sumber.tindak_lanjut });
+    }
   }
 
   const dirSeed = path.join(dirPaket, "seed");
@@ -115,12 +184,15 @@ async function jalankanCli() {
     for (const b of k.berkas) fs.writeFileSync(path.join(dirSeed, k.folder, b.nama), b.isi, "utf8");
   }
   fs.writeFileSync(path.join(dirSeed, "00-BACA.txt"), teksBacaPaket({
-    sekolah: paket.sekolah, kodeAkun, rubrik: keluaran.map((k) => ({ folder: k.folder, kode: k.kode, label: k.label, berkas: k.berkas.map((b) => b.nama) })),
+    sekolah: [...new Set(keluaran.map((k) => k.sekolah))].join(" dan "),
+    kodeAkun: [...new Set(keluaran.map((k) => k.kodeAkun))].join(" atau "),
+    rubrik: keluaran.map((k) => ({ folder: k.folder, sekolah: k.sekolah, kode: k.kode, label: k.label, berkas: k.berkas.map((b) => b.nama) })),
   }), "utf8");
 
   for (const k of keluaran) {
     const p = k.bahan.dataset.periode;
-    console.log(`${k.folder}: template ${k.template.kode} v${k.template.versi}, periode ${k.kode} "${k.label}"`);
+    console.log(`${k.folder}: ${k.sekolah}, template ${k.template.kode} v${k.template.versi}, periode ${k.kode} "${k.label}"`);
+    if (k.sumberTl.saring) console.log(`  tindak lanjut: tab "${k.sumberTl.sheet}", Kelas "${k.sumberTl.saring.nilai}"`);
     console.log(`  siswa ${p.jumlah_siswa} (cocok paket ${k.banding.cocok}), kelas ${p.jumlah_kelas}, Terbaik ${p.jumlah_terbaik}, Perlu Perhatian ${p.jumlah_perlu_perhatian}, Belum Lengkap ${p.jumlah_belum_lengkap}, PDF ditahan ${p.jumlah_pdf_ditahan}, master ${k.bahan.master.length} kunci`);
     for (const b of k.berkas) console.log(`    ${b.nama}  ${(Buffer.byteLength(b.isi) / 1024).toFixed(0)} KB`);
   }

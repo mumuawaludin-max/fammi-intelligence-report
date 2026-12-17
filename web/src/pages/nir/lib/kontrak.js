@@ -48,6 +48,9 @@ export const ASAL_RAPOR = "https://fammi.id";
  * Batas atas yang dikunci mesin (analisis.md bagian 2.9). Bukan isi template: template yang
  * melanggar ditolak validasiTemplate, dan datasetEkstrem memakai panjang maksimum ini.
  */
+/** Panjang teks indikator yang dijamin muat di PDF tanpa melihat isi teksnya (lihat BATAS). */
+export const PANJANG_INDIKATOR_AMAN = 140;
+
 export const BATAS = Object.freeze({
   top_n: { min: 1, maks: 3 },
   maks_perlu_perhatian_pdf: { min: 1, maks: 3 },
@@ -57,10 +60,12 @@ export const BATAS = Object.freeze({
   tingkat_bernilai: { min: 2, maks: 6 },
   jumlah_tahap: { min: 1, maks: 5 },
   panjang_nama_karakter: 40,
-  // 140 sejak 2026-12-17: rubrik PAUD memuat indikator 131 karakter. Kalimat biasa sepanjang 140
-  // tetap muat di PDF untuk 6 sampai 8 karakter (uji di pdf/gambarPdf.test.js); teks huruf lebar
-  // sepanjang itu bisa luber, jadi "Uji teks terpanjang" per template tetap gerbangnya.
-  panjang_teks_indikator: 140,
+  // Batas keras 170 sejak 2026-12-17: rubrik ABK TK Ashfiya memuat indikator 168 karakter (sebelumnya
+  // 140 untuk PAUD GISPI). Kalimat biasa sampai PANJANG_INDIKATOR_AMAN (140) selalu muat di PDF untuk 4
+  // sampai 8 karakter (uji di pdf/gambarPdf.test.js). Di atas itu muat-tidaknya bergantung pada teks
+  // dan ruang yang tersisa, jadi "Uji teks terpanjang" per template (wajib sebelum aktif, juga dijalankan
+  // nir:seed-paket) yang menjadi gerbangnya.
+  panjang_teks_indikator: 170,
   panjang_label_tingkat: 20,
   panjang_keterangan_tingkat: 40,
   panjang_nama_siswa: 60,

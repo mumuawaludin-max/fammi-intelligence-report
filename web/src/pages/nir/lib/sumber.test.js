@@ -106,3 +106,18 @@ test("peta master tertutup bila ragu: baris tanpa status tidak pernah lolos (atu
   assert.equal(ditandai[2].status, "menunggu_persetujuan", "status yang sudah ada tidak ditimpa");
   assert.ok(baris.every((b) => !("status" in b)), "masukan tidak diubah");
 });
+
+test("master tindak lanjut: saringan Kelas melewati baris template lain tanpa galat", () => {
+  const baris = bacaJson("telkom-sintetis.tindak-lanjut.json");
+  const lain = baris.slice(0, 5).map((b) => ({ ...b, Kelas: "KB", Indikator: "Indikator sekolah lain yang tidak ada di instrumen." }));
+  const t = structuredClone(telkom);
+  t.sumber.tindak_lanjut.saring = { kolom: "Kelas", nilai: String(baris[0].Kelas) };
+  const hasil = bacaMasterTindakLanjut([...lain, ...baris], t);
+  assert.deepEqual(hasil.galat, []);
+  assert.equal(hasil.baris.length, 64);
+  // Tanpa saringan, baris lain itu bergalat.
+  assert.equal(bacaMasterTindakLanjut([...lain, ...baris], telkom).galat.length, 5);
+  // Huruf besar kecil dan spasi tepi pada nilai saringan diabaikan.
+  t.sumber.tindak_lanjut.saring = { kolom: "Kelas", nilai: [` ${String(baris[0].Kelas).toLowerCase()} `] };
+  assert.equal(bacaMasterTindakLanjut([...lain, ...baris], t).baris.length, 64);
+});

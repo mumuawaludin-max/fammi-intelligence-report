@@ -11,11 +11,48 @@
 
 import { sumberDokumenCsv } from "../../src/pages/nir/lib/csv.js";
 import { kunciKelas } from "../../src/pages/nir/lib/kelas.js";
+import { gabungWaliKelas } from "../../src/pages/nir/lib/teks.js";
 
 const ATURAN_KELAS = { buang_teks: [], pemisah: "[\\s\\-]+", sinonim: {}, huruf_besar: true, token_pertama_wajib_jenjang: false };
 const KOLOM_TL = { indikator: "Kode Indikator", kategori: "Kategori", tahap: ["Tahap 1", "Tahap 2", "Tahap 3"] };
 
+const KOLOM_RUBRIK = "Kelompok Rubrik";
+
 const escRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/**
+ * Paket satu lembaga dengan beberapa sekolah (bentuk Ashfiya 2026-12-17: `sekolah` berupa larik,
+ * kelas dan siswa membawa `sekolah_id`, wali kelas berupa larik) dipecah menjadi satu paket per
+ * sekolah dalam bentuk lama (`sekolah` teks, `kepala_sekolah` di tingkat atas), supaya fungsi lain
+ * di berkas ini tidak berubah. Paket bentuk lama dikembalikan apa adanya sebagai satu-satunya isi.
+ * @returns {Array<{ id: string|null, paket: object }>}
+ */
+export function pecahPaketSekolah(paket) {
+  if (!Array.isArray(paket.sekolah)) return [{ id: null, paket }];
+  const kelasSekolah = (kelas) => (paket.kelas ?? []).find((k) => k.kelas === kelas)?.sekolah_id;
+  return paket.sekolah.map((s) => {
+    const rubrik = (paket.kelompok_rubrik ?? []).filter((r) => s.kelompok_rubrik?.includes(r.id));
+    for (const r of rubrik) {
+      const lain = r.kelas.filter((k) => kelasSekolah(k) !== s.id);
+      if (lain.length) throw new Error(`Rubrik ${r.id} memuat kelas sekolah lain: ${lain.join(", ")}.`);
+    }
+    return {
+      id: s.id,
+      paket: {
+        sekolah: s.nama,
+        kepala_sekolah: s.kepala_sekolah,
+        periode: paket.periode,
+        tempat: paket.tempat,
+        tanggal: paket.tanggal,
+        aturan: paket.aturan,
+        kelompok_rubrik: rubrik,
+        kelas: (paket.kelas ?? []).filter((k) => k.sekolah_id === s.id)
+          .map((k) => ({ ...k, wali_kelas: Array.isArray(k.wali_kelas) ? gabungWaliKelas(k.wali_kelas) : k.wali_kelas })),
+        siswa: (paket.siswa ?? []).filter((x) => x.sekolah_id === s.id),
+      },
+    };
+  });
+}
 
 /** Slug kode template: huruf kecil, angka, dan '-' (check constraint nir_template.kode). */
 export function slugKode(teks) {
@@ -51,7 +88,7 @@ export function periksaAturanPaket(paket, dasar) {
  * @param {{ paket: object, rubrik: object, dasar: object, kodeAkun: string, judulCsv: Record<string, string[]>, versi?: number }} m
  *   judulCsv = judul kolom CSV per kelas, untuk memetakan kolom karakter ("K1 Bilingual").
  */
-export function templateDariPaket({ paket, rubrik, dasar, kodeAkun, judulCsv, versi = 1 }) {
+export function templateDariPaket({ paket, rubrik, dasar, kodeAkun, judulCsv, versi = 1, tindakLanjut = null }) {
   const galatAturan = periksaAturanPaket(paket, dasar);
   if (galatAturan.length) throw new Error(`Aturan paket tidak sama dengan template dasar: ${galatAturan.join("; ")}.`);
   const t = structuredClone(dasar);
@@ -60,6 +97,10 @@ export function templateDariPaket({ paket, rubrik, dasar, kodeAkun, judulCsv, ve
   // Versi baru dipakai bila versi sebelumnya sudah tertanam dengan isi lain (--versi-template).
   t.versi = versi;
   t.nama = `Rapor Karakter ${paket.sekolah} (${rubrik.nama})`;
+  // Rubrik kebutuhan khusus berbagi kelas dengan rubrik reguler tetapi ditarik sebagai periode sendiri,
+  // jadi peringkat di dalamnya hanya antaranak ABK. Badge Terbaik dimatikan; bandingkanDenganPaket
+  // tetap memastikan paket juga tidak memberi Terbaik kepada siswanya.
+  if (rubrik.kebutuhan_khusus) t.aturan.badge = { ...t.aturan.badge, terbaik: "tidak_ada" };
   t.catatan = `Diturunkan dari paket data ${paket.sekolah} ${paket.periode}, kelompok rubrik ${rubrik.id}. Tanpa data siswa.`;
 
   t.instrumen = {
@@ -82,20 +123,27 @@ export function templateDariPaket({ paket, rubrik, dasar, kodeAkun, judulCsv, ve
   const kolomIndikator = {};
   for (const k of t.instrumen.karakter) for (const i of k.indikator) kolomIndikator[i.kode] = { id: null, judul: i.kode };
 
-  // Jenjang = kelas utuh, urut seperti paket, mencakup SEMUA kelas sekolah (lintas rubrik) supaya
-  // kenaikan kelas antarrubrik (TK A ke TK B) tetap terbaca urut di pencocokan identitas.
+  // Jenjang mencakup SEMUA kelas sekolah (lintas rubrik) supaya kenaikan kelas antarrubrik (TK A ke
+  // TK B) tetap terbaca urut di pencocokan identitas. Paket yang menyebut jenjang per kelas (Ashfiya:
+  // "Kelompok Imam Bukhari" = TK B) memakai peta kelas ke jenjang; paket lama memakai kelas utuh.
   const semuaKelas = (paket.kelas ?? []).map((k) => kunciKelasPaket(k.kelas));
+  const pakaiPeta = (paket.kelas ?? []).length > 0 && paket.kelas.every((k) => k.jenjang);
+  const peta = pakaiPeta ? Object.fromEntries(paket.kelas.map((k) => [kunciKelasPaket(k.kelas), kunciKelasPaket(k.jenjang)])) : null;
+  const urutanJenjang = pakaiPeta ? [...new Set(Object.values(peta))] : semuaKelas;
   t.sumber = {
     jalur: ["csv"],
     tabel_siswa: null,
     kolom: { nama: { id: null, judul: "Nama" }, kelas: { id: null, judul: "Kelas" }, jenjang: null, nilai_akhir: { id: null, judul: "GRAND PERSEN" }, karakter: kolomKarakter, indikator: kolomIndikator },
     format_nilai: "otomatis",
-    jenjang: { cara: "pola_kelas", pola: [`^(?<jenjang>${semuaKelas.map(escRegex).join("|")})$`], urutan: semuaKelas },
+    jenjang: pakaiPeta
+      ? { cara: "peta_kelas", peta, urutan: urutanJenjang }
+      : { cara: "pola_kelas", pola: [`^(?<jenjang>${semuaKelas.map(escRegex).join("|")})$`], urutan: semuaKelas },
     kelas: { ...ATURAN_KELAS },
     nama_siswa: { kunci: ["trim", "spasi_tunggal", "huruf_besar", "apostrof_lurus"], tampil: "title_case" },
     kelengkapan: { jalur: "cms" },
-    // Sheet pertama berkas Excel tindak lanjut; kolom sama dengan CSV tindak_lanjut/ paket.
-    tindak_lanjut: { jalur: "xlsx", sheet: "Tindak Lanjut", kolom: { ...KOLOM_TL, tahap: [...KOLOM_TL.tahap] }, cocok_indikator: "kode", awalan_tahap: null, awalan_wajib: false },
+    // Bawaan: sheet "Tindak Lanjut" berkolom sama dengan CSV tindak_lanjut/ paket. tindakLanjut diisi
+    // bila master ditarik dari spreadsheet tim konten (tab dan saringan Kelas milik rubrik ini).
+    tindak_lanjut: tindakLanjut ? structuredClone(tindakLanjut) : { jalur: "xlsx", sheet: "Tindak Lanjut", kolom: { ...KOLOM_TL, tahap: [...KOLOM_TL.tahap] }, cocok_indikator: "kode", awalan_tahap: null, awalan_wajib: false },
     tabel_setup: null,
   };
   return t;
@@ -106,16 +154,24 @@ export function kelengkapanDariPaket(paket, rubrik = null) {
   const kelas = (paket.kelas ?? []).filter((k) => !rubrik || rubrik.kelas.includes(k.kelas));
   return {
     periode: { label: paket.periode, tempat: paket.tempat, tanggal: paket.tanggal, kepala_sekolah: paket.kepala_sekolah },
-    kelas: kelas.map((k) => ({ kunci: kunciKelasPaket(k.kelas), label: k.kelas, wali_kelas: k.wali_kelas })),
+    kelas: kelas.map((k) => ({ kunci: kunciKelasPaket(k.kelas), label: k.kelas, wali_kelas: Array.isArray(k.wali_kelas) ? gabungWaliKelas(k.wali_kelas) : k.wali_kelas })),
   };
 }
 
-/** Sumber penarikan CSV untuk satu rubrik. csvPerKelas = { "TK A": "<isi CSV>" }. */
+/**
+ * Sumber penarikan CSV untuk satu rubrik. csvPerKelas = { "TK A": "<isi CSV>" }. Bila CSV punya
+ * kolom "Kelompok Rubrik" (satu kelas berisi dua rubrik, mis. reguler dan ABK), hanya baris rubrik
+ * ini yang dipakai.
+ */
 export function sumberDariPaket(paket, rubrik, csvPerKelas) {
   const dokumen = rubrik.kelas.map((kelas) => {
     const teks = csvPerKelas[kelas];
     if (typeof teks !== "string") throw new Error(`CSV kelas ${kelas} tidak ada (${berkasCsvKelas(kelas)}).`);
-    return sumberDokumenCsv(teks.replace(/^\uFEFF/, ""), berkasCsvKelas(kelas));
+    const d = sumberDokumenCsv(teks.replace(/^\uFEFF/, ""), berkasCsvKelas(kelas));
+    if (!d.kolom.some((k) => k.judul === KOLOM_RUBRIK)) return d;
+    const pakai = d.baris.map((b) => String(b[KOLOM_RUBRIK] ?? "").trim() === rubrik.id);
+    const saring = (xs) => (Array.isArray(xs) && xs.length === pakai.length ? xs.filter((_, i) => pakai[i]) : xs);
+    return { ...d, baris: saring(d.baris), nomor_baris: saring(d.nomor_baris), jumlah_sel: saring(d.jumlah_sel) };
   });
   return { jalur: "csv", dokumen, kelengkapan: kelengkapanDariPaket(paket, rubrik) };
 }
@@ -123,6 +179,37 @@ export function sumberDariPaket(paket, rubrik, csvPerKelas) {
 /** Kode dan label periode satu rubrik: "2026-11-kb-tka", "November 2026 KB dan TK A". */
 export function periodeRubrik(paket, rubrik, kodeBulan) {
   return { kode: `${kodeBulan}-${slugKode(rubrik.id).replace(/-/g, "")}`, label: `${paket.periode} ${rubrik.nama}`.slice(0, 60) };
+}
+
+/**
+ * Cari tab dan nilai Kelas di spreadsheet master tindak lanjut tim konten yang memuat SEMUA indikator
+ * template (teks persis, spasi dirapikan). Spreadsheet itu berisi satu tab per sekolah dan satu tab
+ * bisa memuat beberapa rubrik yang dibedakan kolom Kelas. Galat bila tidak ada atau lebih dari satu
+ * kandidat, supaya tindak lanjut tidak pernah diambil dari rubrik lain.
+ * @param {Array<{nama: string, baris: object[]}>} tab
+ * @param {object} template  template dengan instrumen terisi
+ * @param {object} cfg  konfigurasi sumber.tindak_lanjut berkolom judul (kolom.indikator, kolom kelas)
+ * @returns {{ sheet: string, kelas: string }}
+ */
+export function cocokkanTabRubrik(tab, template, cfg, kolomKelas = "Kelas") {
+  const rapi = (v) => String(v ?? "").replace(/\s+/g, " ").trim();
+  const wajib = template.instrumen.karakter.flatMap((k) => k.indikator.map((i) => rapi(i.teks)));
+  const kandidat = [];
+  for (const { nama, baris } of tab) {
+    const perKelas = new Map();
+    for (const b of baris) {
+      const kelas = rapi(b[kolomKelas]);
+      if (!kelas) continue;
+      if (!perKelas.has(kelas)) perKelas.set(kelas, new Set());
+      perKelas.get(kelas).add(rapi(b[cfg.kolom.indikator]));
+    }
+    for (const [kelas, teks] of perKelas) if (wajib.every((w) => teks.has(w))) kandidat.push({ sheet: nama, kelas });
+  }
+  if (kandidat.length !== 1) {
+    const sebut = kandidat.map((k) => `"${k.sheet}" Kelas "${k.kelas}"`).join(", ") || "tidak ada";
+    throw new Error(`Template ${template.kode}: tab tindak lanjut yang memuat ke-${wajib.length} indikatornya harus tepat satu, ditemukan: ${sebut}.`);
+  }
+  return kandidat[0];
 }
 
 /**

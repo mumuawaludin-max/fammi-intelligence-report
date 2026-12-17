@@ -50,6 +50,8 @@ test("batas atas mesin dikunci (analisis 2.9)", () => {
     ["batas_panjang_label_tingkat", (t) => { t.skala.tingkat[0].label = "A".repeat(BATAS.panjang_label_tingkat + 1); }],
     ["batas_panjang_keterangan_tingkat", (t) => { t.skala.tingkat[0].keterangan = "A".repeat(BATAS.panjang_keterangan_tingkat + 1); }],
     ["batas_jumlah_tahap", (t) => { t.tindak_lanjut.jumlah_tahap = BATAS.jumlah_tahap.maks + 1; }],
+    ["saring_tindak_lanjut_tidak_sah", (t) => { t.sumber.tindak_lanjut.saring = { kolom: "Kelas", nilai: [] }; }],
+    ["badge_terbaik_tidak_sah", (t) => { t.aturan.badge.terbaik = "dua_tertinggi"; }],
     ["kode_ganda", (t) => { t.instrumen.karakter[1].indikator[0].kode = "K1P1"; }],
   ];
   for (const [kode, ubah] of kasus) {

@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { PDFDict, PDFDocument, PDFName } from "pdf-lib";
 import { susunPdf, susunPdfKelas } from "./gambarPdf.js";
 import { FIXTURE, bacaJson, fontPaket, masukanEkstrem, masukanFixture } from "./__uji__/bantuPdf.js";
-import { BATAS } from "../lib/kontrak.js";
+import { PANJANG_INDIKATOR_AMAN } from "../lib/kontrak.js";
 
 const font = fontPaket();
 const lewati = font ? false : "paket @fontsource/google-sans-flex belum terpasang";
@@ -28,16 +28,17 @@ async function periksaPdf(pdf, pesan) {
   return doc;
 }
 
-// Batas panjang teks indikator aman untuk kalimat biasa: 6 dan 8 karakter, semua indikator
-// sepanjang batas, data ekstrem di slot lain. Bila batas dinaikkan dan uji ini gagal, turunkan lagi.
-for (const [jumlahKarakter, perKarakter] of [[6, 6], [8, 5]]) {
-  test(`PDF teks indikator sepanjang batas: ${jumlahKarakter} karakter x ${perKarakter} indikator muat`, { skip: lewati }, async () => {
+// Panjang teks indikator yang dijamin aman untuk kalimat biasa: 4 sampai 8 karakter, semua indikator
+// sepanjang PANJANG_INDIKATOR_AMAN, data ekstrem di slot lain. Bila angka itu dinaikkan dan uji ini
+// gagal, turunkan lagi. Teks di atasnya (sampai BATAS) hanya lolos lewat uji teks terpanjang per template.
+for (const [jumlahKarakter, perKarakter] of [[4, 4], [5, 7], [6, 6], [8, 5]]) {
+  test(`PDF teks indikator sepanjang batas aman: ${jumlahKarakter} karakter x ${perKarakter} indikator muat`, { skip: lewati }, async () => {
     const kalimat = "Mendengarkan pendapat orang lain sampai selesai sebelum menanggapi dengan bahasa yang santun dan jelas kepada teman sekelas. ";
     const t = bacaJson("template-telkom.json");
     delete t.sidik_formula;
     t.instrumen.karakter = Array.from({ length: jumlahKarakter }, (_, i) => ({
       kode: `K${i + 1}`, nama: "Independent", nama_sumber: "Independent",
-      indikator: Array.from({ length: perKarakter }, (_, j) => ({ kode: `K${i + 1}P${j + 1}`, teks: kalimat.repeat(3).slice(0, BATAS.panjang_teks_indikator).trim() })),
+      indikator: Array.from({ length: perKarakter }, (_, j) => ({ kode: `K${i + 1}P${j + 1}`, teks: kalimat.repeat(3).slice(0, PANJANG_INDIKATOR_AMAN).trim() })),
     }));
     const { pdf, luber } = await susunPdf(masukanEkstrem(t), { font, logoContoh: true });
     assert.deepEqual(luber, []);

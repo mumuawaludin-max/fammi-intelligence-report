@@ -13,7 +13,9 @@ import {
 const FORMAT_NILAI = ["otomatis", "persen_0_100", "kode_tingkat"];
 const CARA_NILAI_AKHIR = ["kolom", "sumber", "rata_karakter", "rata_indikator", "berbobot"];
 const CARA_NILAI_KARAKTER = ["kolom", "rata_indikator"];
-const CARA_JENJANG = ["dokumen", "pola_kelas", "kolom"];
+// peta_kelas: jenjang per kunci kelas ditulis langsung di template (sumber.jenjang.peta), untuk sekolah
+// yang nama kelasnya tidak memuat jenjang (mis. "Kelompok Imam Bukhari" = TK B).
+const CARA_JENJANG = ["dokumen", "pola_kelas", "kolom", "peta_kelas"];
 const WARNA = ["hijau", "merah", "ungu", "abu"];
 
 /** Salinan dalam yang aman untuk data JSON. */
@@ -274,6 +276,13 @@ export function validasiTemplate(template) {
     for (const p of jenjang.pola ?? []) periksaRegex(p, "jenjang_pola_tidak_sah", galat, true);
   }
   if (jenjang.cara === "kolom" && !t.sumber.kolom.jenjang) galat.push(isu("kolom_jenjang_kosong", "Cara jenjang kolom tanpa kolom jenjang."));
+  if (jenjang.cara === "peta_kelas") {
+    const isi = Object.entries(jenjang.peta ?? {});
+    if (!isi.length) galat.push(isu("jenjang_peta_kosong", "Peta kelas ke jenjang kosong."));
+    for (const [kelas, j] of isi) {
+      if (!String(j ?? "").trim() || String(j).length > 20) galat.push(isu("jenjang_peta_tidak_sah", `Jenjang kelas ${kelas} wajib 1 sampai 20 karakter.`, { kelas }));
+    }
+  }
   periksaRegex(t.sumber.kelas.pemisah ?? "[\\s\\-]+", "kelas_pemisah_tidak_sah", galat);
   if (!t.sumber.kolom.nama) galat.push(isu("kolom_peran_kosong", "Kolom nama belum dipetakan.", { kolom: "nama" }));
   if (!t.sumber.kolom.kelas) galat.push(isu("kolom_peran_kosong", "Kolom kelas belum dipetakan.", { kolom: "kelas" }));
@@ -332,6 +341,15 @@ export function validasiTemplate(template) {
     for (const x of tingkatTindakLanjut(t)) {
       if (!x.label_sumber) galat.push(isu("tingkat_tanpa_label_sumber", `Tingkat ${x.kode} tanpa label_sumber untuk sheet tindak lanjut.`, { kode: x.kode }));
     }
+    if (sumberTl.saring != null) {
+      const nilai = [sumberTl.saring.nilai].flat().filter((v) => String(v ?? "").trim());
+      if (!String(sumberTl.saring.kolom ?? "").trim() || !nilai.length) {
+        galat.push(isu("saring_tindak_lanjut_tidak_sah", "Saringan sheet tindak lanjut wajib menyebut kolom dan paling sedikit satu nilai."));
+      }
+    }
+  }
+  if (![undefined, "persen_tampil_tertinggi_kelas", "tidak_ada"].includes(t.aturan.badge?.terbaik)) {
+    galat.push(isu("badge_terbaik_tidak_sah", "aturan.badge.terbaik hanya persen_tampil_tertinggi_kelas atau tidak_ada."));
   }
 
   // Tampilan dan WhatsApp (C9)
