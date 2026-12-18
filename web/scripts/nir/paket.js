@@ -122,6 +122,13 @@ export function templateDariPaket({ paket, rubrik, dasar, kodeAkun, judulCsv, ve
   // jadi peringkat di dalamnya hanya antaranak ABK. Badge Terbaik dimatikan; bandingkanDenganPaket
   // tetap memastikan paket juga tidak memberi Terbaik kepada siswanya.
   if (rubrik.kebutuhan_khusus) t.aturan.badge = { ...t.aturan.badge, terbaik: "tidak_ada" };
+  // Paket boleh menyatakan indikator belum dinilai tidak ikut rata-rata (SMP Telkom Bandung,
+  // keputusan pemilik produk 2026-12-18); tanpa pernyataan itu aturan template dasar yang berlaku.
+  const belumDalamRata = paket.aturan?.belum_dinilai_dalam_rata;
+  if (belumDalamRata != null) {
+    if (!["nol", "abaikan"].includes(belumDalamRata)) throw new Error(`aturan.belum_dinilai_dalam_rata paket "${belumDalamRata}" tidak dikenal (nol atau abaikan).`);
+    t.aturan.belum_dinilai_dalam_rata = belumDalamRata;
+  }
   t.catatan = rubrik.tunggal
     ? `Diturunkan dari paket data ${paket.sekolah} ${paket.periode}, satu rubrik untuk semua kelas. Tanpa data siswa.`
     : `Diturunkan dari paket data ${paket.sekolah} ${paket.periode}, kelompok rubrik ${rubrik.id}. Tanpa data siswa.`;

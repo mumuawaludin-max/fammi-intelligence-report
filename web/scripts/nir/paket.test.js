@@ -111,6 +111,11 @@ test("paket: aturan berbeda dari template dasar ditolak, jumlah indikator dicek"
   assert.throws(() => templateDariPaket({ paket: lain, rubrik: rubrikA, dasar, kodeAkun: "contoh", judulCsv: judulCsv(CSV_A) }), /Aturan paket/);
   const salah = { ...rubrikA, karakter: [{ ...rubrikA.karakter[0], jumlah_indikator: 3 }, rubrikA.karakter[1]] };
   assert.throws(() => templateDariPaket({ paket, rubrik: salah, dasar, kodeAkun: "contoh", judulCsv: judulCsv(CSV_A) }), /3/);
+  // Aturan belum dinilai: bawaan dari template dasar, boleh dinyatakan paket, nilai lain ditolak.
+  const tpl = (aturan) => templateDariPaket({ paket: { ...paket, aturan: { ...paket.aturan, ...aturan } }, rubrik: rubrikA, dasar, kodeAkun: "contoh", judulCsv: judulCsv(CSV_A) });
+  assert.equal(tpl({}).aturan.belum_dinilai_dalam_rata, dasar.aturan.belum_dinilai_dalam_rata ?? "nol");
+  assert.equal(tpl({ belum_dinilai_dalam_rata: "abaikan" }).aturan.belum_dinilai_dalam_rata, "abaikan");
+  assert.throws(() => tpl({ belum_dinilai_dalam_rata: "rata" }), /tidak dikenal/);
 });
 
 test("paket: mesin menghitung angka yang sama dengan paket, selisih satu angka tertangkap", () => {
