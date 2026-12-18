@@ -643,10 +643,11 @@ export default function RaporIsi({ periode, pemilihPeriode = null, tren = null }
     () =>
       [
         { id: ID_BAGIAN.ringkasan, ikon: "fact_check", label: "Ringkasan" },
-        { id: ID_BAGIAN.tren, ikon: "trending_up", label: tren ? "Tren" : null },
         // Satuan dari template ("Karakter", "Dimensi", ...), bukan teks tetap.
         { id: ID_BAGIAN.karakter, ikon: "favorite", label: pecahLabelJumlah(l.x_dari_n_karakter, { x: "", n: "" }).sisa || "Karakter", jumlah: kartu.length },
         { id: ID_BAGIAN.pp, ikon: "flag", label: l.perlu_perhatian ?? l.perlu_perhatian_web, jumlah: daftarPP.length },
+        // Tren tepat di atas Arti Penilaian (pemilik produk 2026-12-18).
+        { id: ID_BAGIAN.tren, ikon: "trending_up", label: tren ? "Tren" : null },
         { id: ID_BAGIAN.arti, ikon: "info", label: tingkatArti(tt.skala).length ? l.arti_penilaian : null },
       ].filter((b) => b.label),
     [l, kartu.length, daftarPP.length, tt.skala, tren],
@@ -656,13 +657,13 @@ export default function RaporIsi({ periode, pemilihPeriode = null, tren = null }
     <>
       <NavBagian daftar={bagian} />
       <Ringkasan periode={periode} pemilihPeriode={pemilihPeriode} jumlahPerhatian={daftarPP.length} />
-      {tren && <TrenPerkembangan id={ID_BAGIAN.tren} seri={tren} />}
       <div className={css.duaKolom}>
         <BeritaBaik periode={periode} />
         <TopKarakter periode={periode} onBuka={bukaKarakter} />
       </div>
       <DaftarKarakter periode={periode} kartu={kartu} karBuka={karBuka} setKarBuka={setKarBuka} adaTahap={adaTahap} onLihat={lihat} tlPeta={tlPeta} praktikBuka={praktikBuka} onPraktik={(kode) => setPraktikBuka((s) => ganti(s, kode))} />
       <PerluPerhatian periode={periode} daftar={daftarPP} terbuka={tlBuka} onToggle={(kode) => setTlBuka((s) => ganti(s, kode))} />
+      {tren && <TrenPerkembangan id={ID_BAGIAN.tren} seri={tren} />}
       <ArtiPenilaian periode={periode} />
       <TandaTangan periode={periode} />
       <KeAtas />
