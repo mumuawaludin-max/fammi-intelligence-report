@@ -204,7 +204,10 @@ const peran = (s) => s.split(",").map((x) => x.trim().toLowerCase()).filter(Bool
 
 // ── Baca berkas ───────────────────────────────────────────────────────────────────────────
 const SEMUA_MIGRATION = readdirSync(DIR_MIGRATION).filter((n) => n.endsWith(".sql")).sort();
-const NAMA_NIR = SEMUA_MIGRATION.filter((n) => /^20261216\d{6}_nir_[a-z0-9_]+\.sql$/.test(n));
+// Uji struktur membaca migration dasar (20261216) ditambah migration yang mendefinisikan ulang
+// fungsi publik, supaya versi terbaru nir_rapor_publik tetap melewati semua pemeriksaan keamanan.
+const MIGRATION_ULANG_PUBLIK = ["20261218100000_nir_tren_perkembangan.sql"];
+const NAMA_NIR = SEMUA_MIGRATION.filter((n) => /^20261216\d{6}_nir_[a-z0-9_]+\.sql$/.test(n) || MIGRATION_ULANG_PUBLIK.includes(n));
 
 const berkasNir = NAMA_NIR.map((nama) => {
   const mentah = readFileSync(join(DIR_MIGRATION, nama), "utf8");

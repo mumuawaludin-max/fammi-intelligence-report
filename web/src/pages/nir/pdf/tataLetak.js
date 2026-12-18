@@ -13,7 +13,7 @@
 
 import { RASIO_TTD } from "../bersama/ttd.js";
 import { formatPersen, isiLabel, kalimatBeritaBaik } from "../lib/tampil.js";
-import { heksKategori, heksNir, tokenKategori } from "../bersama/warna.js";
+import { heksKategori, heksNir, tokenKategori, warnaOrangTua } from "../bersama/warna.js";
 import { karakterBelumDinilai } from "../rapor/raporAlat.js";
 import { daftarWaliKelas } from "../lib/teks.js";
 
@@ -625,10 +625,13 @@ function susunDengan(isi, ukur, opsi, rapat) {
   let yt = y + 2 * GARIS + tKepalaTop + 3;
   if (!t.daftar.length) tulisBlok(hTopKosong, xTop + 4.5, yt, H("tinta-2"));
   for (const b of butirTop) {
-    const warna = heksKategori(b.k.warna).isi;
+    const hk = heksKategori(warnaOrangTua(b.k.warna));
+    const warna = hk.isi;
+    // Oranye di atas putih terlalu pucat untuk angka (2,6:1); angka memakai oranye tua.
+    const warnaAngka = warnaOrangTua(b.k.warna) === "oranye" ? hk.teks : warna;
     tulisBlok(b.hNamaK, xTop + 4.5, yt, H("ungu"));
     // Belum dinilai: teks abu seperti rapor web (isi abu kategori terlalu pucat untuk teks).
-    tulisBlok(b.hAngka, xTop + 4.5 + lebarTop - b.wAngka, yt, b.k.warna === "abu" ? H("abu-teks") : warna);
+    tulisBlok(b.hAngka, xTop + 4.5 + lebarTop - b.wAngka, yt, b.k.warna === "abu" ? H("abu-teks") : warnaAngka);
     const y2 = yt + b.t1 + 1;
     tulisBlok(b.hKet, xTop + 4.5, y2 + (b.t2 - tinggiBlok(b.hKet)) / 2, H("tinta-2"));
     gambar.push(...batang(xTop + 4.5 + lebarTop - LEBAR_BATANG_MINI, y2 + (b.t2 - TINGGI_BATANG_MINI) / 2, LEBAR_BATANG_MINI, TINGGI_BATANG_MINI, b.k.persen, warna));
@@ -648,7 +651,7 @@ function susunDengan(isi, ukur, opsi, rapat) {
   const lebarLabelMaks = (lebarDalam - 3) / 2;
   const JARAK_TEKS_PP = Math.min(2.6, rapat.pp * 0.8);
   const butirPp = pp.daftar.map((d, n) => {
-    const peran = tokenKategori(d.warna);
+    const peran = tokenKategori(warnaOrangTua(d.warna));
     const lebarTeksLabel = lebarLabelMaks - 2 * PAD_LABEL - IKON_LABEL - 1.6;
     const hKar = pas(d.karakter, "pp_karakter", lebarTeksLabel, `perlu_perhatian.${n}`);
     const hKat = pas(d.kategori, "pp_kategori", lebarTeksLabel, `perlu_perhatian.${n}`);
@@ -664,7 +667,7 @@ function susunDengan(isi, ukur, opsi, rapat) {
     : 3 + tinggiBlok(hPpKosong);
   const tPp = GARIS + 4.5 + KOTAK_IKON + tDaftarPp + 4.5 + GARIS;
   gambar.push(kotak(X0, y, LEBAR_ISI, tPp, { isi: H("putih"), garis: H("abu"), r: RADIUS_KARTU }));
-  judulKartu(X0 + 4.5, y + GARIS + 4.5, lebarDalam, "thumb_down", H("merah-muda"), H("merah"), pp.judul, "label.perlu_perhatian_pdf");
+  judulKartu(X0 + 4.5, y + GARIS + 4.5, lebarDalam, "eco", H("oranye-muda"), H("oranye-tua"), pp.judul, "label.perlu_perhatian_pdf");
   let yp = y + GARIS + 4.5 + KOTAK_IKON;
   if (!pp.daftar.length) tulisBlok(hPpKosong, X0 + 4.5, yp + 3, H("tinta-2"));
   else yp += 4;
@@ -684,7 +687,7 @@ function susunDengan(isi, ukur, opsi, rapat) {
     }
     const x1 = X0 + 4.5;
     labelPdf(x1, yp, b.wKar, b.hKar, "favorite", H("abu-lembut"), H("abu-teks"), H("tinta"));
-    labelPdf(x1 + b.wKar + 3, yp, b.wKat, b.hKat, "flag", H(b.peran.latar), H(b.peran.isi === "abu" ? "abu-teks" : b.peran.isi), H(b.peran.isi === "abu" ? "tinta-2" : b.peran.isi));
+    labelPdf(x1 + b.wKar + 3, yp, b.wKat, b.hKat, "flag", H(b.peran.latar), H(b.peran.isi === "abu" ? "abu-teks" : b.peran.isi), H(b.peran.isi === "abu" ? "tinta-2" : b.peran.isi === "oranye" ? b.peran.teks : b.peran.isi));
     tulisBlok(b.hTeks, x1, yp + tLabel + JARAK_TEKS_PP, H("tinta"), { lh: LH_PP });
     yp += b.tinggi;
   });

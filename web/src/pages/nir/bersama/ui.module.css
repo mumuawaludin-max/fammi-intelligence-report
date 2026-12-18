@@ -23,6 +23,7 @@
 .ikonKotak[data-nada="lembut"] { background: var(--nir-ungu-muda); color: var(--nir-ungu); }
 .ikonKotak[data-nada="abu"] { background: var(--nir-abu-lembut); color: var(--nir-tinta); }
 .ikonKotak[data-nada="merah"] { background: var(--nir-merah-muda); color: var(--nir-merah); }
+.ikonKotak[data-nada="oranye"] { background: var(--nir-oranye-muda); color: var(--nir-oranye-tua); }
 .ikonKotak[data-nada="hijau"] { background: var(--nir-hijau-muda); color: var(--nir-hijau); }
 
 .bar {

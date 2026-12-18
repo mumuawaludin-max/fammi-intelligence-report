@@ -123,7 +123,18 @@ export function siapkanSeed({ template, sumber, master, galatKelengkapan = [], s
 
 // Blok PL/pgSQL yang dipakai berkas 02 sampai 04: temukan sekolah lewat kode akun, Admin Fammi
 // lewat pembuat template (atau satu-satunya Admin Fammi), lalu pasang klaim JWT-nya.
-function blokPelaku(kodeAkun, template) {
+// riwayat: { tanggalAcuan } untuk bulan lalu yang ditanam sesudah sekolah punya periode terbit (tren
+// perkembangan, 2026-12-18). Penjaga "belum ada periode terbit" diganti: wajib ada periode terbit
+// template yang sama yang LEBIH BARU, sehingga bulan riwayat tidak pernah menjadi periode terbaru.
+function blokPelaku(kodeAkun, template, riwayat = null) {
+  const penjagaTerbit = riwayat
+    ? `  if not exists (select 1 from public.nir_periode p where p.school_id = v_school and p.status = 'terbit'
+                 and p.template_kode = ${teksSql(template.kode)} and p.tanggal_acuan > ${teksSql(riwayat.tanggalAcuan)}::date) then
+    raise exception 'Mode riwayat hanya untuk bulan sebelum periode terbit terbaru template %. Untuk bulan baru, pakai seed biasa atau CMS.', ${teksSql(template.kode)};
+  end if;`
+    : `  if exists (select 1 from public.nir_periode p where p.school_id = v_school and p.status = 'terbit') then
+    raise exception 'Sekolah ini sudah punya periode terbit. Periode berikutnya lewat CMS (pencocokan identitas murid).';
+  end if;`;
   return `  select s.school_id into v_school from public.nir_sekolah s where s.kode_akun = ${teksSql(kodeAkun)};
   if v_school is null then
     raise exception 'Pengaturan sekolah dengan kode akun % belum ada. Jalankan 01-setup.sql dulu.', ${teksSql(kodeAkun)};
@@ -141,9 +152,7 @@ function blokPelaku(kodeAkun, template) {
   if not public.nir_boleh_kelola() then
     raise exception 'Akun Admin Fammi tidak terbaca lewat auth.uid().';
   end if;
-  if exists (select 1 from public.nir_periode p where p.school_id = v_school and p.status = 'terbit') then
-    raise exception 'Sekolah ini sudah punya periode terbit. Periode berikutnya lewat CMS (pencocokan identitas murid).';
-  end if;`;
+${penjagaTerbit}`;
 }
 
 function blokPeriodeDraf(kode) {
@@ -172,11 +181,14 @@ function kepala(judul, langkah, tanggal, sekolah = "SMA Telkom Bandung") {
  *   kelasBawaan?: Array<{kunci: string, label: string, wali_kelas: string}>, aturTemplateBawaan?: boolean }} o
  * @returns {Array<{ nama: string, isi: string }>}
  */
-export function susunSeed(bahan, { sekolahNama, kodeAkun = KODE_AKUN_BAWAAN, kode = KODE_PERIODE, tanggal = new Date().toISOString().slice(0, 10), batasBerkas = BATAS_BERKAS, kelasBawaan: kelasBawaanLain = null, aturTemplateBawaan = true }) {
+export function susunSeed(bahan, { sekolahNama, kodeAkun = KODE_AKUN_BAWAAN, kode = KODE_PERIODE, tanggal = new Date().toISOString().slice(0, 10), batasBerkas = BATAS_BERKAS, kelasBawaan: kelasBawaanLain = null, aturTemplateBawaan = true, riwayat = false }) {
   if (!/^[a-z0-9]{2,12}$/.test(kodeAkun)) throw new Error("Kode akun wali kelas wajib 2 sampai 12 huruf kecil atau angka.");
   if (!/^[0-9]{4}-[0-9]{2}(-[a-z0-9]+)?$/.test(kode)) throw new Error("Kode periode wajib TTTT-BB, boleh berakhiran -abc.");
   const { template, kelengkapan, tulis, master, dataset } = bahan;
   const tanggalAcuan = `${kode.slice(0, 7)}-01`;
+  // Mode riwayat: tanpa 01-setup (template, sekolah, dan master sudah ada dari periode terbit), dan
+  // semua siswa wajib sudah tercatat sebagai murid supaya tautan orang tua tetap satu.
+  const pelaku = riwayat ? { tanggalAcuan } : null;
   const p = dataset.periode;
   const kelasBawaan = (kelasBawaanLain ?? kelengkapan.kelas).map((k) => ({ kunci: k.kunci, label: k.label, wali_kelas: k.wali_kelas }));
   const kepalaSeed = (judul, langkah) => kepala(judul, langkah, tanggal, sekolahNama);
@@ -187,7 +199,7 @@ export function susunSeed(bahan, { sekolahNama, kodeAkun = KODE_AKUN_BAWAAN, kod
   };
   const berkas = [];
 
-  berkas.push({ nama: "01-setup.sql", isi: `${kepalaSeed("modul, template, pengaturan sekolah, master tindak lanjut", "Aman dijalankan ulang. Isi p_admin_username atau p_school_id hanya bila pesan galat memintanya.")}
+  if (!riwayat) berkas.push({ nama: "01-setup.sql", isi: `${kepalaSeed("modul, template, pengaturan sekolah, master tindak lanjut", "Aman dijalankan ulang. Isi p_admin_username atau p_school_id hanya bila pesan galat memintanya.")}
 do $seed$
 declare
   p_admin_username text := '';
@@ -328,8 +340,12 @@ declare
   v_murid   jsonb := ${json(muridBaru)};
   i         int;
 begin
-${blokPelaku(kodeAkun, template)}
-  if (select sc.logo_url from public.schools sc where sc.id = v_school) is null then
+${blokPelaku(kodeAkun, template, pelaku)}
+${riwayat ? `  if (select t.isi from public.nir_template t where t.kode = ${teksSql(template.kode)} and t.versi = ${Number(template.versi)} and t.status = 'aktif')
+     is distinct from ${json(template)} then
+    raise exception 'Template % versi % di database tidak sama dengan template seed riwayat ini (atau tidak aktif). Buat ulang seed dengan argumen yang sama dengan seed periode terbitnya.', ${teksSql(template.kode)}, ${Number(template.versi)};
+  end if;
+` : ""}  if (select sc.logo_url from public.schools sc where sc.id = v_school) is null then
     raise exception 'Logo sekolah belum ada. Unggah di Admin CMS > Rapor Karakter (NIR) > Sekolah, lalu jalankan berkas ini lagi.';
   end if;
 
@@ -353,7 +369,10 @@ ${blokPelaku(kodeAkun, template)}
   select coalesce(jsonb_agg(e.m order by e.o), '[]'::jsonb) into v_murid
   from jsonb_array_elements(v_murid) with ordinality as e(m, o)
   where not exists (select 1 from public.nir_murid m where m.school_id = v_school and m.kunci_nama = e.m ->> 'kunci_nama');
-
+${riwayat ? `  if jsonb_array_length(v_murid) > 0 then
+    raise exception 'Mode riwayat: % siswa belum tercatat sebagai murid sekolah ini. Riwayat hanya untuk siswa yang sudah punya rapor terbit.', jsonb_array_length(v_murid);
+  end if;
+` : ""}
   i := 0;
   while i < jsonb_array_length(v_murid) loop
     perform public.nir_simpan_draf_batch(v_muat, 'murid_baru',
@@ -399,7 +418,7 @@ declare
   v_baris   jsonb;
   i         int;
 begin
-${blokPelaku(kodeAkun, template)}
+${blokPelaku(kodeAkun, template, pelaku)}
 ${blokPeriodeDraf(kode)}
   -- murid_id: murid yang ditulis 02-draf-mulai.sql seed ini dipakai lewat id-nya sendiri. Bila
   -- belum ada (seed ulang, 7e), murid lama dengan kunci_nama sama dipakai ulang, tetapi hanya bila
@@ -456,7 +475,7 @@ declare
   v_periode uuid;
   v_muat    uuid;
 begin
-${blokPelaku(kodeAkun, template)}
+${blokPelaku(kodeAkun, template, pelaku)}
 ${blokPeriodeDraf(kode)}
   perform public.nir_tutup_draf(v_periode, v_muat, ${tulis.kelas.length}, ${tulis.siswa_periode.length});
 end $seed$;

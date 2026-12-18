@@ -194,3 +194,52 @@ export function inisialNama(nama) {
   const kata = String(nama ?? "").split(/[\s,]+/).map((k) => k.replace(/[^\p{L}]/gu, "")).filter(Boolean);
   return kata.slice(0, 2).map((k) => k[0].toUpperCase()).join("");
 }
+
+const NAMA_BULAN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+const BULAN_PENDEK = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+
+/** "2026-08-01" -> "Agustus 2026" (atau "Agu" bila pendek). Tanggal tak terbaca -> "". */
+export function namaBulan(tanggal, pendek = false) {
+  const m = /^(\d{4})-(\d{2})/.exec(String(tanggal ?? ""));
+  const i = m ? Number(m[2]) - 1 : -1;
+  if (i < 0 || i > 11) return "";
+  return pendek ? BULAN_PENDEK[i] : `${NAMA_BULAN[i]} ${m[1]}`;
+}
+
+/**
+ * Tren perkembangan menyala untuk sekolah ini (sakelar CMS, dikirim nir_rapor_publik) dan ada
+ * paling sedikit dua bulan untuk dibandingkan.
+ */
+export function trenAktif(rapor) {
+  return !!rapor?.tren && seriTren(rapor?.periode).length >= 2;
+}
+
+/**
+ * Titik tren dari periode terbit murid, urut dari bulan terlama ke terbaru. Hanya periode dengan
+ * template yang sama dengan periode terbaru, supaya angka dari rubrik berbeda tidak disambung jadi
+ * satu garis. Angka dibaca apa adanya dari data tiap periode; tidak ada yang dihitung ulang.
+ * @returns {Array<{ id: string, bulan: string, pendek: string, persen: number|null, karakter: Map<string, object>, periode: object }>}
+ */
+export function seriTren(daftar) {
+  const terbaru = daftar?.[0];
+  if (!terbaru) return [];
+  const kode = terbaru.template?.kode ?? null;
+  return [...daftar]
+    .filter((p) => (p.template?.kode ?? null) === kode)
+    .reverse()
+    .map((p) => ({
+      id: p.id,
+      bulan: namaBulan(p.tanggal_acuan) || p.label || "",
+      pendek: namaBulan(p.tanggal_acuan, true) || p.label || "",
+      persen: typeof p.siswa?.nilai_akhir_persen === "number" ? p.siswa.nilai_akhir_persen : null,
+      karakter: new Map((p.siswa?.karakter ?? []).map((k) => [k.kode, k])),
+      periode: p,
+    }));
+}
+
+/** Nilai satu titik untuk seri terpilih: "akhir" = pencapaian keseluruhan, selain itu kode karakter. */
+export function nilaiSeri(titik, seri) {
+  if (seri === "akhir") return titik.persen;
+  const k = titik.karakter.get(seri);
+  return k && !karakterBelumDinilai(k) && typeof k.persen === "number" ? k.persen : null;
+}

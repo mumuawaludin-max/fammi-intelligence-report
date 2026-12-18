@@ -71,6 +71,13 @@ Membuat akunnya: Admin CMS > Rapor Karakter > Akun & Tautan > kartu "Akun kepala
 
 Spreadsheet wajib dibagikan "Siapa saja yang memiliki link" sebagai Pelihat; berkas Excel (.xlsx) di Drive tidak perlu diubah jadi Google Sheet. Isinya hanya teks tindak lanjut, tanpa data siswa. Periksa sesudah deploy: tab Tindak Lanjut, tempel link, tekan Tarik dari Google Sheet. Hasil yang diharapkan: pemberitahuan "Google Sheet, sheet <nama>: N baris, ..." dan "Terakhir ditarik" terisi. Bila muncul "Edge Function nir-sheet-tindak-lanjut belum dipasang", langkah 2 belum dikerjakan.
 
+**Tren perkembangan dan warna oranye (2026-12-18).** Migration `supabase/migrations/20261218100000_nir_tren_perkembangan.sql`, jalankan sesudah berkas `20261217140000`. **Wajib dijalankan SEBELUM kode branch ini di-merge dan di-deploy**: layar Sekolah di CMS langsung membaca kolom `nir_sekolah.tren_perkembangan`, dan tanpa kolom itu layar Rapor Karakter (NIR) gagal memuat. Isinya:
+
+- Kolom `nir_sekolah.tren_perkembangan` (boolean, bawaan `false`) plus hak insert/update kolom itu untuk `authenticated` (RLS `nir_sekolah` tetap hanya Admin Fammi).
+- `nir_rapor_publik` diganti: mengembalikan `tren` di tingkat atas, dan bila sakelar sekolah menyala, `tindak_lanjut` dikosongkan untuk semua periode kecuali periode terbit terbaru murid itu. Pembatas laju, galat seragam, dan `search_path` kosong tidak berubah.
+
+Periksa: `select column_name from information_schema.columns where table_name = 'nir_sekolah' and column_name = 'tren_perkembangan';` mengembalikan satu baris. Sesudah itu buka satu tautan rapor yang sudah terbit: harus tetap tampil seperti sebelumnya selama sakelar mati. Warna oranye pengganti merah dan ikon daun pengganti jempol bawah di rapor orang tua tidak butuh migration; berlaku begitu kode ter-deploy.
+
 Ketiganya aman diulang: setiap objek memakai `if not exists`, `create or replace`, atau `drop ... if exists` sebelum dibuat, dan kunci HMAC tidak ditimpa bila sudah ada. Bila sesi berhenti sesudah berkas 1, tabel tertutup untuk semua peran API sampai berkas 2 dan 3 dijalankan. Data modul lain tidak tersentuh; satu-satunya perubahan di luar tabel `nir_*` adalah nilai `'nir'` di check constraint `school_modules_modul_check`, yang dipasang ulang dari daftar modul yang sudah ada.
 
 ## 2. V1: hak akses database sesudah migration
@@ -586,6 +593,24 @@ Dipakai saat tim konten mengirim paket pengganti untuk periode yang sudah ditana
 5. Cocokkan baris "Angka acuan" di `04`, pratinjau siswa yang berubah, lalu Terbitkan. PDF siswa yang angkanya berubah wajib dibuat dan dibagikan ulang oleh wali kelas; tautan web langsung menampilkan angka baru.
 
 Diuji pada PGlite dengan paket GISPI: seed lama lalu seed pengganti `--versi-template 2`, dan seed pengganti dua putaran pada basis kosong. Jumlah murid tetap 46, token tidak berubah, siswa periode tetap 46, kedua periode Draf lengkap memakai template versi 2.
+
+## 7f. Riwayat bulan lalu untuk tren perkembangan (2026-12-18)
+
+Dipakai bila sekolah menilai tiap bulan dan ingin rapor orang tua menampilkan grafik bulan ke bulan, sedangkan baru periode terbaru yang sudah terbit (kasus pertama: KB dan TK Ashfiya, November terbit, Agustus sampai Oktober menyusul). Prasyarat: migration `20261218100000` sudah jalan.
+
+1. Susun satu folder paket per bulan lalu di `nir-data-lokal/`, bentuknya sama persis dengan paket periode terbit (`laporan_karakter.json`, `csv/` dengan judul kolom sama, `tindak_lanjut/`). Nilai siswa dari sumber bulan itu, aturan hitungnya sama dengan pengolah paket sekolah tersebut. Untuk Ashfiya: `node nir-data-lokal/ashfiya-tren/skrip/susun_riwayat.mjs` dari folder `web/` membaca tab "Pengisian Guru KB TK Ashfiya" (diunduh ke `nir-data-lokal/ashfiya-tren/sumber/pengisian.csv`) dan menulis `paket-2026-08`, `-09`, `-10`.
+2. Buat seed per bulan dengan argumen yang SAMA dengan seed periode terbitnya, ditambah `--riwayat`:
+
+   ```
+   npm run nir:seed-paket -- --paket nir-data-lokal/ashfiya-paket --kode-akun KB=kbashfiya,TK=tkashfiya --sheet-tindak-lanjut "<link yang sama>" --riwayat nir-data-lokal/ashfiya-tren/paket-2026-08
+   ```
+
+   `--paket` hanya sumber template (harus identik dengan template di database), nilai siswa dari folder `--riwayat`. Kode periode dari label bulan paket riwayat (`2026-08-kb`, `-tka`, `-tkb`, `-tkbabk`). Skrip berhenti bila satu angka siswa berbeda dari paket riwayat. Berkas ditulis ke `<folder riwayat>/seed/`.
+3. Jalankan `02` sampai `04` tiap subfolder (tidak ada `01-setup`). SQL menolak jalan bila template di database berbeda atau tidak aktif, bila tidak ada periode terbit template yang sama yang LEBIH BARU, atau bila ada siswa yang belum tercatat sebagai murid. Murid dipakai ulang lewat nama, jadi tautan dan QR tidak berubah. Periode terbit yang ada tidak disentuh.
+4. Terbitkan tiap periode riwayat di CMS. Akun wali kelas sudah ada; terbit hanya mengikat kelas ke akunnya.
+5. CMS > Rapor Karakter (NIR) > Sekolah > kartu "Tren perkembangan" > Tampilkan tren, untuk tiap sekolah (KB dan TK terpisah).
+
+Hasil di rapor orang tua: rapor selalu membuka bulan terakhir tanpa pemilih periode, ada bagian Tren dengan grafik garis bulan ke bulan (Pencapaian atau satu karakter, dipilih lewat chip), dan rincian bulan terbuka saat titik atau nama bulan diketuk. Rencana tindak lanjut hanya ada untuk bulan terakhir; fungsi publik tidak mengirim tindak lanjut bulan lain. Grafik hanya membaca periode bertemplate sama dengan periode terbaru dan butuh paling sedikit dua bulan. PDF tidak memuat grafik tren. Dashboard wali kelas tidak berubah: tiap bulan tetap periode sendiri dengan PDF sendiri.
 
 ## 8. Lembar catatan
 

@@ -118,6 +118,27 @@ test("rapor publik: periode terbaru dulu, tindak lanjut hanya dari master disetu
   assert.deepEqual(r.data.periode[1].tindak_lanjut, {});
 });
 
+test("tren perkembangan: sakelar sekolah, tindak lanjut hanya untuk periode terbaru", async () => {
+  const { klien, hasil, dataset, template, kelengkapan } = await siap();
+  const s = dataset.siswa.find((x) => x.tindak_lanjut.length > 0);
+  const token = hasil.murid[s.kunci_sumber].token;
+  const h2 = await semaiTiruan(klien, { school_id: SEKOLAH, template, dataset, kelengkapan: { ...kelengkapan, periode: { ...kelengkapan.periode, label: "Desember 2026" } }, kode: "2026-12", tanggal_acuan: "2026-12-31" });
+  assert.ok(h2.periode_id);
+  klien.tiruan.sebagai(null);
+  const mati = (await klien.rpc("nir_rapor_publik", { p_token: token })).data;
+  assert.equal(mati.tren, false);
+  assert.ok(Object.keys(mati.periode[1].tindak_lanjut).length > 0, "tanpa tren, periode lama tetap membawa tindak lanjut");
+
+  klien.tiruan.sebagai(ADMIN_TIRUAN);
+  assert.equal((await klien.from("nir_sekolah").update({ tren_perkembangan: true }).eq("school_id", SEKOLAH)).error, null);
+  klien.tiruan.sebagai(null);
+  const nyala = (await klien.rpc("nir_rapor_publik", { p_token: token })).data;
+  assert.equal(nyala.tren, true);
+  assert.deepEqual(nyala.periode.map((p) => p.kode), ["2026-12", "2026-11"]);
+  assert.ok(Object.keys(nyala.periode[0].tindak_lanjut).length > 0);
+  assert.deepEqual(nyala.periode[1].tindak_lanjut, {});
+});
+
 test("variasi A: terbit, rapor publik sama dengan pratinjau, jumlah tahap dari template", async () => {
   const { klien, hasil, dataset, master, kelengkapan, template } = await siap("variasi-a");
   assert.equal(klien.tiruan.baca("nir_periode")[0].status, "terbit");

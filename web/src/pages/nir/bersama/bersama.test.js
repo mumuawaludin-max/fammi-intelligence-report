@@ -64,7 +64,7 @@ test("ikon Material: data path sah, beku, dan sama dengan SVG bundle bila ada", 
 
   if (!fs.existsSync(DIR_IKON_BUNDLE)) return;
   const svg = fs.readdirSync(DIR_IKON_BUNDLE).filter((f) => f.endsWith(".svg")).map((f) => f.slice(0, -4)).sort();
-  // Semua ikon bundle wajib ada; tambahan sesudah bundle (thumb_down) boleh.
+  // Semua ikon bundle wajib ada; tambahan sesudah bundle (mis. eco) boleh.
   for (const n of svg) assert.ok(NAMA_IKON.includes(n), n);
   for (const n of svg) {
     const teks = fs.readFileSync(path.join(DIR_IKON_BUNDLE, `${n}.svg`), "utf8");

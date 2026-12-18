@@ -19,7 +19,7 @@ export function Kartu({ as: Tag = "div", className, children, ...lain }) {
   );
 }
 
-/** Ikon di kotak berwarna. nada: ungu | lembut | abu | merah | hijau. */
+/** Ikon di kotak berwarna. nada: ungu | lembut | abu | merah | oranye | hijau. */
 export function IkonKotak({ nama, nada = "lembut", ukuran = 20, className }) {
   return (
     <span className={kelas(css.ikonKotak, className)} data-nada={nada}>

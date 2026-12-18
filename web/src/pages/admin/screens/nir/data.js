@@ -3,7 +3,7 @@
 
 export const KOLOM = Object.freeze({
   nir_template: "id, kode, versi, nama, status, isi, catatan, dibuat_pada, diperbarui_pada, diaktifkan_pada",
-  nir_sekolah: "school_id, template_kode, template_versi, kode_akun, identitas, kelengkapan_bawaan, wali_kelas",
+  nir_sekolah: "school_id, template_kode, template_versi, kode_akun, identitas, kelengkapan_bawaan, wali_kelas, tren_perkembangan",
   nir_periode: "id, school_id, kode, label, tanggal_acuan, status, template_kode, template_versi, identitas, tempat, tanggal, kepala_sekolah, muat_id, draf_lengkap, jumlah_siswa, jumlah_kelas, terbit_pada, dibuat_pada, diperbarui_pada",
   nir_kelas: "id, periode_id, school_id, kelas_kunci, jenjang, label, urutan, wali_kelas_nama, walas_kunci, walas_profile_id, ringkasan",
   nir_murid: "id, school_id, kunci_nama, nama, token, token_dibuat_pada, aktif, nonaktif_alasan, nonaktif_pada, dibuat_pada",

@@ -66,6 +66,18 @@ Contoh: PAUD dengan rubrik KB dan TK A di satu dokumen Superhuman, dan rubrik TK
 5. "Simpan sebagai bawaan sekolah" di langkah Kelengkapan menyimpan semua kelas di tabel, termasuk kelas rubrik lain yang tertulis "tanpa siswa, diabaikan", jadi wali kelas rubrik lain tidak terhapus.
 6. Wali kelas yang memegang kelas di kedua rubrik memakai satu akun. Dashboard-nya menampilkan kedua periode; wali kelas lain hanya melihat periode yang memuat kelasnya. Orang tua hanya melihat periode yang memuat anaknya.
 
+## 3b. Tren perkembangan bulan ke bulan
+
+Untuk sekolah yang gurunya menilai tiap bulan (mis. KB dan TK Ashfiya). Sakelarnya per sekolah: tab Sekolah, kartu "Tren perkembangan", tombol Tampilkan tren atau Sembunyikan tren. Perubahan langsung tersimpan dan langsung berlaku di semua tautan orang tua sekolah itu.
+
+Saat menyala, rapor web orang tua:
+
+- selalu membuka bulan terakhir, tanpa pemilih periode;
+- memuat bagian Tren: grafik garis bulan ke bulan untuk Pencapaian atau satu karakter (dipilih lewat chip). Mengetuk titik atau nama bulan membuka rincian bulan itu (nilai akhir dan persen tiap karakter);
+- menampilkan rencana tindak lanjut hanya untuk bulan terakhir. Fungsi publik tidak mengirim tindak lanjut bulan lain sama sekali.
+
+Grafik hanya muncul bila anak punya paling sedikit dua periode terbit bertemplate sama dengan periode terbarunya; bulan yang belum ditarik tidak tampil sebagai titik. Untuk sekolah berrubrik lebih dari satu (3a), tiap anak hanya melihat bulan-bulan rubriknya sendiri. PDF dan dashboard wali kelas tidak berubah. Bulan lalu yang belum pernah ditarik bisa diisi lewat runbook 7f.
+
 ## 4. Membuat template baru
 
 ### 4.1 Kapan template baru dibutuhkan
