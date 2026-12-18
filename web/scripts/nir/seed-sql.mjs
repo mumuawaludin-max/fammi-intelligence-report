@@ -405,9 +405,13 @@ ${blokPeriodeDraf(kode)}
   -- belum ada (seed ulang, 7e), murid lama dengan kunci_nama sama dipakai ulang, tetapi hanya bila
   -- nama itu tunggal di sekolah: siswa bernama kembar di dua kelas tidak boleh berbagi satu murid
   -- dan satu tautan, jadi seed ulang berhenti dan nama kembar dicocokkan lewat Tarik ulang di CMS.
+  -- Pengecualiannya seed ulang periode yang SAMA: baris siswa lama dengan kunci_sumber sama (kunci
+  -- sumber memuat kelas) menunjuk muridnya, jadi kembaran di dua kelas tetap memakai tautan masing-masing.
   select jsonb_agg(e.s || jsonb_build_object('murid_id', coalesce(
            (select m.id::text from public.nir_murid m
             where m.school_id = v_school and m.id::text = e.s ->> 'murid_id'),
+           (select x.murid_id::text from public.nir_siswa_periode x
+            where x.periode_id = v_periode and x.kunci_sumber = e.s ->> 'kunci_sumber'),
            (select min(m.id::text) from public.nir_murid m
             where m.school_id = v_school and m.kunci_nama = v_kunci ->> (e.s ->> 'murid_id')
             having count(*) = 1),
