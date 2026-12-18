@@ -218,7 +218,7 @@ export function periodeRubrik(paket, rubrik, kodeBulan) {
  * @param {object} cfg  konfigurasi sumber.tindak_lanjut berkolom judul (kolom.indikator, kolom kelas)
  * @returns {{ sheet: string, kelas: string }}
  */
-export function cocokkanTabRubrik(tab, template, cfg, kolomKelas = "Kelas") {
+export function cocokkanTabRubrik(tab, template, cfg, kolomKelas = "Kelas", namaSekolah = null) {
   const rapi = (v) => String(v ?? "").replace(/\s+/g, " ").trim();
   const wajib = template.instrumen.karakter.flatMap((k) => k.indikator.map((i) => rapi(i.teks)));
   const kandidat = [];
@@ -231,6 +231,13 @@ export function cocokkanTabRubrik(tab, template, cfg, kolomKelas = "Kelas") {
       perKelas.get(kelas).add(rapi(b[cfg.kolom.indikator]));
     }
     for (const [kelas, teks] of perKelas) if (wajib.every((w) => teks.has(w))) kandidat.push({ sheet: nama, kelas });
+  }
+  // Beberapa sekolah memakai teks indikator yang sama persis (SMP Telkom Makassar, Padang, Bandung),
+  // tetapi tindak lanjutnya ditulis per sekolah. Bila lebih dari satu tab cocok, yang dipakai hanya
+  // tab yang namanya sama dengan nama sekolah; tanpa itu tetap galat.
+  if (kandidat.length > 1 && namaSekolah) {
+    const milikSekolah = kandidat.filter((k) => rapi(k.sheet).toLowerCase() === rapi(namaSekolah).toLowerCase());
+    if (milikSekolah.length === 1) return milikSekolah[0];
   }
   if (kandidat.length !== 1) {
     const sebut = kandidat.map((k) => `"${k.sheet}" Kelas "${k.kelas}"`).join(", ") || "tidak ada";

@@ -234,6 +234,9 @@ test("paket lembaga: tab tindak lanjut dicari per rubrik lewat teks indikator, w
   // rubrikKb sama teksnya dengan rubrikA: dua kandidat, ditolak.
   assert.throws(() => cocokkanTabRubrik(tab, t(rubrikKb), cfg), /harus tepat satu, ditemukan: "Sekolah Lain" Kelas "SMA", "KB TK Contoh" Kelas "KB"/);
   assert.throws(() => cocokkanTabRubrik(tab.slice(0, 1), t(rubrikAbk), cfg), /ditemukan: tidak ada/);
+  // Dua kandidat, tapi satu tab bernama persis sekolahnya: tab itu yang dipakai.
+  assert.deepEqual(cocokkanTabRubrik(tab, t(rubrikKb), cfg, "Kelas", "  kb tk  contoh "), { sheet: "KB TK Contoh", kelas: "KB" });
+  assert.throws(() => cocokkanTabRubrik(tab, t(rubrikKb), cfg, "Kelas", "Sekolah Ketiga"), /harus tepat satu/);
 });
 
 test("paket skema SMA (rubrik di tingkat atas): satu template berkode akun, periode tanpa akhiran", () => {

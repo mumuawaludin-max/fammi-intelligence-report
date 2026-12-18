@@ -558,6 +558,8 @@ npm run nir:seed-paket -- --paket nir-data-lokal/tkmks-paket --kode-akun tktelko
 
 SMP Telkom Makassar (2026-12-18) memakai bentuk yang sama dengan 5 karakter dan 19 indikator (`--kode-akun smptelkommks --batas-kb 600`, 8 berkas siswa untuk 959 siswa). Paket ini punya dua pasang nama kembar di kelas berbeda: pada periode pertama seed menjadikan masing-masing murid baru (sama dengan "Jadikan siswa baru" di CMS), dan `03` memakai id murid seed itu sendiri sebelum mencocokkan nama, jadi kembaran tidak pernah berbagi satu tautan. Seed ulang (7e) berhenti bila nama murid lama kembar; cocokkan lewat Tarik ulang di CMS.
 
+SMP Telkom Bandung (2026-12-18) tidak datang sebagai paket olahan: paketnya disusun dari kolom APK sheet pengisian guru sekolah apa adanya (NA dihitung 0%, keputusan pemilik produk), dengan skrip lokal di `nir-data-lokal/` yang mengikuti aturan hitung pengolah paket SMP, lalu ditanam dengan `--kode-akun smptelkombdg --batas-kb 600` (4 karakter, 16 indikator, 908 siswa). Teks indikatornya sama persis dengan SMP Telkom Makassar dan Padang, jadi tiga tab tindak lanjut sama-sama cocok; bila begitu, seed memakai tab yang namanya sama dengan nama sekolah di paket, dan tetap berhenti bila tidak ada satu pun.
+
 ## 7d. Tindak lanjut untuk semua indikator di draf yang sudah tertanam (2026-12-17)
 
 Template Telkom versi 2 memberi tindak lanjut ke setiap indikator yang sudah dinilai: panduan penguatan untuk Belum dan Kadang Muncul, praktik baik untuk Sering dan Konsisten Muncul (panduan admin bagian 7). Draf November 2026 yang ditanam dengan versi 1 hanya menyimpan tindak lanjut perlu perhatian per siswa. Daftar itu dihitung saat penarikan, jadi drafnya wajib ditarik ulang.

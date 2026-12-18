@@ -166,7 +166,7 @@ async function jalankanCli() {
       let template = templateDariPaket({ paket, rubrik, dasar, kodeAkun: akun, judulCsv, versi: versiTemplate });
       let master;
       if (tabSheet) {
-        const { sheet, kelas } = cocokkanTabRubrik(tabSheet, template, cfgSheet);
+        const { sheet, kelas } = cocokkanTabRubrik(tabSheet, template, cfgSheet, "Kelas", paket.sekolah);
         const cfg = { ...structuredClone(cfgSheet), sheet, saring: { kolom: "Kelas", nilai: kelas } };
         template = templateDariPaket({ paket, rubrik, dasar, kodeAkun: akun, judulCsv, versi: versiTemplate, tindakLanjut: cfg });
         master = bacaMasterTindakLanjut(tabSheet.find((x) => x.nama === sheet).baris, template);
