@@ -1,6 +1,7 @@
 // Pratinjau dev rapor web orang tua: ?preview=nir-rapor (arsitektur 8.4).
 // Parameter: &data=telkom|variasi-a|variasi-b|bundle, &siswa=<kunci_sumber atau nomor urut>,
-// &keadaan=tidak-berlaku|batas-laju|memuat|gagal. Hanya didaftarkan main.jsx di dev server.
+// &keadaan=tidak-berlaku|batas-laju|memuat|gagal, &tren=1 (sakelar tren perkembangan sekolah
+// menyala; data telkom punya dua bulan). Hanya didaftarkan main.jsx di dev server.
 // Rapor dimuat lewat nir_rapor_publik di Supabase tiruan yang diisi alur CMS yang sama dengan produksi.
 
 import { useEffect, useMemo, useState } from "react";
@@ -36,19 +37,24 @@ export default function RaporPreview() {
   const param = useMemo(() => new URLSearchParams(window.location.search), []);
   const data = param.get("data") ?? "telkom";
   const keadaan = KEADAAN.includes(param.get("keadaan") ?? "") ? param.get("keadaan") ?? "" : "";
+  const tren = param.get("tren") === "1";
   const [siap, setSiap] = useState(null);
   const [galat, setGalat] = useState(null);
 
   useEffect(() => {
     let batal = false;
     siapkanPratinjau(data).then(
-      (h) => !batal && setSiap(h),
+      (h) => {
+        // Sakelar CMS di Supabase tiruan, diset sebelum rapor dimuat (klien tiruan di-cache per sumber).
+        for (const b of h.klien.tiruan.db.nir_sekolah) b.tren_perkembangan = tren;
+        if (!batal) setSiap(h);
+      },
       (e) => !batal && setGalat(String(e?.message ?? e)),
     );
     return () => {
       batal = true;
     };
-  }, [data]);
+  }, [data, tren]);
 
   const siswa = siap ? pilihSiswa(siap.dataset, param.get("siswa")) : null;
   const terbaru = siap?.periode.at(-1);
@@ -66,6 +72,7 @@ export default function RaporPreview() {
           opsi: (siap?.dataset.siswa ?? []).map((s, i) => ({ nilai: s.kunci_sumber, label: `${i + 1}. ${s.nama} (${s.kelas_kunci})` })),
         },
         { nama: "keadaan", label: "Keadaan", nilai: keadaan, opsi: KEADAAN.map((k) => ({ nilai: k, label: k || "normal" })) },
+        { nama: "tren", label: "Tren", nilai: tren ? "1" : "", opsi: [{ nilai: "", label: "mati" }, { nilai: "1", label: "menyala" }] },
       ]}
     />
   );

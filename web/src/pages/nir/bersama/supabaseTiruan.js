@@ -27,7 +27,7 @@ const SEKARANG = Symbol("sekarang");
 /** Kolom per tabel beserta nilai bawaan (UUID/SEKARANG = dibangkitkan, undefined = null). */
 const KOLOM = {
   nir_template: { id: UUID, kode: null, versi: null, nama: null, status: "draf", isi: null, catatan: null, dibuat_oleh: null, dibuat_pada: SEKARANG, diperbarui_pada: SEKARANG, diaktifkan_pada: null },
-  nir_sekolah: { school_id: null, template_kode: null, template_versi: null, kode_akun: null, identitas: {}, kelengkapan_bawaan: {}, wali_kelas: {}, dibuat_pada: SEKARANG, diperbarui_pada: SEKARANG },
+  nir_sekolah: { school_id: null, template_kode: null, template_versi: null, kode_akun: null, identitas: {}, kelengkapan_bawaan: {}, wali_kelas: {}, tren_perkembangan: false, dibuat_pada: SEKARANG, diperbarui_pada: SEKARANG },
   nir_periode: { id: UUID, school_id: null, kode: null, label: null, tanggal_acuan: null, status: "draf", template_kode: null, template_versi: null, template_tampil: null, identitas: null, tempat: null, tanggal: null, kepala_sekolah: null, muat_id: null, draf_lengkap: false, jumlah_siswa: null, jumlah_kelas: null, terbit_pada: null, terbit_oleh: null, dibuat_pada: SEKARANG, diperbarui_pada: SEKARANG },
   nir_periode_admin: { periode_id: null, template: null, sumber: null, sidik_formula_hasil: null, validasi: null, ringkasan: null, identitas_keputusan: [], kelengkapan: null, diperbarui_pada: SEKARANG },
   nir_kelas: { id: UUID, periode_id: null, school_id: null, kelas_kunci: null, jenjang: null, label: null, urutan: null, wali_kelas_nama: null, walas_kunci: null, walas_profile_id: null, ringkasan: null, muat_id: null },
@@ -72,7 +72,7 @@ const UNIK = {
 
 const WAJIB = {
   nir_template: ["id", "kode", "versi", "nama", "status", "isi"],
-  nir_sekolah: ["school_id", "template_kode", "template_versi", "kode_akun", "identitas", "kelengkapan_bawaan", "wali_kelas"],
+  nir_sekolah: ["school_id", "template_kode", "template_versi", "kode_akun", "identitas", "kelengkapan_bawaan", "wali_kelas", "tren_perkembangan"],
   nir_periode: ["id", "school_id", "kode", "label", "tanggal_acuan", "status", "template_kode", "template_versi", "template_tampil", "identitas", "tempat", "tanggal", "kepala_sekolah", "draf_lengkap"],
   nir_periode_admin: ["periode_id", "template", "sumber", "sidik_formula_hasil", "validasi", "ringkasan", "identitas_keputusan", "kelengkapan"],
   nir_kelas: ["id", "periode_id", "school_id", "kelas_kunci", "jenjang", "label", "urutan", "wali_kelas_nama", "walas_kunci", "ringkasan", "muat_id"],
@@ -226,8 +226,8 @@ const HAK = {
   nir_periode_admin: { select: "*", update: ["validasi", "identitas_keputusan"] },
   nir_sekolah: {
     select: "*",
-    insert: ["school_id", "template_kode", "template_versi", "kode_akun", "identitas", "kelengkapan_bawaan"],
-    update: ["template_kode", "template_versi", "kode_akun", "identitas", "kelengkapan_bawaan"],
+    insert: ["school_id", "template_kode", "template_versi", "kode_akun", "identitas", "kelengkapan_bawaan", "tren_perkembangan"],
+    update: ["template_kode", "template_versi", "kode_akun", "identitas", "kelengkapan_bawaan", "tren_perkembangan"],
   },
   nir_periode: {
     select: ["id", "school_id", "kode", "label", "tanggal_acuan", "status", "template_kode", "template_versi", "template_tampil", "identitas", "tempat", "tanggal", "kepala_sekolah", "muat_id", "draf_lengkap", "jumlah_siswa", "jumlah_kelas", "terbit_pada", "dibuat_pada", "diperbarui_pada"],
@@ -1091,8 +1091,10 @@ export function buatSupabaseTiruan(opsi = {}) {
           .map((sp) => ({ sp, p: t.nir_periode.find((x) => x.id === sp.periode_id), k: t.nir_kelas.find((x) => x.id === sp.kelas_id) }))
           .filter((x) => x.sp.murid_id === murid.id && x.p?.status === "terbit" && x.k)
           .sort((x, y) => urutTerbaru(x.p, y.p));
-        const periode = baris.map(({ sp, p, k }) => {
-          const master = masterDisetujui(t, p);
+        // Padanan 20261218100000: tren menyala -> tindak lanjut hanya untuk periode terbaru.
+        const tren = !!t.nir_sekolah.find((x) => x.school_id === murid.school_id)?.tren_perkembangan;
+        const periode = baris.map(({ sp, p, k }, urut) => {
+          const master = tren && urut > 0 ? new Map() : masterDisetujui(t, p);
           const tindak_lanjut = {};
           for (const x of Array.isArray(sp.data?.tindak_lanjut) ? sp.data.tindak_lanjut : []) {
             const kunci = `${x.indikator}|${x.kategori}`;
@@ -1109,7 +1111,7 @@ export function buatSupabaseTiruan(opsi = {}) {
           };
         });
         catatLog(t, { jenis: "buka_ok", klien, school_id: murid.school_id, murid_id: murid.id });
-        return { ok: true, versi: 1, murid: { nama: jenis(baris[0]?.sp.data?.nama, "string") }, periode };
+        return { ok: true, versi: 1, tren, murid: { nama: jenis(baris[0]?.sp.data?.nama, "string") }, periode };
       },
     },
 

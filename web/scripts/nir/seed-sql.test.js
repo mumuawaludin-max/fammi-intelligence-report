@@ -139,3 +139,24 @@ test("seed bawaan mempertahankan gelar dan tidak menandai tanpa_gelar", () => {
   assert.ok(b.tulis.kelas.some((k) => /,/.test(k.wali_kelas_nama)), "fixture punya gelar");
   assert.doesNotMatch(susunSeed(b, { sekolahNama: "Sekolah Contoh" })[0].isi, /tanpa_gelar/);
 });
+
+test("seed riwayat (tren perkembangan): tanpa 01-setup, wajib periode terbit lebih baru, template sama, murid lama", () => {
+  const berkas = susunSeed(bahan(), { sekolahNama: "Sekolah Contoh", kode: "2026-08-tkb", tanggal: "2026-12-18", riwayat: true });
+  const nama = berkas.map((f) => f.nama);
+  assert.equal(nama[0], "02-draf-mulai.sql");
+  assert.ok(!nama.includes("01-setup.sql"));
+  const semua = berkas.map((f) => f.isi).join("\n");
+  // Penjaga setup pertama diganti penjaga riwayat di setiap berkas yang memakai blok pelaku.
+  assert.doesNotMatch(semua, /Sekolah ini sudah punya periode terbit/);
+  for (const f of berkas.filter((x) => /^0[234]-/.test(x.nama))) {
+    assert.match(f.isi, /p\.tanggal_acuan > '2026-08-01'::date/, f.nama);
+    assert.match(f.isi, /Mode riwayat hanya untuk bulan sebelum periode terbit terbaru/, f.nama);
+  }
+  const draf = berkas[0].isi;
+  assert.match(draf, /t.status = 'aktif'\)\s+is distinct from \S+/);
+  assert.match(draf, /Mode riwayat: % siswa belum tercatat sebagai murid/);
+  // Seed biasa tetap memakai penjaga setup pertama.
+  const biasa = susunSeed(bahan(), { sekolahNama: "Sekolah Contoh", tanggal: "2026-12-18" }).map((f) => f.isi).join("\n");
+  assert.match(biasa, /Sekolah ini sudah punya periode terbit/);
+  assert.doesNotMatch(biasa, /Mode riwayat/);
+});

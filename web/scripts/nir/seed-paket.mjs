@@ -4,7 +4,14 @@
 //
 //   npm run nir:seed-paket -- --paket nir-data-lokal/<folder paket> --kode-akun <kode>
 //     [--kode-bulan 2026-11] [--tanpa-gelar] [--batas-kb 250] [--versi-template 2]
-//     [--sheet-tindak-lanjut <link Google Sheet>]
+//     [--sheet-tindak-lanjut <link Google Sheet>] [--riwayat nir-data-lokal/<folder paket bulan lalu>]
+//
+// --riwayat (tren perkembangan, 2026-12-18): menanam bulan SEBELUM periode terbit sekolah yang sama.
+// Template dibentuk dari --paket (paket periode terbit, dengan argumen yang sama dengan seed-nya)
+// sehingga identik dengan template di database; nilai siswa, label, dan CSV dari folder --riwayat.
+// Tanpa 01-setup: template, pengaturan sekolah, dan master sudah ada. SQL menolak jalan bila
+// template berbeda, bila tidak ada periode terbit template itu yang lebih baru, atau bila ada siswa
+// yang belum tercatat sebagai murid (tautan orang tua tetap satu per anak).
 //
 // Paket satu lembaga dengan beberapa sekolah (`sekolah` berupa larik) memakai kode akun per sekolah:
 // --kode-akun KB=kbashfiya,TK=tkashfiya. Dengan --sheet-tindak-lanjut, master tindak lanjut ditarik
@@ -92,6 +99,23 @@ function berkasTindakLanjut(dirPaket, rubrik) {
   return csv[0];
 }
 
+function teksBacaRiwayat({ sekolah, rubrik }) {
+  const daftar = rubrik.map((r, i) => `   ${String.fromCharCode(97 + i)}. Folder ${r.folder} (${r.sekolah}, periode ${r.kode}, "${r.label}"):\n${r.berkas.map((b) => `        ${b}`).join("\n")}`).join("\n");
+  return `Seed RIWAYAT NIR ${sekolah} (bulan sebelum periode terbit, untuk tren perkembangan). BERISI DATA SISWA:
+jangan di-commit, jangan dibagikan, hapus sesudah dipakai.
+
+Prasyarat: migration 20261218100000 sudah jalan, periode terbit yang lebih baru untuk template yang
+sama sudah ada, dan semua siswa sudah punya rapor terbit (murid dipakai ulang lewat nama).
+
+1. Buka Supabase > SQL Editor. Jalankan berkas berikut BERURUTAN, folder demi folder (tidak ada 01-setup):
+${daftar}
+2. Sesudah tiap 04-tutup-draf.sql, cocokkan angka hasilnya dengan baris "Angka acuan" di berkas itu.
+3. Admin CMS > Rapor Karakter (NIR) > Penarikan Periode: periksa pratinjau, lalu Terbitkan satu per
+   satu. Akun wali kelas sudah ada; terbit hanya mengikat kelas ke akunnya.
+4. Admin CMS > Rapor Karakter (NIR) > Sekolah: nyalakan "Tren perkembangan".
+`;
+}
+
 function teksBacaPaket({ sekolah, kodeAkun, rubrik }) {
   const daftar = rubrik.map((r, i) => `   ${String.fromCharCode(97 + i)}. Folder ${r.folder} (${r.sekolah}, periode ${r.kode}, "${r.label}"):\n${r.berkas.map((b) => `        ${b}`).join("\n")}`).join("\n");
   return `Seed NIR ${sekolah}. BERISI DATA SISWA: jangan di-commit, jangan dibagikan, hapus sesudah dipakai.
@@ -134,18 +158,29 @@ async function jalankanCli() {
   const versiTemplate = nilai("--versi-template") ? Number(nilai("--versi-template")) : 1;
   if (!Number.isInteger(versiTemplate) || versiTemplate < 1) throw new Error("--versi-template harus bilangan bulat 1 atau lebih.");
   const batasBerkas = nilai("--batas-kb") ? Number(nilai("--batas-kb")) * 1000 : undefined;
+  const dirRiwayat = nilai("--riwayat") ? path.resolve(DIR_WEB, nilai("--riwayat")) : null;
+  if (dirRiwayat && (!path.relative(DIR_LOKAL, dirRiwayat) || path.relative(DIR_LOKAL, dirRiwayat).startsWith(".."))) {
+    throw new Error("Folder --riwayat wajib di dalam web/nir-data-lokal/ (gitignored), karena berisi nama siswa.");
+  }
 
   const paketLembaga = JSON.parse(baca(dirPaket, "laporan_karakter.json"));
-  const kodeBulan = nilai("--kode-bulan") ?? kodeBulanDariLabel(paketLembaga.periode);
-  if (!kodeBulan) throw new Error(`Periode paket "${paketLembaga.periode}" tidak terbaca; isi --kode-bulan TTTT-BB.`);
+  // Mode riwayat: paket data dari folder bulan lalu; --paket hanya sumber template.
+  const paketData = dirRiwayat ? JSON.parse(baca(dirRiwayat, "laporan_karakter.json")) : paketLembaga;
+  const kodeBulan = nilai("--kode-bulan") ?? kodeBulanDariLabel(paketData.periode);
+  if (!kodeBulan) throw new Error(`Periode paket "${paketData.periode}" tidak terbaca; isi --kode-bulan TTTT-BB.`);
+  if (dirRiwayat && kodeBulan >= kodeBulanDariLabel(paketLembaga.periode)) throw new Error("Bulan --riwayat wajib lebih lama dari bulan --paket.");
   const dasar = JSON.parse(baca(DIR_WEB, "src", "pages", "nir", "lib", "__fixtures__", "template-telkom.json"));
   const sekolahPaket = pecahPaketSekolah(paketLembaga);
+  const sekolahData = dirRiwayat ? pecahPaketSekolah(paketData) : sekolahPaket;
   const petaKodeAkun = bacaKodeAkun(kodeAkun, sekolahPaket.map((x) => x.id));
   const tabSheet = tautanSheet ? await unduhTabSheet(idSheet(tautanSheet)) : null;
   // Kolom sheet tim konten sama dengan template Telkom (Indikator, Rubrik, Tindak Lanjut 1-3, awalan "Tahap n:").
   const cfgSheet = dasar.sumber.tindak_lanjut;
   const dirCsv = path.join(dirPaket, "csv");
   const csvSemua = csvPerKelasDariFolder(dirCsv);
+  // Judul kolom template dari CSV --paket; isi siswa dari CSV --riwayat (judul wajib sama).
+  const dirCsvData = dirRiwayat ? path.join(dirRiwayat, "csv") : dirCsv;
+  const csvData = dirRiwayat ? csvPerKelasDariFolder(dirCsvData) : csvSemua;
 
   const { fontPaket, masukanEkstrem } = await import("../../src/pages/nir/pdf/__uji__/bantuPdf.js");
   const { susunPdf } = await import("../../src/pages/nir/pdf/gambarPdf.js");
@@ -155,6 +190,8 @@ async function jalankanCli() {
   const keluaran = [];
   for (const { id: idSekolah, paket } of sekolahPaket) {
     const akun = petaKodeAkun[idSekolah ?? ""];
+    const paketIsi = sekolahData.find((x) => x.id === idSekolah)?.paket;
+    if (!paketIsi) throw new Error(`Sekolah ${idSekolah} tidak ada di paket --riwayat.`);
     const kelasBawaan = kelengkapanDariPaket(paket).kelas.map((k) => (tanpaGelar ? { ...k, wali_kelas: hapusGelar(k.wali_kelas) } : k));
     for (const [i, rubrik] of paket.kelompok_rubrik.entries()) {
       const csvPerKelas = Object.fromEntries(rubrik.kelas.map((k) => {
@@ -173,29 +210,39 @@ async function jalankanCli() {
       } else {
         master = bacaMasterTindakLanjut(bacaCsv(baca(dirPaket, "tindak_lanjut", berkasTindakLanjut(dirPaket, rubrik))).baris, template);
       }
-      const sumber = sumberDariPaket(paket, rubrik, csvPerKelas);
-      const { kode, label } = periodeRubrik(paket, rubrik, kodeBulan);
+      const rubrikIsi = paketIsi.kelompok_rubrik.find((r) => r.id === rubrik.id);
+      if (!rubrikIsi || JSON.stringify(rubrikIsi.rubrik) !== JSON.stringify(rubrik.rubrik)) throw new Error(`Rubrik ${rubrik.id} di paket --riwayat berbeda dengan paket --paket.`);
+      const csvIsi = dirRiwayat
+        ? Object.fromEntries(rubrik.kelas.map((k) => {
+          const teks = csvData[k];
+          if (teks == null) throw new Error(`CSV kelas ${k} tidak ditemukan di folder csv/ paket --riwayat.`);
+          if (bacaCsv(teks).judul.join() !== judulCsv[k].join()) throw new Error(`Judul kolom CSV kelas ${k} di --riwayat berbeda dengan --paket.`);
+          return [k, teks];
+        }))
+        : csvPerKelas;
+      const sumber = sumberDariPaket(paketIsi, rubrikIsi, csvIsi);
+      const { kode, label } = periodeRubrik(paketIsi, rubrikIsi, kodeBulan);
       const bahan = siapkanSeed({ template, sumber, master, sekolahNama: paket.sekolah, label, tanpaGelar });
 
-      const banding = bandingkanDenganPaket(bahan.dataset, paket, rubrik);
+      const banding = bandingkanDenganPaket(bahan.dataset, paketIsi, rubrikIsi);
       if (Object.keys(banding.selisih).length) throw new Error(`Rubrik ${rubrik.id}: angka mesin beda dengan paket ${JSON.stringify(banding.selisih)}.`);
       const { luber } = await susunPdf(masukanEkstrem(template), { font, logoContoh: true });
       if (luber.length) throw new Error(`Rubrik ${rubrik.id}: uji teks terpanjang gagal (${luber.join(", ")}).`);
 
-      const berkas = susunSeed(bahan, { sekolahNama: paket.sekolah, kodeAkun: akun, kode, kelasBawaan, aturTemplateBawaan: i === 0, ...(batasBerkas ? { batasBerkas } : {}) })
+      const berkas = susunSeed(bahan, { sekolahNama: paket.sekolah, kodeAkun: akun, kode, kelasBawaan, aturTemplateBawaan: i === 0, riwayat: !!dirRiwayat, ...(batasBerkas ? { batasBerkas } : {}) })
         .filter((b) => !b.nama.startsWith("05-"));
       const folder = `${String(keluaran.length + 1).padStart(2, "0")}-${template.kode}`;
       keluaran.push({ folder, kode, label, berkas, bahan, banding, template, sekolah: paket.sekolah, kodeAkun: akun, sumberTl: template.sumber.tindak_lanjut });
     }
   }
 
-  const dirSeed = path.join(dirPaket, "seed");
+  const dirSeed = path.join(dirRiwayat ?? dirPaket, "seed");
   fs.rmSync(dirSeed, { recursive: true, force: true });
   for (const k of keluaran) {
     fs.mkdirSync(path.join(dirSeed, k.folder), { recursive: true });
     for (const b of k.berkas) fs.writeFileSync(path.join(dirSeed, k.folder, b.nama), b.isi, "utf8");
   }
-  fs.writeFileSync(path.join(dirSeed, "00-BACA.txt"), teksBacaPaket({
+  fs.writeFileSync(path.join(dirSeed, "00-BACA.txt"), (dirRiwayat ? teksBacaRiwayat : teksBacaPaket)({
     sekolah: [...new Set(keluaran.map((k) => k.sekolah))].join(" dan "),
     kodeAkun: [...new Set(keluaran.map((k) => k.kodeAkun))].join(" atau "),
     rubrik: keluaran.map((k) => ({ folder: k.folder, sekolah: k.sekolah, kode: k.kode, label: k.label, berkas: k.berkas.map((b) => b.nama) })),

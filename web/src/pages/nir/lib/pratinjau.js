@@ -27,7 +27,7 @@ export function dataPublik(d) {
  * @param {string} kunci_sumber siswa yang dipratinjau
  * @param {Record<string,string[]>|Array<object>} master peta 'indikator|kategori' -> tahap, atau baris master
  * @param {{ token: string, kelengkapan?: object, periodeLain?: object[], periode_id?: string,
- *   kode?: string, tanggal_acuan?: string, logo_url?: string|null }} opsi
+ *   kode?: string, tanggal_acuan?: string, logo_url?: string|null, tren?: boolean }} opsi
  */
 export function bentukRaporPublik(dataset, kunci_sumber, master, opsi = {}) {
   if (!POLA_TOKEN.test(String(opsi.token ?? ""))) return { ok: false, kode: "tidak_berlaku" };
@@ -63,6 +63,7 @@ export function bentukRaporPublik(dataset, kunci_sumber, master, opsi = {}) {
   return {
     ok: true,
     versi: VERSI_RAPOR_PUBLIK,
+    tren: !!opsi.tren,
     murid: { nama: s.nama },
     periode: [ini, ...(opsi.periodeLain ?? [])],
   };

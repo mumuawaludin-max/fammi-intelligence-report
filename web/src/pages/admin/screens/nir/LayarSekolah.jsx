@@ -6,7 +6,7 @@
 // template baru supaya sidik dan uji teks terpanjang tetap berlaku.
 
 import { useEffect, useMemo, useState } from "react";
-import { FloppyDisk, Plus, Power, Trash } from "@phosphor-icons/react";
+import { ChartLineUp, FloppyDisk, Plus, Power, Trash } from "@phosphor-icons/react";
 import { bacaKelengkapan } from "../../../nir/lib/sumber.js";
 import { kunciKelas } from "../../../nir/lib/kelas.js";
 import { logoAman } from "../../../nir/bersama/tautan.js";
@@ -107,6 +107,21 @@ export default function LayarSekolah() {
     try {
       await aturModul(klien, sekolahId, nilai);
       beriTahu(nilai ? "Modul Rapor Karakter aktif." : "Modul Rapor Karakter dimatikan.", "aman");
+      ulang();
+    } catch (e) {
+      beriTahu(pesanGalatNir(e), "bahaya");
+    } finally {
+      setSibuk("");
+    }
+  }
+
+  // Tren perkembangan di rapor web orang tua (20261218100000), disimpan langsung seperti sakelar
+  // modul. Untuk sekolah yang gurunya menilai tiap bulan.
+  async function ubahTren(nilai) {
+    setSibuk("tren");
+    try {
+      await pastikan(klien.from("nir_sekolah").update({ tren_perkembangan: nilai }).eq("school_id", sekolahId));
+      beriTahu(nilai ? "Tren perkembangan tampil di rapor orang tua." : "Tren perkembangan disembunyikan.", "aman");
       ulang();
     } catch (e) {
       beriTahu(pesanGalatNir(e), "bahaya");
@@ -269,6 +284,16 @@ export default function LayarSekolah() {
                 </button>
               </div>
             </Kartu>
+            {kini.nir && (
+              <Kartu judul="Tren perkembangan" sub="Grafik bulan ke bulan di rapor web orang tua. Rencana tindak lanjut hanya untuk bulan terakhir.">
+                <div className={c.tumpukRapat}>
+                  <Chip nada={kini.nir.tren_perkembangan ? "aman" : undefined}>{kini.nir.tren_perkembangan ? "Tampil" : "Tidak tampil"}</Chip>
+                  <button type="button" className={kini.nir.tren_perkembangan ? c.tombolAbu : c.tombolLembut} onClick={() => ubahTren(!kini.nir.tren_perkembangan)} disabled={sibuk === "tren"}>
+                    <ChartLineUp size={16} weight="bold" aria-hidden="true" /> {kini.nir.tren_perkembangan ? "Sembunyikan tren" : "Tampilkan tren"}
+                  </button>
+                </div>
+              </Kartu>
+            )}
             <Kartu judul="Logo">
               <div className={c.tumpukRapat}>
                 {logo ? <img src={logo} alt={`Logo ${kini.nama}`} style={{ width: 72, height: 72, objectFit: "contain" }} /> : <Chip nada="bahaya">Belum ada logo. Wajib sebelum simpan draf periode.</Chip>}

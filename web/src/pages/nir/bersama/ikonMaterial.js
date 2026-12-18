@@ -37,6 +37,10 @@ export const IKON_MATERIAL = Object.freeze({
   description: Object.freeze({ d: "M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z" }),
   download: Object.freeze({ d: "M5 20h14v-2H5v2zM19 9h-4V3H9v6H5l7 7 7-7z" }),
   draw: Object.freeze({ d: "m18.85 10.39 1.06-1.06c.78-.78.78-2.05 0-2.83L18.5 5.09c-.78-.78-2.05-.78-2.83 0l-1.06 1.06 4.24 4.24zm-5.66-2.83L4 16.76V21h4.24l9.19-9.19-4.24-4.25zM19 17.5c0 2.19-2.54 3.5-5 3.5-.55 0-1-.45-1-1s.45-1 1-1c1.54 0 3-.73 3-1.5 0-.47-.48-.87-1.23-1.2l1.48-1.48c1.07.63 1.75 1.47 1.75 2.68zM4.58 13.35C3.61 12.79 3 12.06 3 11c0-1.8 1.89-2.63 3.56-3.36C7.59 7.18 9 6.56 9 6c0-.41-.78-1-2-1-1.26 0-1.8.61-1.83.64-.35.41-.98.46-1.4.12a.992.992 0 0 1-.15-1.38C3.73 4.24 4.76 3 7 3s4 1.32 4 3c0 1.87-1.93 2.72-3.64 3.47C6.42 9.88 5 10.5 5 11c0 .31.43.6 1.07.86l-1.49 1.49z" }),
+  // eco (tunas daun) untuk judul "Perilaku yang Paling Perlu Perhatian" di rapor web dan PDF,
+  // menggantikan jempol ke bawah (pemilik produk 2026-12-18: perlu perhatian tetap ada harapan,
+  // jangan membuat anak dan orang tua minder). Path dari set Material Icons Filled yang sama.
+  eco: Object.freeze({ d: "M6.05 8.05c-2.73 2.73-2.73 7.15-.02 9.88 1.47-3.4 4.09-6.24 7.36-7.93-2.77 2.34-4.71 5.61-5.39 9.32 2.6 1.23 5.8.78 7.95-1.37C19.43 14.47 20 4 20 4S9.53 4.57 6.05 8.05z" }),
   edit: Object.freeze({ d: "M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a.996.996 0 0 0 0-1.41l-2.34-2.34a.996.996 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" }),
   emoji_events: Object.freeze({ d: "M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94.63 1.5 1.98 2.63 3.61 2.96V19H7v2h10v-2h-4v-3.1c1.63-.33 2.98-1.46 3.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm14 0c0 1.3-.84 2.4-2 2.82V7h2v1z" }),
   error: Object.freeze({ d: "M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z" }),
@@ -57,11 +61,10 @@ export const IKON_MATERIAL = Object.freeze({
   school: Object.freeze({ d: "M5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82zM12 3 1 9l11 6 9-4.91V17h2V9L12 3z" }),
   search: Object.freeze({ d: "M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" }),
   send: Object.freeze({ d: "M2.01 21 23 12 2.01 3 2 10l15 2-15 2z" }),
-  // check, arrow_upward, emoji_events, dan thumb_down ditambahkan 2026-12-17 untuk rapor web dan
+  // check, arrow_upward, dan emoji_events ditambahkan 2026-12-17 untuk rapor web dan
   // PDF (desain pemilik produk); path dari set Material Icons Filled yang sama.
-  // thumb_down ditambahkan 2026-12-17 untuk judul "Perilaku yang Paling Perlu Perhatian" di PDF
-  // (desain pemilik produk); path dari set Material Icons Filled yang sama, tidak ada di aset bundle.
-  thumb_down: Object.freeze({ d: "M15 3H6c-.83 0-1.54.5-1.84 1.22l-3.02 7.05c-.09.23-.14.47-.14.73v2c0 1.1.9 2 2 2h6.31l-.95 4.57-.03.32c0 .41.17.79.44 1.06L9.83 23l6.59-6.59c.36-.36.58-.86.58-1.41V5c0-1.1-.9-2-2-2zm4 0v12h4V3h-4z" }),
+  // trending_up untuk bagian Tren Perkembangan rapor web (2026-12-18), set Material Icons Filled yang sama.
+  trending_up: Object.freeze({ d: "M16 6l2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6z" }),
   upload: Object.freeze({ d: "M5 20h14v-2H5v2zm0-10h4v6h6v-6h4l-7-7-7 7z" }),
   warning: Object.freeze({ d: "M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z" }),
 });

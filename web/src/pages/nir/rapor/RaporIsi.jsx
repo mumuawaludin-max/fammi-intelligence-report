@@ -26,6 +26,7 @@ import {
   urutanKartu,
   warnaKarakter,
 } from "./raporAlat.js";
+import TrenPerkembangan from "./TrenPerkembangan.jsx";
 import css from "./rapor.module.css";
 
 // Latar dan warna angka per tahap. Angka tahap ke-3 memakai ungu gelap karena putih di atas ungu
@@ -37,7 +38,7 @@ const WARNA_TAHAP = [
 ];
 
 const STRIP = "–";
-const ID_BAGIAN = { ringkasan: "nir-bag-ringkasan", karakter: "nir-bag-karakter", pp: "nir-bag-pp", arti: "nir-bag-arti" };
+const ID_BAGIAN = { ringkasan: "nir-bag-ringkasan", tren: "nir-bag-tren", karakter: "nir-bag-karakter", pp: "nir-bag-pp", arti: "nir-bag-arti" };
 
 function teksPersen(persen, pembulatan) {
   return typeof persen === "number" ? formatPersen(persen, pembulatan) : STRIP;
@@ -516,7 +517,7 @@ function PerluPerhatian({ periode, daftar, terbuka, onToggle }) {
   return (
     <section id={ID_BAGIAN.pp} className={`${css.kartu} ${css.pp} ${css.muncul}`} aria-labelledby="nir-judul-pp">
       <h2 id="nir-judul-pp" className={css.ttl}>
-        <IkonKotak nama="thumb_down" nada="merah" />
+        <IkonKotak nama="eco" nada="oranye" />
         {l.perlu_perhatian_web}
       </h2>
       {daftar.length === 0 ? (
@@ -612,7 +613,11 @@ function ganti(set, kode) {
  * Seluruh isi rapor satu periode. `key` di pemanggil = id periode, supaya keadaan buka tutup ikut
  * direset. `pemilihPeriode` (opsional) dipasang di kartu ringkasan.
  */
-export default function RaporIsi({ periode, pemilihPeriode = null }) {
+/**
+ * @param {{ periode: object, pemilihPeriode?: import("react").ReactNode, tren?: Array<object>|null }} props
+ *   tren: hasil seriTren() bila sakelar tren sekolah menyala; periode = titik terakhirnya.
+ */
+export default function RaporIsi({ periode, pemilihPeriode = null, tren = null }) {
   const tt = periode.template;
   const l = useMemo(() => tt.tampilan?.label ?? {}, [tt]);
   const kartu = useMemo(() => urutanKartu(periode.siswa), [periode.siswa]);
@@ -638,18 +643,20 @@ export default function RaporIsi({ periode, pemilihPeriode = null }) {
     () =>
       [
         { id: ID_BAGIAN.ringkasan, ikon: "fact_check", label: "Ringkasan" },
+        { id: ID_BAGIAN.tren, ikon: "trending_up", label: tren ? "Tren" : null },
         // Satuan dari template ("Karakter", "Dimensi", ...), bukan teks tetap.
         { id: ID_BAGIAN.karakter, ikon: "favorite", label: pecahLabelJumlah(l.x_dari_n_karakter, { x: "", n: "" }).sisa || "Karakter", jumlah: kartu.length },
         { id: ID_BAGIAN.pp, ikon: "flag", label: l.perlu_perhatian ?? l.perlu_perhatian_web, jumlah: daftarPP.length },
         { id: ID_BAGIAN.arti, ikon: "info", label: tingkatArti(tt.skala).length ? l.arti_penilaian : null },
       ].filter((b) => b.label),
-    [l, kartu.length, daftarPP.length, tt.skala],
+    [l, kartu.length, daftarPP.length, tt.skala, tren],
   );
 
   return (
     <>
       <NavBagian daftar={bagian} />
       <Ringkasan periode={periode} pemilihPeriode={pemilihPeriode} jumlahPerhatian={daftarPP.length} />
+      {tren && <TrenPerkembangan id={ID_BAGIAN.tren} seri={tren} />}
       <div className={css.duaKolom}>
         <BeritaBaik periode={periode} />
         <TopKarakter periode={periode} onBuka={bukaKarakter} />

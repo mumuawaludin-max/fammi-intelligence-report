@@ -4,6 +4,12 @@
  */
 
 .halaman {
+  /* Rapor orang tua tidak memakai merah (pemilik produk 2026-12-18): perlu perhatian, karakter
+     yang belum tercapai, dan pesan galat tampil oranye. Kategori dari template ("merah") ikut
+     karena warnaKategori menunjuk custom property ini. */
+  --nir-merah: var(--nir-oranye);
+  --nir-merah-tua: var(--nir-oranye-tua);
+  --nir-merah-muda: var(--nir-oranye-muda);
   min-height: 100vh;
   min-height: 100dvh;
   background: var(--nir-latar);
@@ -1205,4 +1211,142 @@
   .navIsi {
     padding: 2px 0;
   }
+}
+
+/* ---------- Tren perkembangan (sakelar per sekolah, 2026-12-18) ---------- */
+.tren {
+  padding: 16px 12px 12px;
+}
+
+.trenKet {
+  margin: 0 4px 8px;
+  font-size: 13px;
+  color: var(--nir-tinta-2);
+}
+
+.trenGrafik {
+  width: 100%;
+  overflow: hidden;
+}
+
+.trenGrafik svg {
+  display: block;
+}
+
+.trenSumbu {
+  font-size: 11px;
+  fill: var(--nir-tinta-2);
+}
+
+.trenNilai {
+  font-size: 13px;
+  font-weight: 600;
+  fill: var(--nir-tinta);
+}
+
+.trenGaris {
+  stroke-dasharray: 2000;
+  stroke-dashoffset: 2000;
+  animation: trenGambar 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+}
+
+@keyframes trenGambar {
+  to { stroke-dashoffset: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trenGaris { animation: none; stroke-dashoffset: 0; }
+}
+
+.trenBulan {
+  position: relative;
+  height: 36px;
+  margin-top: 4px;
+}
+
+.trenBulanTombol {
+  all: unset;
+  box-sizing: border-box;
+  position: absolute;
+  top: 0;
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--nir-radius-pil);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--nir-tinta-2);
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.trenBulanTombol[aria-pressed="true"] {
+  background: var(--nir-ungu-muda);
+  color: var(--nir-ungu);
+}
+
+.trenBulanTombol:focus-visible {
+  box-shadow: var(--nir-fokus);
+}
+
+.trenRinci {
+  padding: 16px;
+}
+
+.trenRinciKepala {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.trenRinciBulan {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--nir-ungu);
+}
+
+.trenRinciAngka {
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.trenDaftar {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.trenButir {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.trenButirNama {
+  font-size: 14px;
+}
+
+.trenButirAngka {
+  font-size: 14px;
+  font-weight: 600;
+  text-align: right;
+}
+
+.trenButirBar {
+  grid-column: 1 / -1;
+}
+
+.trenCatatan {
+  margin: 14px 0 0;
+  font-size: 13px;
+  color: var(--nir-tinta-2);
 }

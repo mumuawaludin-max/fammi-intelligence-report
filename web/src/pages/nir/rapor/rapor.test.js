@@ -4,7 +4,8 @@ import fs from "node:fs";
 import path from "node:path";
 import {
   JUDUL_HALAMAN, META_RAPOR, daftarPerluPerhatian, keadaanDariJawaban, karakterBelumDinilai, nilaiLabelPeriode,
-  opsiPeriode, pecahLabelJumlah, pilihPeriode, tindakLanjutIndikator, tingkatArti, urutanKartu, warnaKarakter,
+  namaBulan, nilaiSeri, opsiPeriode, pecahLabelJumlah, pilihPeriode, seriTren, tindakLanjutIndikator, tingkatArti, trenAktif, urutanKartu,
+  warnaKarakter,
 } from "./raporAlat.js";
 import { bentukRaporPublik } from "../lib/pratinjau.js";
 import { bangunDataset } from "../lib/dataset.js";
@@ -210,4 +211,51 @@ test("tindak lanjut per indikator: praktik baik untuk tingkat positif, penguatan
   assert.deepEqual(peta.get("B"), { tahap: ["b1"], positif: true });
   assert.equal(peta.has("C"), false, "tanpa master disetujui tidak tampil");
   assert.equal(tindakLanjutIndikator({ ...periode, template: { skala, tindak_lanjut: { aktif: false } } }).size, 0);
+});
+
+// Tren perkembangan (2026-12-18): grafik bulan ke bulan untuk sekolah bersakelar tren.
+function periodeTren(id, tanggal, persen, { kode = "tpl", karakter = [] } = {}) {
+  return { id, tanggal_acuan: tanggal, label: id, template: { kode }, siswa: { nilai_akhir_persen: persen, karakter } };
+}
+
+test("seriTren: urut terlama ke terbaru, hanya template periode terbaru, angka apa adanya", () => {
+  const daftar = [
+    periodeTren("nov", "2026-11-01", 81.2, { karakter: [{ kode: "K1", persen: 90, jumlah_dinilai: 2, tercapai: true }] }),
+    periodeTren("okt", "2026-10-01", 77.5),
+    periodeTren("lain", "2026-09-15", 50, { kode: "rubrik-lain" }),
+    periodeTren("agu", "2026-08-01", null),
+  ];
+  const seri = seriTren(daftar);
+  assert.deepEqual(seri.map((t) => t.id), ["agu", "okt", "nov"]);
+  assert.deepEqual(seri.map((t) => t.pendek), ["Agu", "Okt", "Nov"]);
+  assert.equal(seri[2].bulan, "November 2026");
+  assert.deepEqual(seri.map((t) => t.persen), [null, 77.5, 81.2]);
+  assert.equal(nilaiSeri(seri[2], "akhir"), 81.2);
+  assert.equal(nilaiSeri(seri[2], "K1"), 90);
+  assert.equal(nilaiSeri(seri[1], "K1"), null);
+  assert.deepEqual(seriTren([]), []);
+});
+
+test("nilaiSeri: karakter belum dinilai tidak diberi angka", () => {
+  const [t] = seriTren([periodeTren("a", "2026-11-01", 70, { karakter: [{ kode: "K1", persen: 0, jumlah_dinilai: 0 }] })]);
+  assert.equal(nilaiSeri(t, "K1"), null);
+});
+
+test("trenAktif: butuh sakelar sekolah dan paling sedikit dua bulan", () => {
+  const dua = [periodeTren("b", "2026-11-01", 80), periodeTren("a", "2026-10-01", 70)];
+  assert.equal(trenAktif({ tren: true, periode: dua }), true);
+  assert.equal(trenAktif({ tren: false, periode: dua }), false);
+  assert.equal(trenAktif({ periode: dua }), false);
+  assert.equal(trenAktif({ tren: true, periode: dua.slice(0, 1) }), false);
+  assert.equal(namaBulan("bukan tanggal"), "");
+});
+
+test("tren di rapor publik tiruan: tindak lanjut hanya untuk periode terbaru", async () => {
+  const { buatSupabaseTiruan } = await import("../bersama/supabaseTiruan.js");
+  assert.equal(typeof buatSupabaseTiruan, "function");
+  const sumber = fs.readFileSync(path.join(DIR_NIR, "bersama", "supabaseTiruan.js"), "utf8");
+  assert.match(sumber, /tren && urut > 0 \? new Map\(\)/);
+  const migrasi = fs.readFileSync(path.resolve(DIR_NIR, "../../../../supabase/migrations/20261218100000_nir_tren_perkembangan.sql"), "utf8");
+  assert.match(migrasi, /case when v_tren and p\.id <> v_terbaru then '\{\}'::jsonb/);
+  assert.match(migrasi, /'tren', v_tren/);
 });

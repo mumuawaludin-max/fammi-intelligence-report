@@ -28,6 +28,7 @@ export const PALET_NIR = Object.freeze({
   "merah-muda": "#FDE8E8",
   "oranye": "#E08A00",
   "oranye-tua": "#9A5E00",
+  "oranye-muda": "#FDF1DE",
   "abu": "#EAEAEA",
   "abu-lembut": "#F2F2F2",
   "abu-teks": "#999999",
@@ -44,6 +45,8 @@ const PERAN_KATEGORI = Object.freeze({
   merah: Object.freeze({ isi: "merah", latar: "merah-muda", teks: "merah-tua" }),
   ungu: Object.freeze({ isi: "ungu", latar: "ungu-muda", teks: "ungu" }),
   abu: Object.freeze({ isi: "abu", latar: "abu-lembut", teks: "tinta-2" }),
+  // Bukan kode template: hanya hasil warnaOrangTua() untuk rapor orang tua.
+  oranye: Object.freeze({ isi: "oranye", latar: "oranye-muda", teks: "oranye-tua" }),
 });
 
 /** Kode warna dari template; nilai di luar daftar jatuh ke 'abu' (K26). */
@@ -63,9 +66,19 @@ export function heksNir(nama) {
   return PALET_NIR[nama];
 }
 
-/** Nama token per peran untuk satu kode kategori. */
+/**
+ * Warna untuk rapor yang dibaca orang tua (rapor web /r/ dan PDF): merah diganti oranye supaya
+ * perlu perhatian tidak terasa sebagai vonis (pemilik produk 2026-12-18). Dashboard wali kelas dan
+ * CMS tetap memakai kode template apa adanya.
+ */
+export function warnaOrangTua(warna) {
+  const kode = kodeWarna(warna);
+  return kode === "merah" ? "oranye" : kode;
+}
+
+/** Nama token per peran untuk satu kode kategori (termasuk "oranye" dari warnaOrangTua). */
 export function tokenKategori(warna) {
-  return PERAN_KATEGORI[kodeWarna(warna)];
+  return PERAN_KATEGORI[warna === "oranye" ? "oranye" : kodeWarna(warna)];
 }
 
 /** Warna kategori untuk React: `{ isi, latar, teks }` berupa var(--nir-*). */
